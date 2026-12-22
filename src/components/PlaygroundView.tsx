@@ -54,6 +54,26 @@ export default function PlaygroundView() {
     capture('morph'); setDir(0); setView(v); try { localStorage.setItem('pg-view', v); } catch { /* storage off */ }
   };
 
+  /* the shelf can sit anywhere between two cards while you hold it, so its layout is a function of a
+     fractional position rather than a whole index */
+  const posRef = useRef(at);
+  const held = useRef(false);
+  const gap = narrow ? 0.66 : 1.06, peek = narrow ? 16 : 40;
+  const layoutShelf = (pos: number) => {
+    root.current?.querySelectorAll<HTMLElement>('.pg-shelf__item').forEach((el, i) => {
+      const d = i - pos, a = Math.abs(d), s2 = Math.sign(d), t = Math.min(1, a);
+      const x = s2 * (a <= 1 ? a * W * gap : W * gap + peek * (a - 1));
+      el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px),-50%,${(-120 * t).toFixed(1)}px) rotateY(${(-s2 * 76 * t).toFixed(2)}deg)`;
+      el.style.zIndex = String(Math.round(1000 - a * 10));
+      el.style.opacity = a > 7.5 ? '0' : '';
+      el.classList.toggle('on', a < 0.5);
+    });
+  };
+  useLayoutEffect(() => {
+    if (view !== 'shelf' || held.current) return;
+    posRef.current = at; layoutShelf(at);
+  });
+
   useLayoutEffect(() => {
     const s = snap.current; snap.current = null;
     if (!s || still.current || !root.current) return;
@@ -173,24 +193,49 @@ export default function PlaygroundView() {
         </ul>
       ) : (
         <div className="pg-shelf" role="group" aria-roledescription="carousel" aria-label="Playground shelf" onWheel={onWheel}
-             onPointerDown={(e) => { drag.current = { x: e.clientX, on: true, moved: false }; }}
-             onPointerMove={(e) => { const d = drag.current; if (d.on && Math.abs(e.clientX - d.x) > 8) d.moved = true; }}
-             onPointerUp={(e) => { const d = drag.current; if (!d.on) return; d.on = false; const dx = e.clientX - d.x; if (Math.abs(dx) > 40) go(at - Math.sign(dx) * Math.min(3, Math.max(1, Math.round(Math.abs(dx) / 160)))); }}>
+             onPointerDown={(e) => {
+               if (e.button !== 0) return;
+               const el = e.currentTarget;
+               drag.current = { x: e.clientX, on: true, moved: false };
+               held.current = true; el.classList.add('held');
+               const p0 = posRef.current, per = W * gap, n = PLAY.length;
+               let lastX = e.clientX, lastT = performance.now(), v = 0;
+               const pid = e.pointerId;
+               const mv = (ev: PointerEvent) => {
+                 const dx = ev.clientX - drag.current.x;
+                 if (!drag.current.moved && Math.abs(dx) > 6) { drag.current.moved = true; el.setPointerCapture(pid); }
+                 let pos = p0 - dx / per;
+                 /* past either end it resists instead of stopping dead */
+                 if (pos < 0) pos = -(1 - 1 / (1 + (-pos) * 0.55)) / 0.55 * 0.55;
+                 if (pos > n - 1) pos = n - 1 + (1 - 1 / (1 + (pos - n + 1) * 0.55));
+                 posRef.current = pos; layoutShelf(pos);
+                 const now = performance.now(), dt = Math.max(1, now - lastT);
+                 v = v * 0.6 + (-(ev.clientX - lastX) / per / dt * 1000) * 0.4; // cards per second
+                 lastX = ev.clientX; lastT = now;
+                 const r = Math.max(0, Math.min(n - 1, Math.round(pos)));
+                 setAt((a) => { if (a !== r) setDir(Math.sign(r - a)); return r; });
+               };
+               const up = () => {
+                 el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+                 drag.current.on = false; held.current = false; el.classList.remove('held');
+                 if (performance.now() - lastT > 90) v = 0; // held still before letting go: no throw
+                 const throwBy = Math.max(-3, Math.min(3, v * 0.3)); // a flick carries, but never more than 3 cards
+                 const target = Math.max(0, Math.min(n - 1, Math.round(posRef.current + throwBy)));
+                 posRef.current = target; layoutShelf(target);
+                 setAt((a) => { if (a !== target) setDir(Math.sign(target - a)); return target; });
+               };
+               el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+             }}>
           <p className="pg-shelf__title pg-in" data-dir={dir} key={'t' + at} aria-live="polite">{PLAY[at].name}</p>
           <div className="pg-shelf__stage" style={{ height: H }}>
-            {PLAY.map((p, i) => {
-              const d = i - at, a = Math.abs(d), s = Math.sign(d);
-              const tf = d === 0 ? 'translate3d(-50%,-50%,0)'
-                : `translate3d(calc(-50% + ${s * (W * (narrow ? 0.66 : 1.06) + (narrow ? 16 : 40) * (a - 1))}px),-50%,-120px) rotateY(${-s * 76}deg)`;
-              return (
-                <button key={i} type="button" data-k={'s' + i} data-p={String(i)} className={`pg-shelf__item${d === 0 ? ' on' : ''}`}
-                        style={{ width: W, height: H, transform: tf, zIndex: 1000 - a * 10, opacity: a > 7 ? 0 : 1 }}
-                        aria-label={p.name} aria-current={d === 0 ? 'true' : undefined} tabIndex={-1}
-                        onClick={() => { if (!drag.current.moved) go(i); }}>
-                  <Tile p={p} />
-                </button>
-              );
-            })}
+            {PLAY.map((p, i) => (
+              <button key={i} type="button" data-k={'s' + i} data-p={String(i)} className="pg-shelf__item"
+                      style={{ width: W, height: H }}
+                      aria-label={p.name} aria-current={i === at ? 'true' : undefined} tabIndex={-1}
+                      onClick={() => { if (!drag.current.moved) go(i); }}>
+                <Tile p={p} />
+              </button>
+            ))}
           </div>
           <p className="pg-shelf__kind pg-in" data-dir={dir} key={'k' + at}>{PLAY[at].from}</p>
         </div>

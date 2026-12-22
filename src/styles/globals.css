@@ -252,7 +252,9 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){.pg-in{animation:none}}
 .pg-shelf__stage{position:relative;margin:16px 0;perspective:1500px}
 .pg-shelf__item{all:unset;position:absolute;left:50%;top:50%;cursor:pointer;border-radius:16px;overflow:hidden;background:var(--asset);box-shadow:0 1px 2px rgba(0,0,0,.08),0 16px 40px -20px rgba(0,0,0,.35);will-change:transform;transition:transform var(--spring-ms) var(--spring),opacity .24s var(--e-out)}
-.pg-shelf__item.on{cursor:default}
+.pg-shelf__item.on{cursor:inherit}
+.pg-shelf__stage{cursor:grab}.pg-shelf.held .pg-shelf__stage{cursor:grabbing}
+.pg-shelf.held .pg-shelf__item{transition:none!important}
 .pg-shelf__item:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 @keyframes pg-fade{from{opacity:0}to{opacity:1}}
 
