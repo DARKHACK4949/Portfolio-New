@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 /* the saved theme, or the system one, before anything paints */
-const THEME = `{let s=null;try{s=localStorage.getItem('theme')}catch(e){}document.documentElement.setAttribute('data-theme',s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}`;
+const THEME = `addEventListener('pagereveal',function(e){try{if(e.viewTransition&&window.navigation&&navigation.activation&&navigation.activation.navigationType==='traverse')e.viewTransition.types.add('back')}catch(x){}});{let s=null;try{s=localStorage.getItem('theme')}catch(e){}document.documentElement.setAttribute('data-theme',s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

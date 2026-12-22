@@ -14,6 +14,7 @@
   --bg:#FFFFFF;--fg:#000000;--muted:rgba(0,0,0,.5);--faint:rgba(0,0,0,.32);--line:rgba(0,0,0,.08);--ground:#F1F1F1;--asset:#F0F0F0;--chip:rgba(0,0,0,.05);
   --accent:#2F55D4;--shade:rgba(0,0,0,.12);--ib:#0D0D0D;--if:#FFFFFF;
   --e-out:cubic-bezier(.16,1,.3,1);--e-ios:cubic-bezier(.32,.72,0,1);
+  --spring-ms:500ms;--spring:linear(0, 0.02, 0.0708, 0.141, 0.2222, 0.3078, 0.3932, 0.4754, 0.5522, 0.6223, 0.6852, 0.7407, 0.789, 0.8305, 0.8656, 0.8951, 0.9195, 0.9394, 0.9556, 0.9684, 0.9785, 0.9864, 0.9923, 0.9967, 0.9999, 1.0021, 1.0036, 1.0045, 1.0049, 1.005, 1.0049, 1.0047, 1.0043, 1.0039, 1.0035, 1.003, 1.0026, 1.0022, 1.0019, 1.0016, 1);
   --col:680px;--left:max(24px,calc((100vw - 680px) / 2));
   /* names the ported placeholder styles use */
   --paper:var(--bg);--paper-2:var(--ground);--card:var(--asset);--ink:var(--fg);--ink-2:var(--muted);--ink-3:var(--muted);--rule:var(--line);--blue:var(--accent);--out:var(--e-out);
@@ -210,18 +211,44 @@ button{font:inherit;color:inherit}
 .cf-t{font:400 18px/28px var(--f)}.cf-tag{font:400 18px/28px var(--f);color:var(--faint)}
 .tile{position:absolute;inset:0;display:block;isolation:isolate;overflow:hidden}
 
-/* ---------- Playground page ---------- */
-.pgv{padding-top:64px}
-.pgv-bar{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:64px}
+/* ---------- Playground page, as David builds it ---------- */
+.pgv{padding-top:64px;padding-bottom:64px}
+.pgv-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:24px}
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--chip)}
-.seg i{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:999px;background:var(--bg);box-shadow:0 1px 3px var(--shade);translate:calc(var(--i)*100%) 0;transition:translate .34s var(--e-ios)}
-.seg button{all:unset;position:relative;cursor:pointer;height:32px;padding:0 16px;display:flex;align-items:center;gap:8px;font:500 14px/1 var(--f);color:var(--muted);transition:color .2s}
+.seg i{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:999px;background:var(--bg);box-shadow:0 0 0 .5px var(--line),0 1px 2px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.05);translate:calc(var(--i)*100%) 0;transition:translate .34s var(--e-ios)}
+.seg button{all:unset;position:relative;cursor:pointer;height:32px;padding:0 16px;display:flex;align-items:center;gap:8px;font:500 14px/1 var(--f);color:var(--muted);transition:color .18s}
 .seg button[aria-pressed=true]{color:var(--fg)}
-.dens input{width:96px;accent-color:var(--fg)}
-.grid{list-style:none;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:16px;width:min(1200px,calc(100% - 48px));margin:0 auto}
-.grid li{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--asset)}
-.grid li.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
-@media(max-width:700px){.grid{--cols:2!important}}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
+/* five-step size control: a track, the steps it has passed, and a knob */
+.pg-size{position:relative;width:152px;height:40px;padding:0 16px;cursor:pointer;touch-action:none;outline:none;transition:opacity .24s cubic-bezier(.23,1,.32,1)}
+.pg-size:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
+.pgv[data-view=shelf] .pg-size{opacity:0;pointer-events:none}
+.pg-size__track{position:absolute;left:16px;right:16px;top:50%;height:2px;translate:0 -50%;display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--fg) 12%,transparent);border-radius:2px}
+.pg-size__track::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--v)*100%);background:var(--fg);border-radius:2px;transition:width .32s var(--e-out)}
+.pg-size__track i{position:relative;width:4px;height:4px;border-radius:50%;background:color-mix(in srgb,var(--fg) 22%,transparent)}
+.pg-size__track i[data-on=true]{background:var(--fg)}
+.pg-size__track b{position:absolute;left:calc(var(--v)*100%);top:50%;width:16px;height:16px;translate:-50% -50%;border-radius:50%;background:var(--fg);box-shadow:0 0 0 4px var(--bg);transition:left .32s var(--e-out),scale .16s var(--e-out)}
+.pg-size:active .pg-size__track b{scale:1.15}
+/* grid */
+.pg-wall{list-style:none;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:16px;width:100%;max-width:1536px;margin:0 auto;padding:0 40px}
+.pg-tile{position:relative;aspect-ratio:3/2;cursor:pointer}
+.pg-tile.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.pg-media{position:absolute;inset:0;display:block;border-radius:20px;overflow:hidden;isolation:isolate;background:var(--asset);transition:transform .32s var(--e-out)}
+.card-pill{position:absolute;left:16px;bottom:16px;z-index:2;display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.34);color:#fff;font:500 13px/1 var(--f);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transform:translateY(6px) scale(.96);transform-origin:0 100%;transition:opacity .18s var(--e-out),transform .32s var(--e-out);pointer-events:none}
+@media (hover:hover) and (pointer:fine){.pg-tile:hover .pg-media{transform:scale(1.01)}.pg-tile:hover .card-pill{opacity:1;transform:none}}
+@media(max-width:700px){.pg-wall{padding:0 16px;gap:8px}.pg-media{border-radius:14px}.card-pill{opacity:1;transform:none;left:8px;bottom:8px;height:24px;padding:0 8px;font-size:12px}}
+/* shelf */
+.pg-shelf{position:relative;padding-top:24px;user-select:none;-webkit-user-select:none;touch-action:pan-y;text-align:center}
+.pg-shelf__title{font:400 18px/28px var(--f);color:var(--fg);animation:pg-fade .24s var(--e-out)}
+.pg-shelf__kind{font:400 18px/28px var(--f);color:var(--faint);animation:pg-fade .24s var(--e-out)}
+.pg-shelf__stage{position:relative;margin:16px 0;perspective:1500px}
+.pg-shelf__item{all:unset;position:absolute;left:50%;top:50%;cursor:pointer;border-radius:16px;overflow:hidden;background:var(--asset);box-shadow:0 1px 2px rgba(0,0,0,.08),0 16px 40px -20px rgba(0,0,0,.35);will-change:transform;transition:transform var(--spring-ms) var(--spring),opacity .24s var(--e-out)}
+.pg-shelf__item.on{cursor:default}
+.pg-shelf__item:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@keyframes pg-fade{from{opacity:0}to{opacity:1}}
+/* the morph ghosts that fly between grid and shelf */
+.pg-ghost{position:fixed;z-index:80;border-radius:16px;overflow:hidden;background:var(--asset);transform-origin:0 0;pointer-events:none;will-change:transform}
+.pg-ghost>.tile{position:absolute;inset:0}
 
 /* ---------- About ---------- */
 .about-t{margin-top:64px}
@@ -295,6 +322,27 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 }
 
 /* theme switch: no browser crossfade. The new theme only appears where the circle and its pixels have reached */
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.theme-fx::view-transition-old(root),html.theme-fx::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.theme-fx nav.isl{view-transition-name:none}
 ::view-transition-group(theme-px),::view-transition-old(theme-px),::view-transition-new(theme-px){animation:none}
 ::view-transition-group(theme-px){z-index:2}
+
+/* ---------- moving between pages, as David does ----------
+   The page you leave fades out while it grows 12.8% and blurs; the page you land on comes in from 8.8%
+   bigger and blurred. 0.6s on the iOS sheet curve. The island stays put across both. Back reverses it. */
+@view-transition{navigation:auto}
+@keyframes pt-focus-out{from{opacity:1;filter:none;transform:none}to{opacity:0;transform:scale(1.128);filter:blur(20px)}}
+@keyframes pt-focus-in{from{opacity:0;transform:scale(1.088);filter:blur(20px)}to{opacity:1;filter:none;transform:none}}
+nav.isl{view-transition-name:nav-island}
+@media (prefers-reduced-motion:no-preference){
+  html:not(.theme-fx)::view-transition-group(root){animation:none}
+  html:not(.theme-fx)::view-transition-old(root),html:not(.theme-fx)::view-transition-new(root){mix-blend-mode:plus-lighter;animation-duration:.6s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
+  html:not(.theme-fx)::view-transition-old(root){animation-name:pt-focus-out}
+  html:not(.theme-fx)::view-transition-new(root){animation-name:pt-focus-in}
+  html:active-view-transition-type(back)::view-transition-old(root){z-index:1;animation-name:pt-focus-in;animation-direction:reverse}
+  html:active-view-transition-type(back)::view-transition-new(root){animation-name:pt-focus-out;animation-direction:reverse}
+}
+::view-transition-group(nav-island){z-index:60;animation:none}
+::view-transition-old(nav-island){opacity:0;animation:none}
+::view-transition-new(nav-island){animation:none;mix-blend-mode:normal}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

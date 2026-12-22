@@ -71,6 +71,7 @@ export function setTheme(t: 'light' | 'dark', at?: { x: number; y: number }) {
   c.width = innerWidth * dpr; c.height = innerHeight * dpr;
   Object.assign(c.style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh', zIndex: '2147483000', pointerEvents: 'none', viewTransitionName: 'theme-px' });
   let bg = t === 'dark' ? '#0A0A0A' : '#FFFFFF';
+  document.documentElement.classList.add('theme-fx');
   const vt = d.startViewTransition(() => {
     apply(t);
     bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || bg;
@@ -84,5 +85,5 @@ export function setTheme(t: 'light' | 'dark', at?: { x: number; y: number }) {
     clip.pause(); clip.currentTime = 0;
     ring(x, y, R, ms, t === 'dark', c, bg, clip);
   }).catch(() => {});
-  vt.finished.finally(() => c.remove());
+  vt.finished.finally(() => { c.remove(); document.documentElement.classList.remove('theme-fx'); });
 }
