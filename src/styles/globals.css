@@ -222,7 +222,8 @@ button{font:inherit;color:inherit}
 /* five-step size control: a track, the steps it has passed, and a knob */
 .pg-size{position:relative;width:152px;height:40px;padding:0 16px;cursor:pointer;touch-action:none;outline:none;transition:opacity .24s cubic-bezier(.23,1,.32,1)}
 .pg-size:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
-.pgv[data-view=shelf] .pg-size{opacity:0;pointer-events:none}
+.pgv[data-view=shelf] .pg-size{opacity:0;pointer-events:none;width:0;padding:0;margin-left:-8px}
+.pg-size{overflow:hidden;transition:opacity .24s cubic-bezier(.23,1,.32,1),width .34s var(--e-ios),margin .34s var(--e-ios),padding .34s var(--e-ios)}
 .pg-size__track{position:absolute;left:16px;right:16px;top:50%;height:2px;translate:0 -50%;display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--fg) 12%,transparent);border-radius:2px}
 .pg-size__track::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--v)*100%);background:var(--fg);border-radius:2px;transition:width .32s var(--e-out)}
 .pg-size__track i{position:relative;width:4px;height:4px;border-radius:50%;background:color-mix(in srgb,var(--fg) 22%,transparent)}
@@ -239,16 +240,21 @@ button{font:inherit;color:inherit}
 @media(max-width:700px){.pg-wall{padding:0 16px;gap:8px}.pg-media{border-radius:14px}.card-pill{opacity:1;transform:none;left:8px;bottom:8px;height:24px;padding:0 8px;font-size:12px}}
 /* shelf */
 .pg-shelf{position:relative;padding-top:24px;user-select:none;-webkit-user-select:none;touch-action:pan-y;text-align:center}
-.pg-shelf__title{font:400 18px/28px var(--f);color:var(--fg);animation:pg-fade .24s var(--e-out)}
-.pg-shelf__kind{font:400 18px/28px var(--f);color:var(--faint);animation:pg-fade .24s var(--e-out)}
+.pg-shelf__title{font:400 18px/28px var(--f);color:var(--fg)}
+.pg-shelf__kind{font:400 18px/28px var(--f);color:var(--faint)}
+/* text arrives out of a blur: up from below on entry, from the side you moved toward after that */
+.pg-in{animation:pg-focus-in .5s var(--e-out) both}
+.pg-in[data-dir="1"]{animation-name:pg-focus-in-r}.pg-in[data-dir="-1"]{animation-name:pg-focus-in-l}
+.pg-shelf__kind.pg-in{animation-delay:.04s}
+@keyframes pg-focus-in{from{opacity:0;filter:blur(8px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+@keyframes pg-focus-in-r{from{opacity:0;filter:blur(6px);transform:translateX(16px)}to{opacity:1;filter:none;transform:none}}
+@keyframes pg-focus-in-l{from{opacity:0;filter:blur(6px);transform:translateX(-16px)}to{opacity:1;filter:none;transform:none}}
+@media (prefers-reduced-motion:reduce){.pg-in{animation:none}}
 .pg-shelf__stage{position:relative;margin:16px 0;perspective:1500px}
 .pg-shelf__item{all:unset;position:absolute;left:50%;top:50%;cursor:pointer;border-radius:16px;overflow:hidden;background:var(--asset);box-shadow:0 1px 2px rgba(0,0,0,.08),0 16px 40px -20px rgba(0,0,0,.35);will-change:transform;transition:transform var(--spring-ms) var(--spring),opacity .24s var(--e-out)}
 .pg-shelf__item.on{cursor:default}
 .pg-shelf__item:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 @keyframes pg-fade{from{opacity:0}to{opacity:1}}
-/* the morph ghosts that fly between grid and shelf */
-.pg-ghost{position:fixed;z-index:80;border-radius:16px;overflow:hidden;background:var(--asset);transform-origin:0 0;pointer-events:none;will-change:transform}
-.pg-ghost>.tile{position:absolute;inset:0}
 
 /* ---------- About ---------- */
 .about-t{margin-top:64px}

@@ -41,7 +41,7 @@ export default function PlaygroundView() {
     const m: Snap = new Map();
     root.current?.querySelectorAll<HTMLElement>('[data-k]').forEach((el) => {
       const key = kind === 'flip' ? el.dataset.k! : el.dataset.p!;
-      if (!m.has(key)) m.set(key, { r: el.getBoundingClientRect(), html: el.querySelector('.tile')?.outerHTML || '' });
+      if (!m.has(key)) m.set(key, { r: el.getBoundingClientRect(), html: '' });
     });
     snap.current = { kind, m };
   };
@@ -51,7 +51,7 @@ export default function PlaygroundView() {
   };
   const pick = (v: 'grid' | 'shelf') => {
     if (v === view) return;
-    capture('morph'); setView(v); try { localStorage.setItem('pg-view', v); } catch { /* storage off */ }
+    capture('morph'); setDir(0); setView(v); try { localStorage.setItem('pg-view', v); } catch { /* storage off */ }
   };
 
   useLayoutEffect(() => {
@@ -71,50 +71,70 @@ export default function PlaygroundView() {
       });
       return;
     }
-    /* grid <-> shelf: a ghost of each visible piece flies from its old box to its new one */
+    /* grid <-> shelf: every visible piece starts where it was and moves into its new place on the spring,
+       22ms apart (capped at 176ms). Into the shelf the real cards turn as they travel, so nothing swaps mid-flight. */
+    const inView = (r: DOMRect) => r.bottom > 0 && r.top < vh && r.width > 1;
     let n = 0;
     const seen = new Set<string>();
+    if (view === 'shelf') {
+      const st = root.current.querySelector('.pg-shelf__stage')!.getBoundingClientRect();
+      const cx = st.left + st.width / 2, cy = st.top + st.height / 2;
+      els.forEach((el) => {
+        const p = el.dataset.p!, b = s.m.get(p), target = el.style.transform;
+        const delay = Math.min(n * 22, 176);
+        el.style.transition = 'none';
+        if (b && inView(b.r)) {
+          const w = el.offsetWidth, h = el.offsetHeight;
+          const dx = b.r.left + b.r.width / 2 - cx, dy = b.r.top + b.r.height / 2 - cy;
+          el.style.transform = `translate3d(calc(-50% + ${dx}px),calc(-50% + ${dy}px),0) scale(${b.r.width / w},${b.r.height / h})`;
+          n++;
+        } else { el.style.opacity = '0'; }
+        el.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          el.style.transition = `transform ${SPRING_MS}ms ${SPRING} ${delay}ms, opacity .24s ${EASE_OUT} ${delay}ms`;
+          el.style.transform = target; el.style.opacity = '';
+          setTimeout(() => { el.style.transition = ''; }, SPRING_MS + delay + 50);
+        });
+      });
+      return;
+    }
     els.forEach((el) => {
       const p = el.dataset.p!; if (seen.has(p)) return; seen.add(p);
-      const b = s.m.get(p); if (!b) return;
-      const a = el.getBoundingClientRect();
-      const inView = (r: DOMRect) => r.bottom > 0 && r.top < vh && r.width > 1;
-      if (!inView(a) && !inView(b.r)) return;
-      const g = document.createElement('div');
-      g.className = 'pg-ghost';
-      g.innerHTML = b.html;
-      Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
-      document.body.appendChild(g);
-      el.style.opacity = '0';
-      const dx = b.r.left - a.left, dy = b.r.top - a.top, sx = b.r.width / a.width, sy = b.r.height / a.height;
-      const anim = g.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})` }, { transform: 'none' }],
+      const b = s.m.get(p); const a2 = el.getBoundingClientRect();
+      if (!b || (!inView(a2) && !inView(b.r))) return;
+      const dx = b.r.left - a2.left, dy = b.r.top - a2.top, sx = b.r.width / a2.width, sy = b.r.height / a2.height;
+      el.animate([{ transformOrigin: '0 0', transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})` }, { transformOrigin: '0 0', transform: 'none' }],
         { duration: SPRING_MS, easing: SPRING, delay: Math.min(n++ * 22, 176), fill: 'backwards' });
-      anim.finished.finally(() => { el.style.opacity = ''; g.remove(); });
     });
   }, [tick, view, narrow]);
 
   /* shelf: arrows, sideways scroll and drag */
-  const go = (i: number) => setAt(Math.max(0, Math.min(PLAY.length - 1, i)));
-  const wheel = useRef({ acc: 0, t: 0 });
+  const go = (i: number) => { const n2 = Math.max(0, Math.min(PLAY.length - 1, i)); setDir(Math.sign(n2 - at)); setAt(n2); };
+  const wheel = useRef({ acc: 0, t: 0, done: false });
+  const [dir, setDir] = useState(0);
+  const move = (k: number) => { setDir(k); setAt((a) => Math.max(0, Math.min(PLAY.length - 1, a + k))); };
   const drag = useRef({ x: 0, on: false, moved: false });
   useEffect(() => {
     if (view !== 'shelf') return;
     const k = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest('input,textarea,[role=slider]')) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); setAt((a) => Math.min(PLAY.length - 1, a + 1)); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); setAt((a) => Math.max(0, a - 1)); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
     };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, [view]);
+  /* one step per swipe: a trackpad keeps sending scroll events after the fingers lift, so once a swipe has
+     moved the shelf, nothing more happens until the events stop for a moment */
   const onWheel = (e: React.WheelEvent) => {
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
     if (!d) return;
     const w = wheel.current, now = performance.now();
-    if (now - w.t > 260) w.acc = 0;
-    w.acc += d; w.t = now;
-    if (Math.abs(w.acc) > 60) { go(at + Math.sign(w.acc)); w.acc = 0; w.t = now + 160; }
+    if (now - w.t > 180) { w.acc = 0; w.done = false; }
+    w.t = now;
+    if (w.done) return;
+    w.acc += d;
+    if (Math.abs(w.acc) > 30) { w.done = true; move(Math.sign(w.acc)); }
   };
-
   const H = Math.round(W / 1.48);
   return (
     <div className="pgv" ref={root} data-view={view}>
@@ -155,13 +175,13 @@ export default function PlaygroundView() {
         <div className="pg-shelf" role="group" aria-roledescription="carousel" aria-label="Playground shelf" onWheel={onWheel}
              onPointerDown={(e) => { drag.current = { x: e.clientX, on: true, moved: false }; }}
              onPointerMove={(e) => { const d = drag.current; if (d.on && Math.abs(e.clientX - d.x) > 8) d.moved = true; }}
-             onPointerUp={(e) => { const d = drag.current; if (!d.on) return; d.on = false; const dx = e.clientX - d.x; if (Math.abs(dx) > 40) go(at - Math.sign(dx) * Math.max(1, Math.round(Math.abs(dx) / 140))); }}>
-          <p className="pg-shelf__title" key={'t' + at} aria-live="polite">{PLAY[at].name}</p>
+             onPointerUp={(e) => { const d = drag.current; if (!d.on) return; d.on = false; const dx = e.clientX - d.x; if (Math.abs(dx) > 40) go(at - Math.sign(dx) * Math.min(3, Math.max(1, Math.round(Math.abs(dx) / 160)))); }}>
+          <p className="pg-shelf__title pg-in" data-dir={dir} key={'t' + at} aria-live="polite">{PLAY[at].name}</p>
           <div className="pg-shelf__stage" style={{ height: H }}>
             {PLAY.map((p, i) => {
               const d = i - at, a = Math.abs(d), s = Math.sign(d);
               const tf = d === 0 ? 'translate3d(-50%,-50%,0)'
-                : `translate3d(calc(-50% + ${s * (W * 0.58 + 48 * (a - 1))}px),-50%,-120px) rotateY(${-s * 76}deg)`;
+                : `translate3d(calc(-50% + ${s * (W * (narrow ? 0.66 : 1.06) + (narrow ? 16 : 40) * (a - 1))}px),-50%,-120px) rotateY(${-s * 76}deg)`;
               return (
                 <button key={i} type="button" data-k={'s' + i} data-p={String(i)} className={`pg-shelf__item${d === 0 ? ' on' : ''}`}
                         style={{ width: W, height: H, transform: tf, zIndex: 1000 - a * 10, opacity: a > 7 ? 0 : 1 }}
@@ -172,7 +192,7 @@ export default function PlaygroundView() {
               );
             })}
           </div>
-          <p className="pg-shelf__kind" key={'k' + at}>{PLAY[at].from}</p>
+          <p className="pg-shelf__kind pg-in" data-dir={dir} key={'k' + at}>{PLAY[at].from}</p>
         </div>
       )}
     </div>
