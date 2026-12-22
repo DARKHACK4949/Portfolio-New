@@ -14,7 +14,7 @@ export default function Home() {
           <section className="intro col">
             <h1 className="intro-t u-reveal">I&apos;m Sanyam Sharma</h1>
             <p className="intro-d u-reveal">A product designer who designs products and the design systems underneath them, with a love for prototyping and the small details.</p>
-            <p className="intro-c u-reveal"><span>Currently designing</span> <b className="chip">@ Psquare</b> <span>From the hills</span> <b className="chip">@ Himachal</b></p>
+            <p className="intro-c u-reveal"><span className="nw">Currently designing <b className="chip">@ Psquare</b></span> <span className="nw">From the hills <b className="chip">@ Himachal</b></span></p>
           </section>
           <section className="work" id="work" aria-labelledby="work-h">
             <div className="col work-h"><h2 id="work-h">Latest Work</h2></div>
