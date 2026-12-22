@@ -13,32 +13,42 @@ function apply(t: 'light' | 'dark') {
   if (m) m.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || (t === 'dark' ? '#0A0A0A' : '#FFFFFF'));
 }
 
-function ring(x: number, y: number, R: number, ms: number, dark: boolean, c: HTMLCanvasElement) {
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/* The pixels are the reveal. Ahead of the solid edge, cells of the new theme's background drop in at
+   random, densest right at the edge and thinning out ahead of it, so the new theme dissolves in cell
+   by cell. A blue tint rides the edge. The canvas is its own view-transition layer, live and on top,
+   so it paints over the old page while the solid circle follows right behind it. */
+function ring(x: number, y: number, R: number, ms: number, dark: boolean, c: HTMLCanvasElement, bg: string) {
   const dpr = Math.min(2, devicePixelRatio || 1);
-  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
-  Object.assign(c.style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh', zIndex: '2147483000', pointerEvents: 'none' });
   const g = c.getContext('2d')!;
-  g.scale(dpr, dpr);
-  const P = 8, band = 88;
-  const col = dark ? [134, 166, 255] : [43, 89, 195];
-  /* a fixed random value per cell, so the dither holds still while the ring moves through it */
-  const seed = (i: number, j: number) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const P = 8, lead = 112, tail = 40;
+  const tint = dark ? '134,166,255' : '43,89,195';
+  const seed = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const seed2 = (i: number, j: number) => { const v = Math.sin(i * 269.5 + j * 183.3) * 24634.6345; return v - Math.floor(v); };
   const t0 = performance.now();
-  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const tick = (now: number) => {
-    const k = Math.min(1, (now - t0) / ms), r = ease(k) * R;
+    const k = Math.min(1, (now - t0) / ms), r = ease(k) * (R + lead);
     g.clearRect(0, 0, innerWidth, innerHeight);
-    const x0 = Math.max(0, Math.floor((x - r - band) / P)), x1 = Math.min(Math.ceil(innerWidth / P), Math.ceil((x + r + band) / P));
-    const y0 = Math.max(0, Math.floor((y - r - band) / P)), y1 = Math.min(Math.ceil(innerHeight / P), Math.ceil((y + r + band) / P));
+    const x0 = Math.max(0, Math.floor((x - r - lead) / P)), x1 = Math.min(Math.ceil(innerWidth / P), Math.ceil((x + r + lead) / P));
+    const y0 = Math.max(0, Math.floor((y - r - lead) / P)), y1 = Math.min(Math.ceil(innerHeight / P), Math.ceil((y + r + lead) / P));
     for (let i = x0; i < x1; i++) for (let j = y0; j < y1; j++) {
-      const cx = i * P + P / 2, cy = j * P + P / 2, d = Math.hypot(cx - x, cy - y) - r;
-      if (d > 4 || d < -band) continue;
-      const w = 1 - Math.abs(d + band * 0.35) / (band * 0.65); // strongest just inside the edge
-      if (w <= 0 || seed(i, j) > w * 1.15) continue;
-      g.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(0.85 * w * (1 - k * 0.6)).toFixed(3)})`;
-      g.fillRect(i * P, j * P, P - 1, P - 1);
+      const cx = i * P + P / 2, cy = j * P + P / 2, d = Math.hypot(cx - x, cy - y) - r; // >0 ahead of the solid edge
+      if (d > lead || d < -tail) continue;
+      if (d > 0) {
+        /* new-theme cells ahead of the edge: the closer to the edge, the more of them */
+        const p = Math.pow(1 - d / lead, 1.6);
+        if (seed(i, j) < p) { g.fillStyle = bg; g.fillRect(i * P, j * P, P, P); }
+      }
+      /* blue tint on the edge, a little either side of it */
+      const w = 1 - Math.abs(d - lead * 0.15) / (lead * 0.55);
+      if (w > 0 && seed2(i, j) < w * 0.7) {
+        g.fillStyle = `rgba(${tint},${(0.55 * w * (1 - k * 0.5)).toFixed(3)})`;
+        g.fillRect(i * P, j * P, P - 1, P - 1);
+      }
     }
-    if (k < 1) requestAnimationFrame(tick); else c.remove();
+    if (k < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
@@ -49,12 +59,23 @@ export function setTheme(t: 'light' | 'dark', at?: { x: number; y: number }) {
   if (!d.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(t); return; }
   const x = at?.x ?? innerWidth / 2, y = at?.y ?? innerHeight - 48;
   const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const ms = 900;
+  const ms = 950, lead = 112;
   const c = document.createElement('canvas');
-  const vt = d.startViewTransition(() => { apply(t); document.body.appendChild(c); });
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  Object.assign(c.style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh', zIndex: '2147483000', pointerEvents: 'none', viewTransitionName: 'theme-px' });
+  let bg = t === 'dark' ? '#0A0A0A' : '#FFFFFF';
+  const vt = d.startViewTransition(() => {
+    apply(t);
+    bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || bg;
+    document.body.appendChild(c);
+  });
   vt.ready.then(() => {
-    document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
-      { duration: ms, easing: 'cubic-bezier(.65,0,.35,1)', pseudoElement: '::view-transition-new(root)' });
-    ring(x, y, R, ms, t === 'dark', c);
-  }).catch(() => c.remove());
+    /* the solid circle runs on the exact same curve as the pixels, just behind them */
+    const N = 40, frames: Keyframe[] = [];
+    for (let i = 0; i <= N; i++) frames.push({ clipPath: `circle(${Math.max(0, ease(i / N) * (R + lead) - 0).toFixed(1)}px at ${x}px ${y}px)` });
+    document.documentElement.animate(frames, { duration: ms, easing: 'linear', fill: 'forwards', pseudoElement: '::view-transition-new(root)' });
+    ring(x, y, R, ms, t === 'dark', c, bg);
+  }).catch(() => {});
+  vt.finished.finally(() => c.remove());
 }

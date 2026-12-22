@@ -293,3 +293,8 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
   .case-sheet{padding:48px 0 96px}
   .next{margin-top:96px}
 }
+
+/* theme switch: no browser crossfade. The new theme only appears where the circle and its pixels have reached */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-group(theme-px),::view-transition-old(theme-px),::view-transition-new(theme-px){animation:none}
+::view-transition-group(theme-px){z-index:2}
