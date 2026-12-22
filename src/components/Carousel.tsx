@@ -42,6 +42,8 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
       let gather = 0, best = 0, bd = Infinity;
       const P = slides.map((sl, i) => (sl.offsetLeft - x0 - L) / (widths[i] + GAP));
       /* how many newer cards have folded on top of each card: each one pushes the stack a step */
+      const A66 = (66 * Math.PI) / 180;
+      const shownOf = widths.map((w) => (w * Math.cos(A66) * 3000) / (3000 + 120 + w * Math.sin(A66)));
       const pushed = new Array(slides.length).fill(0);
       for (let i = slides.length - 2; i >= 0; i--) pushed[i] = pushed[i + 1] + Math.min(1, Math.max(0, -P[i + 1]));
       slides.forEach((sl, i) => {
@@ -58,18 +60,21 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
         } else {
           /* passed: the left edge glides from the column to its resting spot (ease-out) while the card
              turns and sinks back on a slower curve. Folded cards stack like pressed pages: each one's
-             far edge sits 16px behind the newer card's, and every new fold pushes the stack one step. */
+             far edge sits 86px behind the newer card's (David's step), every new fold pushes the whole stack one step left, and nothing fades: older cards just slide out past the edge. */
           const q = Math.min(1, -p);
           const glide = 1 - Math.pow(1 - q, 3), turn = Math.pow(q, 1.5);
-          const A = (66 * Math.PI) / 180, F = 3000, Z = 120;
-          const shown = (W * Math.cos(A) * F) / (F + Z + W * Math.sin(A)); // exact width of a folded card on screen
-          const rest = L - 4 - shown - Math.min(pushed[i], 4) * 16;
+          const F = 3000;
+          /* on-screen width of a folded card, interpolated between cards so the stack is measured
+             from whichever card is newest: every older card then shows the same 86px strip */
+          const x = Math.min(slides.length - 1, i + pushed[i]), a = Math.floor(x), f = x - a;
+          const S = shownOf[a] + ((shownOf[Math.min(a + 1, slides.length - 1)] - shownOf[a]) * f);
+          const rest = L - 4 - S - pushed[i] * 86;
           const left = L + (rest - L) * glide;
           const tx = left - (sl.offsetLeft - x0);
           card.style.transformOrigin = '0 50%';
           /* move first, then apply perspective, so every card folds about its own edge, wherever it is */
-          card.style.transform = `translate3d(${tx.toFixed(1)}px,0,0) perspective(${F}px) translateZ(${(-Z * turn).toFixed(1)}px) rotateY(${(66 * turn).toFixed(2)}deg)`;
-          card.style.opacity = Math.max(0, Math.min(1, 4 - pushed[i])).toFixed(3);
+          card.style.transform = `translate3d(${tx.toFixed(1)}px,0,0) perspective(${F}px) translateZ(${(-120 * turn).toFixed(1)}px) rotateY(${(66 * turn).toFixed(2)}deg)`;
+          card.style.opacity = '1';
           card.style.zIndex = String(10 + i);
         }
       });
