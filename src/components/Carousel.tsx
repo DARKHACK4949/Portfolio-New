@@ -58,7 +58,7 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
              column; each older card waits one step further out. */
           const q = Math.min(1, -p), beyond = Math.max(0, -p - 1);
           const glide = 1 - Math.pow(1 - q, 3), turn = Math.pow(q, 1.5);
-          const rest = L - 0.36 * W - Math.min(beyond, 2) * 0.116 * W;
+          const rest = L - 0.36 * W - Math.min(beyond, 2) * 56;
           const left = L + (rest - L) * glide;
           const tx = left - (s.offsetLeft - x0);
           card.style.transformOrigin = '0 50%';
