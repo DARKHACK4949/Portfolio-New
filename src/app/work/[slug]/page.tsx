@@ -1,0 +1,79 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { CASES, ORDER, type CaseStudy, type Media } from '@/data/cases';
+import Island from '@/components/Island';
+import Footer from '@/components/Footer';
+import FilmButton from '@/components/FilmButton';
+
+/* Inside the homepage sheet: the sheet supplies the chrome, so the page hands home links and Esc back to it. */
+const IN_SHEET = `{if(self!==top&&/[?&]sheet/.test(location.search)){document.documentElement.classList.add('in-sheet');const say=m=>parent.postMessage(m,location.origin);addEventListener('keydown',e=>{if(e.key==='Escape')say({sheet:'close'})});document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;const h=a.getAttribute('href');if(h==='/'||h.startsWith('/#')){e.preventDefault();say(h==='/'||h==='/#top'?{sheet:'close'}:{sheet:'home',to:h})}else if(h.startsWith('/work/')&&!h.includes('?')){e.preventDefault();location.href=h+'?sheet'}})}}`;
+
+export function generateStaticParams() { return ORDER.map((slug) => ({ slug })); }
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const c = CASES[slug];
+  return c ? { title: `${c.title || c.n} — Sanyam Sharma`, description: c.one.slice(0, 180) } : {};
+}
+
+function Ink({ t }: { t: string }) {
+  return <>{t.split(/(\*\*[^*]+\*\*)/).map((x, i) => (x.startsWith('**') ? <b key={i}>{x.slice(2, -2)}</b> : x))}</>;
+}
+
+function Fig({ m, name }: { m: Media; name: string }) {
+  if (m.t === 'web') return <figure className="fig"><div className="fig-web"><img src={m.src} alt={m.cap} loading="lazy" decoding="async" /></div><figcaption>{m.cap}</figcaption></figure>;
+  if (m.t === 'phones') return <figure className="fig"><div className="fig-ph">{m.img ? <img src={m.img} alt={m.cap} loading="lazy" decoding="async" /> : (m.src || []).map((s) => <img key={s} src={s} alt="" loading="lazy" />)}</div><figcaption>{m.cap}</figcaption></figure>;
+  return <figure className="fig"><div className="fig-slot">{name}</div><figcaption>{m.cap}</figcaption></figure>;
+}
+
+function Hero({ c }: { c: CaseStudy }) {
+  const src = c.mac || c.cover;
+  return <figure className="hero-m">{src ? <img src={src} alt="" decoding="async" fetchPriority="high" /> : null}</figure>;
+}
+
+export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const c = CASES[slug];
+  if (!c) notFound();
+  const i = ORDER.indexOf(slug), nextSlug = ORDER[(i + 1) % ORDER.length], next = CASES[nextSlug];
+  return (
+    <div className="case-wrap">
+      <script dangerouslySetInnerHTML={{ __html: IN_SHEET }} />
+      <div className="sheet case-sheet">
+        <main id="main" className="case col">
+          <h1 className="h">{c.title || c.n}</h1>
+          <p className="case-by">{c.tag || `Case study · ${c.k}`}</p>
+          <Hero c={c} />
+          {c.film && <FilmButton src={c.film} />}
+          <dl className="facts">
+            {c.facts.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}
+          </dl>
+          {c.story ? c.story.map((b) => (
+            <section className="beat" key={b.h}>
+              {b.label && <p className="kick">{b.label}</p>}
+              <h2 className="h">{b.h}</h2>
+              <p><Ink t={b.b} /></p>
+              {b.done && <ul className="res">{b.done.map(([k, d]) => <li key={k}><b>{k}</b> {d}</li>)}</ul>}
+              {b.media?.map((m) => <Fig key={m.cap} m={m} name={c.n} />)}
+            </section>
+          )) : (
+            <>
+              <section className="beat"><p>{c.one}</p></section>
+              {c.s.map((s) => (
+                <section className="beat" key={s.h}>
+                  <h2 className="h">{s.h}</h2>
+                  {s.lead && <p>{s.lead}</p>}
+                  {s.items && <ul className="pts">{s.items.map(([t, d]) => <li key={t}><b>{t}.</b> {d}</li>)}</ul>}
+                  {s.media?.map((m) => <Fig key={m.cap} m={m} name={c.n} />)}
+                </section>
+              ))}
+            </>
+          )}
+          <a className="next" href={`/work/${nextSlug}`}><span>Next</span><b>{next.title || next.n}</b></a>
+        </main>
+      </div>
+      <Footer />
+      <Island page="case" />
+    </div>
+  );
+}
