@@ -58,7 +58,9 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
              column; each older card waits one step further out. */
           const q = Math.min(1, -p), beyond = Math.max(0, -p - 1);
           const glide = 1 - Math.pow(1 - q, 3), turn = Math.pow(q, 1.5);
-          const rest = L - 0.36 * W - Math.min(beyond, 2) * 56;
+          /* a folded card shows a share of its width that shrinks as cards get wider; land its far edge 5px before the column */
+          const shown = 0.344 - (W - 555) * 0.000238 - 0.03;
+          const rest = L - 5 - shown * W - Math.min(beyond, 2) * 56;
           const left = L + (rest - L) * glide;
           const tx = left - (s.offsetLeft - x0);
           card.style.transformOrigin = '0 50%';
@@ -75,33 +77,87 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
     return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
   }, [m, widths.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* Motion. On touch screens the row is a native snapping scroll. With a mouse or trackpad the row
+     owns its motion: it eases toward a target every frame, so a swipe moves with your fingers, a throw
+     keeps its momentum, and the row always comes to rest on a card along the same curve as a click. */
+  const ctl = useRef({ target: 0, cur: 0, raf: 0, idle: 0, fine: false, dragging: false });
+  const offsetOf = (i: number) => {
+    const s = vp.current!.querySelectorAll<HTMLElement>('.cr-sl')[Math.max(0, Math.min(n - 1, i))];
+    return s.offsetLeft - m.left;
+  };
+  const maxX = () => offsetOf(n - 1);
+  const nearest = (x: number) => { let b = 0, bd = Infinity; for (let i = 0; i < n; i++) { const d = Math.abs(offsetOf(i) - x); if (d < bd) { bd = d; b = i; } } return b; };
+  const loop = () => {
+    const c = ctl.current, el = vp.current;
+    if (!el) { c.raf = 0; return; }
+    c.cur += (c.target - c.cur) * (c.dragging ? 0.4 : 0.1);
+    if (Math.abs(c.target - c.cur) < 0.4) c.cur = c.target;
+    el.scrollLeft = c.cur;
+    c.raf = c.cur === c.target ? 0 : requestAnimationFrame(loop);
+  };
+  const run = () => { const c = ctl.current; if (!c.raf) c.raf = requestAnimationFrame(loop); };
   const go = (i: number) => {
-    const el = vp.current!, s = el.querySelectorAll<HTMLElement>('.cr-sl')[Math.max(0, Math.min(n - 1, i))];
-    el.scrollTo({ left: s.offsetLeft - m.left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const c = ctl.current, el = vp.current!;
+    const x = offsetOf(Math.max(0, Math.min(n - 1, i)));
+    if (!c.fine) { el.scrollTo({ left: x, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+    c.target = x; run();
   };
 
-  /* mouse drag: follow the pointer, then let snapping pick the nearest card */
+  useEffect(() => {
+    const el = vp.current!, c = ctl.current;
+    c.fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    el.classList.toggle('owned', c.fine);
+    c.cur = c.target = el.scrollLeft;
+    if (!c.fine) return;
+    /* sideways swipes belong to the row, so the page's smooth scroll never swallows them */
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); e.stopPropagation();
+      c.target = Math.max(0, Math.min(maxX(), c.target + e.deltaX));
+      run();
+      clearTimeout(c.idle);
+      const dir = Math.sign(e.deltaX);
+      c.idle = window.setTimeout(() => {
+        const from = offsetOf(atRef.current);
+        let i = nearest(c.target);
+        if (i === atRef.current && Math.abs(c.target - from) > 48) i = Math.max(0, Math.min(n - 1, i + dir));
+        c.target = offsetOf(i); run();
+      }, 110);
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => { el.removeEventListener('wheel', wheel); clearTimeout(c.idle); cancelAnimationFrame(c.raf); c.raf = 0; };
+  }, [m, n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* mouse drag: follow the pointer closely, resist past the ends, then throw with the release velocity */
   const drag = useRef({ on: false, x: 0, sl: 0, moved: false });
+  const hist = useRef<[number, number][]>([]);
   const down = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    drag.current = { on: true, x: e.clientX, sl: vp.current!.scrollLeft, moved: false };
+    const c = ctl.current;
+    if (!c.fine || e.button !== 0) return;
+    drag.current = { on: true, x: e.clientX, sl: c.target, moved: false };
+    hist.current = [[performance.now(), e.clientX]];
   };
   const move = (e: React.PointerEvent) => {
-    const d = drag.current; if (!d.on) return;
+    const d = drag.current, c = ctl.current; if (!d.on) return;
     const dx = e.clientX - d.x;
-    if (!d.moved && Math.abs(dx) > 6) { d.moved = true; vp.current!.classList.add('dragging'); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }
-    if (d.moved) vp.current!.scrollLeft = d.sl - dx;
+    if (!d.moved && Math.abs(dx) > 6) { d.moved = true; c.dragging = true; vp.current!.classList.add('dragging'); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }
+    if (!d.moved) return;
+    let t = d.sl - dx;
+    if (t < 0) t = -Math.pow(-t, 0.75); else if (t > maxX()) t = maxX() + Math.pow(t - maxX(), 0.75);
+    c.target = t; run();
+    hist.current.push([performance.now(), e.clientX]); if (hist.current.length > 6) hist.current.shift();
   };
   const up = () => {
-    const d = drag.current; if (!d.on) return; d.on = false;
+    const d = drag.current, c = ctl.current; if (!d.on) return; d.on = false;
+    c.dragging = false; vp.current!.classList.remove('dragging');
     if (!d.moved) return;
-    const el = vp.current!; el.classList.remove('dragging');
-    const start = nearestFrom(d.sl), now = nearestFrom(el.scrollLeft), delta = el.scrollLeft - d.sl;
-    go(now === start && Math.abs(delta) > 40 ? start + Math.sign(delta) : now);
-  };
-  const nearestFrom = (sl: number) => {
-    const s = [...vp.current!.querySelectorAll<HTMLElement>('.cr-sl')];
-    let b = 0, bd = Infinity; s.forEach((x, i) => { const d = Math.abs(x.offsetLeft - m.left - sl); if (d < bd) { bd = d; b = i; } }); return b;
+    const h = hist.current, [t0, x0] = h[0], [t1, x1] = h[h.length - 1];
+    const v = ((x1 - x0) / Math.max(1, t1 - t0)) * 1000; // px per second
+    const thrown = Math.max(0, Math.min(maxX(), c.target - v * 0.12));
+    const start = nearest(d.sl);
+    let i = nearest(thrown);
+    if (i === start && Math.abs(thrown - d.sl) > 40) i = Math.max(0, Math.min(n - 1, start + Math.sign(thrown - d.sl)));
+    c.target = offsetOf(i); run();
   };
 
   return (

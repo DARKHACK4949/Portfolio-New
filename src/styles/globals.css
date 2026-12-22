@@ -58,6 +58,7 @@ button{font:inherit;color:inherit}
 .cr-l span{font-weight:400;color:var(--muted)}
 .cr-vp{position:relative;margin-top:24px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline:none}
 .cr-vp::-webkit-scrollbar{display:none}
+.cr-vp.owned{scroll-snap-type:none;cursor:grab}
 .cr-vp.dragging{scroll-snap-type:none;cursor:grabbing}
 .cr-vp.dragging .cr-c{pointer-events:none}
 .cr-row{display:flex;gap:32px;width:max-content;padding-block:8px}
