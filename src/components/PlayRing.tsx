@@ -28,9 +28,17 @@ export default function PlayRing() {
     const size = () => {
       const w = document.documentElement.clientWidth, h = innerHeight;
       Rx = Math.min(600, w * (w < 700 ? 0.36 : 0.31));
-      const th = Math.round(Math.min(224, Math.max(96, w * 0.117)));
+      let th = Math.round(Math.min(224, Math.max(96, w * 0.117)));
       Ry = Math.min(th * (w < 700 ? 1.85 : 1.24), h * 0.31); // David: about one tile height, so the word sits clear between the rows
+      /* short screens: shrink the whole ring so ring + 48 gap + 40 button + 96 nav room + 48 air all fit */
+      const room = h - 96 - 48 - 40 - 48, need = 2 * (Ry + th * 0.6);
+      const f = need > room ? Math.max(0.55, room / need) : 1;
+      if (f < 1) { th = Math.round(th * f); Ry *= f; Rx *= f; }
+      el.style.setProperty('--wf', f.toFixed(3)); // the word shrinks with the ring so the hierarchy holds
       el.style.setProperty('--th', th + 'px');
+      /* the stage is exactly as tall as the ring (front tiles are 1.2x, kept centred), snapped up to the 8px grid,
+         so the button always sits 48px under the lowest tile */
+      el.style.setProperty('--sh', Math.ceil((2 * (Ry + th * 0.6)) / 8) * 8 + 'px');
     };
     const paint = () => {
       tiles.forEach((tile, i) => {
@@ -82,7 +90,7 @@ export default function PlayRing() {
       s.moved += Math.abs(dx);
       if (e.pointerType !== 'touch') {
         const dy = e.clientY - s.y0;
-        s.tilt = Math.max(0.06, Math.min(1.6, s.t0 + dy / 260));
+        s.tilt = Math.max(0.06, Math.min(1, s.t0 + dy / 260));
       }
       s.lastX = e.clientX; s.lastT = now;
     };
