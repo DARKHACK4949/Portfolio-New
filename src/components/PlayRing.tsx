@@ -29,7 +29,7 @@ export default function PlayRing() {
       const w = document.documentElement.clientWidth, h = innerHeight;
       Rx = Math.min(600, w * (w < 700 ? 0.36 : 0.31));
       const th = Math.round(Math.min(224, Math.max(96, w * 0.117)));
-      Ry = Math.min(th * (w < 700 ? 1.35 : 0.95), h * 0.22);
+      Ry = Math.min(th * (w < 700 ? 1.85 : 1.24), h * 0.31); // David: about one tile height, so the word sits clear between the rows
       el.style.setProperty('--th', th + 'px');
     };
     const paint = () => {

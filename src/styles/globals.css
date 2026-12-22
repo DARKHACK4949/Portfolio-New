@@ -106,10 +106,13 @@ button{font:inherit;color:inherit}
 .play{position:relative;z-index:1;margin-top:-100vh;padding:0 0 120px}
 .pr{position:relative;height:200vh}
 .pr-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-.pr-stage{position:relative;width:100%;height:min(720px,78vh)}
+.pr-stage{position:relative;width:100%;height:min(820px,86vh)}
 .pr-t{position:absolute;left:50%;top:50%;height:var(--th,224px);aspect-ratio:var(--ar);border-radius:14px;overflow:hidden;isolation:isolate;background:var(--asset);box-shadow:0 0 0 .5px var(--line),0 10px 30px -14px rgba(0,0,0,.28);will-change:transform}
 .pr-w{position:absolute;inset:0;display:grid;place-items:center;z-index:500;pointer-events:none}
-.pr-w a{pointer-events:auto;font:400 clamp(52px,6.3vw,121px)/1 var(--g);letter-spacing:-.03em;text-decoration:none}
+.pr-w a{pointer-events:auto;font:400 clamp(52px,6.3vw,121px)/1 var(--g);letter-spacing:-.03em;text-decoration:none;color:var(--fg);padding:8px 16px;border-radius:24px;cursor:pointer;transition:opacity .2s var(--e-out),scale .16s var(--e-out)}
+@media (hover:hover) and (pointer:fine){.pr-w a:hover{opacity:.62}.pr-t:hover{filter:brightness(1.04)}}
+.pr-w a:active{scale:.98}.pr-w a:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+.pr-t{cursor:pointer;transition:filter .2s}
 .pr-go,.film-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:0;cursor:pointer;background:color-mix(in srgb,var(--fg) 6%,transparent);font:500 15px/20px var(--f);letter-spacing:-.15px;text-decoration:none;transition:background .2s,scale .16s var(--e-out)}
 .pr-go{position:relative;z-index:600}
 .pr-go:hover,.film-btn:hover{background:color-mix(in srgb,var(--fg) 10%,transparent)}.pr-go:active,.film-btn:active{scale:.97}
@@ -275,3 +278,5 @@ button{font:inherit;color:inherit}
 }
 .pr-pin{touch-action:pan-y;user-select:none}@media (hover:hover) and (pointer:fine){.pr-pin{cursor:grab}.pr.grab .pr-pin{cursor:grabbing}}.pr.grab .pr-t{pointer-events:none}
 .pr-t{-webkit-user-drag:none;user-select:none}
+.pr-pin{padding-bottom:96px;box-sizing:border-box}.pr-go{margin-top:8px}
+@media(max-width:700px){.pr-w a{font-size:42px}}
