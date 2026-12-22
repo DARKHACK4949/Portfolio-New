@@ -13,42 +13,48 @@ function apply(t: 'light' | 'dark') {
   if (m) m.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || (t === 'dark' ? '#0A0A0A' : '#FFFFFF'));
 }
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/* a softer in-out than cubic, so the reveal glides instead of lurching in the middle */
+const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.pow(t, 0.92));
 
 /* The pixels are the reveal. Ahead of the solid edge, cells of the new theme's background drop in at
    random, densest right at the edge and thinning out ahead of it, so the new theme dissolves in cell
    by cell. A blue tint rides the edge. The canvas is its own view-transition layer, live and on top,
    so it paints over the old page while the solid circle follows right behind it. */
-function ring(x: number, y: number, R: number, ms: number, dark: boolean, c: HTMLCanvasElement, bg: string) {
+function ring(x: number, y: number, R: number, ms: number, dark: boolean, c: HTMLCanvasElement, bg: string, clip: Animation) {
   const dpr = Math.min(2, devicePixelRatio || 1);
   const g = c.getContext('2d')!;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const P = 8, lead = 112, tail = 40;
+  const P = 8, lead = 64, tail = 24;
   const tint = dark ? '134,166,255' : '43,89,195';
   const seed = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
   const seed2 = (i: number, j: number) => { const v = Math.sin(i * 269.5 + j * 183.3) * 24634.6345; return v - Math.floor(v); };
   const t0 = performance.now();
   const tick = (now: number) => {
     const k = Math.min(1, (now - t0) / ms), r = ease(k) * (R + lead);
+    clip.currentTime = k * ms; // the solid circle is driven by the same clock as the pixels, so they never drift
     g.clearRect(0, 0, innerWidth, innerHeight);
     const x0 = Math.max(0, Math.floor((x - r - lead) / P)), x1 = Math.min(Math.ceil(innerWidth / P), Math.ceil((x + r + lead) / P));
     const y0 = Math.max(0, Math.floor((y - r - lead) / P)), y1 = Math.min(Math.ceil(innerHeight / P), Math.ceil((y + r + lead) / P));
+    g.fillStyle = bg;
     for (let i = x0; i < x1; i++) for (let j = y0; j < y1; j++) {
       const cx = i * P + P / 2, cy = j * P + P / 2, d = Math.hypot(cx - x, cy - y) - r; // >0 ahead of the solid edge
       if (d > lead || d < -tail) continue;
       if (d > 0) {
-        /* new-theme cells ahead of the edge: the closer to the edge, the more of them */
-        const p = Math.pow(1 - d / lead, 1.6);
-        if (seed(i, j) < p) { g.fillStyle = bg; g.fillRect(i * P, j * P, P, P); }
-      }
-      /* blue tint on the edge, a little either side of it */
-      const w = 1 - Math.abs(d - lead * 0.15) / (lead * 0.55);
-      if (w > 0 && seed2(i, j) < w * 0.7) {
-        g.fillStyle = `rgba(${tint},${(0.55 * w * (1 - k * 0.5)).toFixed(3)})`;
-        g.fillRect(i * P, j * P, P - 1, P - 1);
+        /* a thin, sparse scatter of new-theme cells just ahead of the edge; each one fades in instead of popping */
+        const p = Math.pow(1 - d / lead, 2.4), a = Math.min(1, Math.max(0, (p - seed(i, j)) / 0.22));
+        if (a > 0) { g.globalAlpha = a; g.fillRect(i * P, j * P, P, P); }
       }
     }
-    if (k < 1) requestAnimationFrame(tick);
+    /* a faint blue tint on the edge, few cells, fading as the ring grows */
+    for (let i = x0; i < x1; i++) for (let j = y0; j < y1; j++) {
+      const cx = i * P + P / 2, cy = j * P + P / 2, d = Math.hypot(cx - x, cy - y) - r;
+      const w = 1 - Math.abs(d - 8) / 32;
+      if (w <= 0 || seed2(i, j) > w * 0.45) continue;
+      g.globalAlpha = 0.4 * w * (1 - k * 0.6);
+      g.fillStyle = `rgb(${tint})`; g.fillRect(i * P, j * P, P - 1, P - 1);
+    }
+    g.globalAlpha = 1; g.fillStyle = bg;
+    if (k < 1) requestAnimationFrame(tick); else clip.finish();
   };
   requestAnimationFrame(tick);
 }
@@ -59,7 +65,7 @@ export function setTheme(t: 'light' | 'dark', at?: { x: number; y: number }) {
   if (!d.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(t); return; }
   const x = at?.x ?? innerWidth / 2, y = at?.y ?? innerHeight - 48;
   const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const ms = 950, lead = 112;
+  const ms = 1100, lead = 64;
   const c = document.createElement('canvas');
   const dpr = Math.min(2, devicePixelRatio || 1);
   c.width = innerWidth * dpr; c.height = innerHeight * dpr;
@@ -74,8 +80,9 @@ export function setTheme(t: 'light' | 'dark', at?: { x: number; y: number }) {
     /* the solid circle runs on the exact same curve as the pixels, just behind them */
     const N = 40, frames: Keyframe[] = [];
     for (let i = 0; i <= N; i++) frames.push({ clipPath: `circle(${Math.max(0, ease(i / N) * (R + lead) - 0).toFixed(1)}px at ${x}px ${y}px)` });
-    document.documentElement.animate(frames, { duration: ms, easing: 'linear', fill: 'forwards', pseudoElement: '::view-transition-new(root)' });
-    ring(x, y, R, ms, t === 'dark', c, bg);
+    const clip = document.documentElement.animate(frames, { duration: ms, easing: 'linear', fill: 'forwards', pseudoElement: '::view-transition-new(root)' });
+    clip.pause(); clip.currentTime = 0;
+    ring(x, y, R, ms, t === 'dark', c, bg, clip);
   }).catch(() => {});
   vt.finished.finally(() => c.remove());
 }
