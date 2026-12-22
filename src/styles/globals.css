@@ -103,11 +103,11 @@ button{font:inherit;color:inherit}
 .ph-sys .btn{font:500 12px/1 var(--f);font-style:normal;color:#fff;background:var(--a);padding:7px 11px;border-radius:8px}
 
 /* ---------- Playground ring, on the ground ---------- */
-.play{position:relative;z-index:1;margin-top:-40px;padding:40px 0 120px}
-.pr{position:relative;height:220vh}
+.play{position:relative;z-index:1;margin-top:-100vh;padding:0 0 120px}
+.pr{position:relative;height:200vh}
 .pr-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .pr-stage{position:relative;width:100%;height:min(720px,78vh)}
-.pr-t{position:absolute;left:50%;top:50%;height:var(--th,224px);aspect-ratio:var(--ar);border-radius:14px;overflow:hidden;isolation:isolate;background:var(--asset);box-shadow:0 0 0 .5px var(--line),0 10px 30px -14px rgba(0,0,0,.28);will-change:transform,opacity;opacity:0}
+.pr-t{position:absolute;left:50%;top:50%;height:var(--th,224px);aspect-ratio:var(--ar);border-radius:14px;overflow:hidden;isolation:isolate;background:var(--asset);box-shadow:0 0 0 .5px var(--line),0 10px 30px -14px rgba(0,0,0,.28);will-change:transform}
 .pr-w{position:absolute;inset:0;display:grid;place-items:center;z-index:500;pointer-events:none}
 .pr-w a{pointer-events:auto;font:400 clamp(52px,6.3vw,121px)/1 var(--g);letter-spacing:-.03em;text-decoration:none}
 .pr-go,.film-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:0;cursor:pointer;background:color-mix(in srgb,var(--fg) 6%,transparent);font:500 15px/20px var(--f);letter-spacing:-.15px;text-decoration:none;transition:background .2s,scale .16s var(--e-out)}
@@ -273,5 +273,5 @@ button{font:inherit;color:inherit}
   *,*::before,*::after{transition-duration:.01s!important;animation-duration:.01s!important}
   .js .u-reveal{opacity:1;translate:none;filter:none}
 }
-@media (hover:hover) and (pointer:fine){.pr-pin{cursor:grab}.pr.grab .pr-pin{cursor:grabbing}.pr.grab .pr-t{pointer-events:none}}
+.pr-pin{touch-action:pan-y;user-select:none}@media (hover:hover) and (pointer:fine){.pr-pin{cursor:grab}.pr.grab .pr-pin{cursor:grabbing}}.pr.grab .pr-t{pointer-events:none}
 .pr-t{-webkit-user-drag:none;user-select:none}

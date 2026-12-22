@@ -1,12 +1,11 @@
 'use client';
-/* Homepage Playground, as David builds it: one ring of same-height tiles around the word.
-   It drifts round on its own. The cursor steers it: level with the ring it lies flat (edge on),
-   further above or below it opens up; left or right of centre it turns faster that way.
-   Grab it to spin it, let go and it keeps the throw. Scrolling in opens the ring and turns it a little. */
+/* Homepage Playground, as David builds it: one ring of same-height tiles around the word, sitting
+   under the work sheet. Scrolling lifts the sheet like a shutter and the ring is already there, turning
+   right on its own. Hold it to stop it, drag sideways to spin it either way, drag up or down to tilt it
+   flat or open. Let go and it carries the throw, then settles back into turning right. */
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { PLAY } from '@/data/chapters';
 import { Placeholder } from '@/components/Placeholder';
-import { motion } from '@/lib/motion';
 
 const N = 16;
 const TILES = Array.from({ length: N }, (_, i) => PLAY[(i * 4) % PLAY.length]);
@@ -17,16 +16,14 @@ export default function PlayRing() {
   const sec = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = stage.current!, root = sec.current!;
+    const el = stage.current!, root = sec.current!, pin = root.querySelector<HTMLElement>('.pr-pin')!;
     const tiles = [...el.querySelectorAll<HTMLElement>('.pr-t')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
     let Rx = 560, Ry = 150;
     const s = {
-      open: still ? 1 : 0, scrollTurn: 0,
-      turn: 0, vel: DRIFT, steer: 0,      // steer: extra speed from the cursor's x
-      tilt: 1, tiltTo: 1,                  // 1 = fully open, ~0.1 = edge on
-      drag: false, lastX: 0, lastT: 0, dragV: 0,
+      turn: 0, vel: DRIFT,          // rad/s, positive = front of the ring moves right
+      tilt: 1, tiltTo: 1,           // 1 = resting view; small = edge on; bigger = looking down more
+      drag: false, x0: 0, y0: 0, t0: 1, lastX: 0, lastT: 0, dragV: 0, moved: 0,
     };
     const size = () => {
       const w = document.documentElement.clientWidth, h = innerHeight;
@@ -36,37 +33,30 @@ export default function PlayRing() {
       el.style.setProperty('--th', th + 'px');
     };
     const paint = () => {
-      const e = 1 - Math.pow(1 - s.open, 3), t = s.tilt;
       tiles.forEach((tile, i) => {
-        const a = (i / N) * Math.PI * 2 + s.turn + s.scrollTurn;
+        const a = (i / N) * Math.PI * 2 + s.turn;
         const c = Math.cos(a);
-        const x = Math.sin(a) * Rx * (0.4 + 0.6 * e), y = c * Ry * e * t;
-        const sc = (1.03 + 0.17 * c) * (0.7 + 0.3 * e);
+        const x = Math.sin(a) * Rx, y = c * Ry * s.tilt;
+        const sc = 1.03 + 0.17 * c;
         tile.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
         tile.style.zIndex = String(Math.round((c + 1) * 500));
-        tile.style.opacity = e.toFixed(3);
+        tile.style.opacity = '1';
       });
     };
     size(); paint();
-    if (still) return;
+    const rs = () => { size(); paint(); };
+    addEventListener('resize', rs);
+    if (still) return () => removeEventListener('resize', rs);
 
-    /* scroll: open the ring as it arrives, and turn it a little */
-    const { gsap } = motion();
-    const st = { turn: 0, open: 0 };
-    const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: 'top 85%', end: 'bottom bottom', scrub: 0.6 },
-      onUpdate: () => { s.scrollTurn = st.turn; s.open = st.open; } });
-    tl.to(st, { open: 1, duration: 0.25, ease: 'none' }, 0).to(st, { turn: Math.PI * 0.5, duration: 1, ease: 'none' }, 0);
-
-    /* the loop runs only while the ring is on screen */
+    /* time drives the ring, not scroll: it turns right on its own whenever it is on screen */
     let raf = 0, prev = 0, seen = false;
     const loop = (now: number) => {
       const dt = Math.min(0.05, prev ? (now - prev) / 1000 : 0.016); prev = now;
       if (!s.drag) {
-        const want = DRIFT + s.steer;
-        s.vel += (want - s.vel) * (1 - Math.exp(-dt * 2.2)); // a throw eases back to the drift
+        s.vel += (DRIFT - s.vel) * (1 - Math.exp(-dt * 1.1)); // a throw slows down and hands back to the drift
         s.turn += s.vel * dt;
+        s.tilt += (s.tiltTo - s.tilt) * (1 - Math.exp(-dt * 5)); // tilt eases back to rest
       }
-      s.tilt += (s.tiltTo - s.tilt) * (1 - Math.exp(-dt * 6)); // critically damped follow
       paint();
       raf = seen ? requestAnimationFrame(loop) : 0;
     };
@@ -74,52 +64,47 @@ export default function PlayRing() {
       seen = en.isIntersecting;
       if (seen && !raf) { prev = 0; raf = requestAnimationFrame(loop); }
     });
-    io.observe(root);
+    io.observe(pin);
 
-    /* cursor steering, on mouse and trackpad only */
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      if (s.drag) {
-        const now = performance.now(), dx = e.clientX - s.lastX, d = Math.max(1, now - s.lastT);
-        const k = 1 / Math.max(240, Rx); // px to radians along the front of the ring
-        s.turn += dx * k; s.dragV = s.dragV * 0.6 + ((dx * k) / d) * 1000 * 0.4;
-        s.lastX = e.clientX; s.lastT = now;
-      } else {
-        const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (innerWidth / 2)));
-        s.steer = Math.sign(nx) * Math.pow(Math.abs(nx), 1.6) * 0.9;
-      }
-      const ny = Math.min(1, Math.abs(e.clientY - cy) / (Ry * 1.6 + 60));
-      s.tiltTo = 0.1 + 0.9 * (1 - Math.pow(1 - ny, 2));
-    };
-    const leave = () => { if (!s.drag) { s.steer = 0; s.tiltTo = 1; } };
+    /* hold to stop it, drag sideways to spin it (either way), drag up or down to tilt it, let go to throw it */
+    const k = () => 1 / Math.max(240, Rx); // px to radians along the front of the ring
     const down = (e: PointerEvent) => {
-      if (e.button !== 0 || (e.target as HTMLElement).closest('.pr-w')) return;
-      s.drag = true; s.lastX = e.clientX; s.lastT = performance.now(); s.dragV = 0;
-      root.setPointerCapture(e.pointerId); root.classList.add('grab');
+      if (e.button !== 0 || (e.target as HTMLElement).closest('.pr-w a, .pr-go')) return;
+      s.drag = true; s.vel = 0; s.dragV = 0; s.moved = 0;
+      s.x0 = s.lastX = e.clientX; s.y0 = e.clientY; s.t0 = s.tilt; s.lastT = performance.now();
+      pin.setPointerCapture(e.pointerId); root.classList.add('grab');
+    };
+    const move = (e: PointerEvent) => {
+      if (!s.drag) return;
+      const now = performance.now(), dx = e.clientX - s.lastX, d = Math.max(1, now - s.lastT);
+      s.turn += dx * k();
+      s.dragV = s.dragV * 0.5 + ((dx * k()) / d) * 1000 * 0.5;
+      s.moved += Math.abs(dx);
+      if (e.pointerType !== 'touch') {
+        const dy = e.clientY - s.y0;
+        s.tilt = Math.max(0.06, Math.min(1.6, s.t0 + dy / 260));
+      }
+      s.lastX = e.clientX; s.lastT = now;
     };
     const up = (e: PointerEvent) => {
       if (!s.drag) return;
-      s.drag = false; s.vel = Math.max(-6, Math.min(6, s.dragV)); // keep the throw
-      root.releasePointerCapture?.(e.pointerId); root.classList.remove('grab');
+      if (performance.now() - s.lastT > 80) s.dragV = 0; // held still before letting go: no throw
+      s.drag = false; s.vel = Math.max(-7, Math.min(7, s.dragV));
+      pin.releasePointerCapture?.(e.pointerId); root.classList.remove('grab');
     };
-    /* a drag should not also follow a tile's link */
-    const click = (e: MouseEvent) => { if (Math.abs(s.dragV) > 0.2) { e.preventDefault(); s.dragV = 0; } };
-    if (fine) {
-      root.addEventListener('pointermove', move);
-      root.addEventListener('pointerleave', leave);
-      root.addEventListener('pointerdown', down);
-      root.addEventListener('pointerup', up);
-      root.addEventListener('pointercancel', up);
-      root.addEventListener('click', click, true);
-    }
-    const rs = () => { size(); paint(); };
-    addEventListener('resize', rs);
+    /* a drag must not also open a tile */
+    const click = (e: MouseEvent) => { if (s.moved > 6) { e.preventDefault(); e.stopPropagation(); s.moved = 0; } };
+    pin.addEventListener('pointerdown', down);
+    pin.addEventListener('pointermove', move);
+    pin.addEventListener('pointerup', up);
+    pin.addEventListener('pointercancel', up);
+    pin.addEventListener('click', click, true);
     return () => {
-      tl.scrollTrigger?.kill(); tl.kill(); io.disconnect(); cancelAnimationFrame(raf); raf = 0; seen = false;
+      io.disconnect(); cancelAnimationFrame(raf); raf = 0; seen = false;
       removeEventListener('resize', rs);
-      root.removeEventListener('pointermove', move); root.removeEventListener('pointerleave', leave);
-      root.removeEventListener('pointerdown', down); root.removeEventListener('pointerup', up);
-      root.removeEventListener('pointercancel', up); root.removeEventListener('click', click, true);
+      pin.removeEventListener('pointerdown', down); pin.removeEventListener('pointermove', move);
+      pin.removeEventListener('pointerup', up); pin.removeEventListener('pointercancel', up);
+      pin.removeEventListener('click', click, true);
     };
   }, []);
 
