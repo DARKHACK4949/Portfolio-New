@@ -273,3 +273,5 @@ button{font:inherit;color:inherit}
   *,*::before,*::after{transition-duration:.01s!important;animation-duration:.01s!important}
   .js .u-reveal{opacity:1;translate:none;filter:none}
 }
+@media (hover:hover) and (pointer:fine){.pr-pin{cursor:grab}.pr.grab .pr-pin{cursor:grabbing}.pr.grab .pr-t{pointer-events:none}}
+.pr-t{-webkit-user-drag:none;user-select:none}

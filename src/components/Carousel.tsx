@@ -120,12 +120,15 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
     if (!c.fine) return;
     /* sideways swipes belong to the row, so the page's smooth scroll never swallows them */
     const wheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      /* Shift + mouse wheel scrolls sideways too: some browsers turn it into deltaX, others leave it as deltaY */
+      const dx = e.shiftKey ? (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) : e.deltaX;
+      if (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      if (!dx) return;
       e.preventDefault(); e.stopPropagation();
-      c.target = Math.max(0, Math.min(maxX(), c.target + e.deltaX));
+      c.target = Math.max(0, Math.min(maxX(), c.target + dx));
       run();
       clearTimeout(c.idle);
-      const dir = Math.sign(e.deltaX);
+      const dir = Math.sign(dx);
       c.idle = window.setTimeout(() => {
         const from = offsetOf(atRef.current);
         let i = nearest(c.target);
