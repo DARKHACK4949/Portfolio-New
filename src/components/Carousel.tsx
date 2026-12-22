@@ -40,8 +40,12 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
       raf = 0;
       const L = m.left, x0 = el.scrollLeft;
       let gather = 0, best = 0, bd = Infinity;
-      slides.forEach((s, i) => {
-        const W = widths[i], rel = s.offsetLeft - x0 - L, p = rel / (W + GAP), card = cards[i];
+      const P = slides.map((sl, i) => (sl.offsetLeft - x0 - L) / (widths[i] + GAP));
+      /* how many newer cards have folded on top of each card: each one pushes the stack a step */
+      const pushed = new Array(slides.length).fill(0);
+      for (let i = slides.length - 2; i >= 0; i--) pushed[i] = pushed[i + 1] + Math.min(1, Math.max(0, -P[i + 1]));
+      slides.forEach((sl, i) => {
+        const W = widths[i], p = P[i], card = cards[i];
         if (Math.abs(p) < bd) { bd = Math.abs(p); best = i; }
         if (still) return;
         if (p >= 0) {
@@ -52,20 +56,20 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
           card.style.zIndex = String(100 - i);
           gather += W * (1 - sc);
         } else {
-          /* passed, measured from David's rows: while it leaves, the card's left edge eases from the
-             column edge to its resting spot (ease-out), and it turns and sinks back on a slower curve,
-             so it never cuts across the card arriving. At rest a third of it shows, just left of the
-             column; each older card waits one step further out. */
-          const q = Math.min(1, -p), beyond = Math.max(0, -p - 1);
+          /* passed: the left edge glides from the column to its resting spot (ease-out) while the card
+             turns and sinks back on a slower curve. Folded cards stack like pressed pages: each one's
+             far edge sits 16px behind the newer card's, and every new fold pushes the stack one step. */
+          const q = Math.min(1, -p);
           const glide = 1 - Math.pow(1 - q, 3), turn = Math.pow(q, 1.5);
-          /* a folded card shows a share of its width that shrinks as cards get wider; land its far edge 5px before the column */
-          const shown = 0.344 - (W - 555) * 0.000238 - 0.03;
-          const rest = L - 5 - shown * W - Math.min(beyond, 2) * 56;
+          const A = (66 * Math.PI) / 180, F = 3000, Z = 120;
+          const shown = (W * Math.cos(A) * F) / (F + Z + W * Math.sin(A)); // exact width of a folded card on screen
+          const rest = L - 4 - shown - Math.min(pushed[i], 4) * 16;
           const left = L + (rest - L) * glide;
-          const tx = left - (s.offsetLeft - x0);
+          const tx = left - (sl.offsetLeft - x0);
           card.style.transformOrigin = '0 50%';
-          card.style.transform = `perspective(3000px) translate3d(${tx.toFixed(1)}px,0,${(-120 * turn).toFixed(1)}px) rotateY(${(58 * turn).toFixed(2)}deg)`;
-          card.style.opacity = Math.max(0, 1 - Math.max(0, beyond - 1) * 0.6).toFixed(3);
+          /* move first, then apply perspective, so every card folds about its own edge, wherever it is */
+          card.style.transform = `translate3d(${tx.toFixed(1)}px,0,0) perspective(${F}px) translateZ(${(-Z * turn).toFixed(1)}px) rotateY(${(66 * turn).toFixed(2)}deg)`;
+          card.style.opacity = Math.max(0, Math.min(1, 4 - pushed[i])).toFixed(3);
           card.style.zIndex = String(10 + i);
         }
       });
