@@ -52,15 +52,19 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
           card.style.zIndex = String(100 - i);
           gather += W * (1 - sc);
         } else {
-          /* passed: the right edge swings away from you and the card settles, smaller and set back,
-             into a stack left of the column, newest on top (measured from David's rows) */
-          const q = Math.min(1, -p), beyond = Math.max(0, -p - 1), e = 1 - Math.pow(1 - q, 3);
-          const sl = s.offsetLeft - x0, pin = L - 0.33 * W - 24 + Math.min(beyond, 1) * 56 - Math.max(0, beyond - 1) * 24;
-          const tx = sl < pin ? pin - sl : 0;
+          /* passed, measured from David's rows: while it leaves, the card's left edge eases from the
+             column edge to its resting spot (ease-out), and it turns and sinks back on a slower curve,
+             so it never cuts across the card arriving. At rest a third of it shows, just left of the
+             column; each older card waits one step further out. */
+          const q = Math.min(1, -p), beyond = Math.max(0, -p - 1);
+          const glide = 1 - Math.pow(1 - q, 3), turn = Math.pow(q, 1.5);
+          const rest = L - 0.36 * W - Math.min(beyond, 2) * 0.116 * W;
+          const left = L + (rest - L) * glide;
+          const tx = left - (s.offsetLeft - x0);
           card.style.transformOrigin = '0 50%';
-          card.style.transform = `perspective(1400px) translate3d(${tx.toFixed(1)}px,0,${(-110 * e).toFixed(1)}px) rotateY(${(46 * e).toFixed(2)}deg)`;
-          card.style.opacity = Math.max(0, 1 - beyond * 0.4).toFixed(3);
-          card.style.zIndex = String(i);
+          card.style.transform = `perspective(3000px) translate3d(${tx.toFixed(1)}px,0,${(-120 * turn).toFixed(1)}px) rotateY(${(58 * turn).toFixed(2)}deg)`;
+          card.style.opacity = Math.max(0, 1 - Math.max(0, beyond - 1) * 0.6).toFixed(3);
+          card.style.zIndex = String(10 + i);
         }
       });
       if (best !== atRef.current) { atRef.current = best; setAt(best); }
