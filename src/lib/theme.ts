@@ -33,26 +33,35 @@ function ring(x: number, y: number, R: number, ms: number, dark: boolean, c: HTM
     const k = Math.min(1, (now - t0) / ms), r = ease(k) * (R + lead);
     clip.currentTime = k * ms; // the solid circle is driven by the same clock as the pixels, so they never drift
     g.clearRect(0, 0, innerWidth, innerHeight);
-    const x0 = Math.max(0, Math.floor((x - r - lead) / P)), x1 = Math.min(Math.ceil(innerWidth / P), Math.ceil((x + r + lead) / P));
-    const y0 = Math.max(0, Math.floor((y - r - lead) / P)), y1 = Math.min(Math.ceil(innerHeight / P), Math.ceil((y + r + lead) / P));
-    g.fillStyle = bg;
-    for (let i = x0; i < x1; i++) for (let j = y0; j < y1; j++) {
-      const cx = i * P + P / 2, cy = j * P + P / 2, d = Math.hypot(cx - x, cy - y) - r; // >0 ahead of the solid edge
-      if (d > lead || d < -tail) continue;
-      if (d > 0) {
-        /* a thin, sparse scatter of new-theme cells just ahead of the edge; each one fades in instead of popping */
-        const p = Math.pow(1 - d / lead, 2.4), a = Math.min(1, Math.max(0, (p - seed(i, j)) / 0.22));
-        if (a > 0) { g.globalAlpha = a; g.fillRect(i * P, j * P, P, P); }
+    /* only the ring of cells around the edge changes, so only those are visited */
+    const ro = r + lead, ri = Math.max(0, r - tail), cols = Math.ceil(innerWidth / P), rowsN = Math.ceil(innerHeight / P);
+    const visit = (fn: (i: number, j: number, d: number) => void) => {
+      for (let j = 0; j < rowsN; j++) {
+        const dy = j * P + P / 2 - y; if (Math.abs(dy) > ro) continue;
+        const xo = Math.sqrt(ro * ro - dy * dy), xi = Math.abs(dy) < ri ? Math.sqrt(ri * ri - dy * dy) : 0;
+        const spans: [number, number][] = xi > 0 ? [[x - xo, x - xi], [x + xi, x + xo]] : [[x - xo, x + xo]];
+        for (const [a0, a1] of spans) {
+          for (let i = Math.max(0, Math.floor(a0 / P)); i <= Math.min(cols - 1, Math.floor(a1 / P)); i++) {
+            const d = Math.hypot(i * P + P / 2 - x, dy) - r;
+            if (d <= lead && d >= -tail) fn(i, j, d);
+          }
+        }
       }
-    }
+    };
+    g.fillStyle = bg;
+    visit((i, j, d) => {
+      if (d <= 0) return;
+      /* a thin, sparse scatter of new-theme cells just ahead of the edge; each one fades in instead of popping */
+      const p = Math.pow(1 - d / lead, 2.4), a = Math.min(1, Math.max(0, (p - seed(i, j)) / 0.22));
+      if (a > 0) { g.globalAlpha = a; g.fillRect(i * P, j * P, P, P); }
+    });
     /* a faint blue tint on the edge, few cells, fading as the ring grows */
-    for (let i = x0; i < x1; i++) for (let j = y0; j < y1; j++) {
-      const cx = i * P + P / 2, cy = j * P + P / 2, d = Math.hypot(cx - x, cy - y) - r;
+    g.fillStyle = `rgb(${tint})`;
+    visit((i, j, d) => {
       const w = 1 - Math.abs(d - 8) / 32;
-      if (w <= 0 || seed2(i, j) > w * 0.45) continue;
-      g.globalAlpha = 0.4 * w * (1 - k * 0.6);
-      g.fillStyle = `rgb(${tint})`; g.fillRect(i * P, j * P, P - 1, P - 1);
-    }
+      if (w <= 0 || seed2(i, j) > w * 0.45) return;
+      g.globalAlpha = 0.4 * w * (1 - k * 0.6); g.fillRect(i * P, j * P, P - 1, P - 1);
+    });
     g.globalAlpha = 1; g.fillStyle = bg;
     if (k < 1) requestAnimationFrame(tick); else clip.finish();
   };

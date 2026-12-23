@@ -17,9 +17,12 @@ export default function Hero() {
     const rip: { x: number; y: number; t: number }[] = [];
     const RT = 1400, RV = 0.6, RW = 26;
     const css = (n: string) => getComputedStyle(root).getPropertyValue(n).trim();
+    let ink = css('--fg'), faint = css('--line'); // read once, and again only when the theme changes
 
     function build() {
-      dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight;
+      if (!hero.clientWidth || !hero.clientHeight) return; // not laid out yet
+      /* 1px lines stay crisp at 1.5x, and a third fewer pixels go to the screen each frame */
+      dpr = Math.min(1.5, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr;
       pitch = W < 700 ? 4 : W < 1100 ? 5 : 6; // finer courses so the thin strokes of the face survive
       const o = document.createElement('canvas'); o.width = W; o.height = H;
@@ -63,27 +66,54 @@ export default function Hero() {
     }
     function path(x0: number, x1: number, y: number) {
       cx.moveTo(x0, y + disp(x0, y));
-      const near = (Math.abs(y - ptr.y) < 240 && ptr.amp > 0.002) || rip.length > 0;
-      if (near) for (let x = x0 + 8; x < x1; x += 8) cx.lineTo(x, y + disp(x, y));
+      if (rip.length > 0) { for (let x = x0 + 8; x < x1; x += 8) cx.lineTo(x, y + disp(x, y)); }
+      else if (Math.abs(y - ptr.y) < 240 && ptr.amp > 0.002) {
+        /* the cursor only bends lines within ~220px of it; everything outside stays one straight stroke */
+        const a = Math.max(x0, ptr.x - 230), b = Math.min(x1, ptr.x + 230);
+        if (a < b) { cx.lineTo(a, y); for (let x = a + 8; x < b; x += 8) cx.lineTo(x, y + disp(x, y)); cx.lineTo(b, y); }
+      }
       cx.lineTo(x1, y + disp(x1, y));
     }
+    /* last drawn state, so a frame where only the cursor moved can repaint just the patch around it */
+    let drawnFull = false, lastBox: [number, number, number, number] | null = null, lastSettle = -1;
+    const boxAt = (): [number, number, number, number] => [ptr.x - 250, ptr.y - 270, ptr.x + 250, ptr.y + 270];
     function render(now: number) {
       nowT = now;
-      const el = reduce ? 1e9 : now - t0, n = rows.length, ink = css('--fg'), faint = css('--line');
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); cx.lineWidth = 1;
-      let building = false;
+      const el = reduce ? 1e9 : now - t0, n = rows.length;
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (settle >= 0.72 && !rip.length) { cx.clearRect(0, 0, W, H); drawnFull = false; lastBox = null; return false; } // fully faded: nothing to draw
+      const building = el < 1100 + 420;
+      /* if nothing but the cursor's bend changed since the last full frame, repaint only the patch it touched */
+      let clip: [number, number, number, number] | null = null;
+      if (drawnFull && !building && !rip.length && settle === lastSettle) {
+        const b = boxAt(), a = lastBox || b;
+        clip = [Math.max(0, Math.min(a[0], b[0])), Math.max(0, Math.min(a[1], b[1])), Math.min(W, Math.max(a[2], b[2])), Math.min(H, Math.max(a[3], b[3]))];
+        lastBox = ptr.amp > 0.002 ? b : null;
+      } else lastBox = ptr.amp > 0.002 ? boxAt() : null;
+      cx.save();
+      if (clip) { cx.beginPath(); cx.rect(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]); cx.clip(); cx.clearRect(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1]); }
+      else cx.clearRect(0, 0, W, H);
+      cx.lineWidth = 1;
+      let stillBuilding = false;
       for (let i = 0; i < n; i++) {
         const r = rows[i], delay = (n - 1 - i) * (1100 / n), a = Math.min(1, Math.max(0, (el - delay) / 420));
-        if (a < 1) building = true;
+        if (a < 1) stillBuilding = true;
         if (a <= 0) continue;
         /* scrolling away pulls the lines apart into courses of five and lifts them off */
         const bc = (Math.floor(i / 5) * 5 + 2.5) * pitch, yy = r.y + (bc - H * 0.47) * settle * 0.9 - settle * H * 0.08 + 0.5;
+        if (clip && (yy < clip[1] - pitch * 3 || yy > clip[3] + pitch * 3)) continue;
+        const x0 = clip ? clip[0] : 0, x1 = clip ? clip[2] : W;
         cx.globalAlpha = a * Math.max(0, 1 - settle * 1.4);
-        cx.strokeStyle = faint; cx.beginPath(); path(0, W, yy); cx.stroke();
-        if (r.segs.length) { cx.strokeStyle = ink; cx.lineWidth = pitch > 6 ? 1.6 : 1.3; cx.beginPath(); r.segs.forEach((s) => path(s[0], s[1], yy)); cx.stroke(); cx.lineWidth = 1; }
+        cx.strokeStyle = faint; cx.beginPath(); path(x0, x1, yy); cx.stroke();
+        if (r.segs.length) {
+          cx.strokeStyle = ink; cx.lineWidth = pitch > 6 ? 1.6 : 1.3; cx.beginPath();
+          r.segs.forEach((s) => { const a0 = Math.max(s[0], x0), a1 = Math.min(s[1], x1); if (a0 < a1) path(a0, a1, yy); });
+          cx.stroke(); cx.lineWidth = 1;
+        }
       }
-      cx.globalAlpha = 1;
-      return building;
+      cx.restore(); cx.globalAlpha = 1;
+      if (!clip) { drawnFull = true; lastSettle = settle; }
+      return stillBuilding;
     }
     function loop(now: number) {
       if (!alive) return;
@@ -91,6 +121,7 @@ export default function Hero() {
       const building = render(now);
       while (rip.length && now - rip[0].t > RT) rip.shift();
       const moving = rip.length > 0 || Math.abs(ptr.tx - ptr.x) > 0.3 || Math.abs(ptr.ty - ptr.y) > 0.3 || Math.abs(ptr.tamp - ptr.amp) > 0.002;
+      if (!building && !moving && lastBox === null && drawnFull === true && settle === lastSettle) { drawnFull = false; render(now); } // once it all comes to rest, one clean full frame
       raf = building || moving ? requestAnimationFrame(loop) : 0;
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
@@ -110,12 +141,12 @@ export default function Hero() {
     const scroll = () => {
       if (reduce || !H) return;
       const ns = Math.min(1, Math.max(0, scrollY / H));
-      if (Math.abs(ns - settle) > 0.002 && (ns < 1 || settle < 1)) { settle = ns; if (!raf) render(1e12); }
+      if (Math.abs(ns - settle) > 0.002 && (ns < 1 || settle < 1)) { settle = ns; if (!raf) raf = requestAnimationFrame((t) => { raf = 0; render(t + 1e12); }); }
     };
     let rz: ReturnType<typeof setTimeout>;
-    const resize = () => { clearTimeout(rz); rz = setTimeout(() => { build(); t0 = -1e9; kick(); }, 120); };
+    const resize = () => { clearTimeout(rz); rz = setTimeout(() => { build(); t0 = -1e9; drawnFull = false; kick(); }, 120); };
     /* the theme switch swaps colours under a view transition: repaint once the new colours are in */
-    const mo = new MutationObserver(() => { if (!raf) render(1e12); });
+    const mo = new MutationObserver(() => { ink = css('--fg'); faint = css('--line'); drawnFull = false; if (!raf) render(1e12); });
     mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
     if (fine && !reduce) { hero.addEventListener('pointermove', move); hero.addEventListener('pointerleave', leave); }

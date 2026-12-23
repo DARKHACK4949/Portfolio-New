@@ -47,8 +47,8 @@ export default function PlayRing() {
         const x = Math.sin(a) * Rx, y = c * Ry * s.tilt;
         const sc = 1.03 + 0.17 * c;
         tile.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
-        tile.style.zIndex = String(Math.round((c + 1) * 500));
-        tile.style.opacity = '1';
+        const z = String(Math.round((c + 1) * 8)); // 17 depth levels are plenty, and change rarely
+        if (tile.style.zIndex !== z) tile.style.zIndex = z;
       });
     };
     size(); paint();

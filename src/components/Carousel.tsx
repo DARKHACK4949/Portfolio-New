@@ -15,6 +15,8 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
   const [at, setAt] = useState(0);
   const [m, setM] = useState({ H: 416, left: 24, vw: 1440 });
   const atRef = useRef(0);
+  const offsRef = useRef<number[]>([]);
+  const paintRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const size = () => {
@@ -40,11 +42,15 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
     const cards = slides.map((s) => s.firstElementChild as HTMLElement);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
+    /* measured once per layout, never inside a frame: reading offsetLeft right after writing a transform
+       would make the browser redo layout for every card, every frame */
+    const offs = slides.map((sl) => sl.offsetLeft);
+    offsRef.current = offs;
     const paint = () => {
       raf = 0;
       const L = m.left, x0 = el.scrollLeft;
       let gather = 0, best = 0, bd = Infinity;
-      const P = slides.map((sl, i) => (sl.offsetLeft - x0 - L) / (widths[i] + GAP));
+      const P = slides.map((_, i) => (offs[i] - x0 - L) / (widths[i] + GAP));
       /* how many newer cards have folded on top of each card: each one pushes the stack a step */
       const A66 = (66 * Math.PI) / 180;
       const shownOf = widths.map((w) => (w * Math.cos(A66) * 3000) / (3000 + 120 + w * Math.sin(A66)));
@@ -74,7 +80,7 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
           const S = shownOf[a] + ((shownOf[Math.min(a + 1, slides.length - 1)] - shownOf[a]) * f);
           const rest = L - 4 - S - pushed[i] * 86;
           const left = L + (rest - L) * glide;
-          const tx = left - (sl.offsetLeft - x0);
+          const tx = left - (offs[i] - x0);
           card.style.transformOrigin = '0 50%';
           /* move first, then apply perspective, so every card folds about its own edge, wherever it is */
           card.style.transform = `translate3d(${tx.toFixed(1)}px,0,0) perspective(${F}px) translateZ(${(-120 * turn).toFixed(1)}px) rotateY(${(66 * turn).toFixed(2)}deg)`;
@@ -86,8 +92,9 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(paint); };
     el.addEventListener('scroll', on, { passive: true });
+    paintRef.current = () => { cancelAnimationFrame(raf); paint(); };
     paint();
-    return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+    return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf); paintRef.current = null; };
   }, [m, widths.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Motion. On touch screens the row is a native snapping scroll. With a mouse or trackpad the row
@@ -95,8 +102,9 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
      keeps its momentum, and the row always comes to rest on a card along the same curve as a click. */
   const ctl = useRef({ target: 0, cur: 0, raf: 0, idle: 0, fine: false, dragging: false });
   const offsetOf = (i: number) => {
-    const s = vp.current!.querySelectorAll<HTMLElement>('.cr-sl')[Math.max(0, Math.min(n - 1, i))];
-    return s.offsetLeft - m.left;
+    const k = Math.max(0, Math.min(n - 1, i));
+    const o = offsRef.current[k] ?? vp.current!.querySelectorAll<HTMLElement>('.cr-sl')[k].offsetLeft;
+    return o - m.left;
   };
   const maxX = () => offsetOf(n - 1);
   const nearest = (x: number) => { let b = 0, bd = Infinity; for (let i = 0; i < n; i++) { const d = Math.abs(offsetOf(i) - x); if (d < bd) { bd = d; b = i; } } return b; };
@@ -106,6 +114,7 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
     c.cur += (c.target - c.cur) * (c.dragging ? 0.4 : 0.1);
     if (Math.abs(c.target - c.cur) < 0.4) c.cur = c.target;
     el.scrollLeft = c.cur;
+    paintRef.current?.(); // transforms land in the same frame as the scroll, so the row never judders
     c.raf = c.cur === c.target ? 0 : requestAnimationFrame(loop);
   };
   const run = () => { const c = ctl.current; if (!c.raf) c.raf = requestAnimationFrame(loop); };
