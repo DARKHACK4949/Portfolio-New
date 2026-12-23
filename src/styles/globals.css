@@ -38,10 +38,9 @@ button{font:inherit;color:inherit}
    and the footer all share its left edge. Reading pages keep the 680 measure. */
 .home,.wide{--col:1120px}
 @media(min-width:700px){.home .col,.wide .col{width:min(var(--col),calc(100% - 80px))}}
-/* About and Playground share the edge; long text keeps the 680 reading measure on it */
-.wide .about-t p,.wide .foot-s{max-width:680px}
+/* Playground: the grid sits on the wide column, its controls stay centred over it */
+.wide .foot-s{max-width:680px}
 .wide .pgv-bar,.wide .pg-wall{width:min(var(--col),calc(100% - 80px));margin-inline:auto}
-.wide .pgv-bar{justify-content:flex-start}
 .wide .pg-wall{padding:0}
 @media(max-width:700px){.wide .pgv-bar,.wide .pg-wall{width:calc(100% - 48px)}}
 .home .foot-s{max-width:680px}

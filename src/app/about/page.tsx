@@ -19,7 +19,7 @@ function Rows({ rows }: { rows: [string, string][] }) {
 
 export default function About() {
   return (
-    <div className="wide">
+    <>
       <div className="sheet page">
       <header className="logo-row"><a className="logo" href="/" aria-label="Sanyam Sharma, home">Sanyam Sharma</a></header>
       <main id="main" className="about">
@@ -41,6 +41,6 @@ export default function About() {
       <Footer />
       <Island page="about" />
       <SigReveal />
-    </div>
+    </>
   );
 }
