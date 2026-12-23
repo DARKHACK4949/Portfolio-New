@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Chapter } from '@/data/chapters';
 import { Placeholder } from '@/components/Placeholder';
+import { Film } from '@/components/Film';
 
 const GAP = 32;
 
@@ -201,7 +202,7 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
                    aria-label={`${sl.name}, ${sl.kind.toLowerCase()}${ext ? ', opens in a new tab' : ''}`}
                    onClick={(e) => { if (drag.current.moved) { e.preventDefault(); drag.current.moved = false; return; } if (i !== at) { e.preventDefault(); go(i); } }}>
                   <span className="sl-bg" aria-hidden="true" />
-                  <Placeholder s={sl} />
+                  {sl.film ? <Film name={sl.film} on={i === at} /> : <Placeholder s={sl} />}
                   <span className="pill l">{sl.name}</span>
                   <span className="pill r">{sl.kind}</span>
                 </a>

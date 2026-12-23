@@ -11,6 +11,7 @@ export type Slide = {
   t: string;              // the project's tint, the same one its card uses (data-t in home.css)
   shape: Shape;           // what the placeholder screen looks like
   tone?: 'dark';          // dark placeholder screen
+  film?: string;          // the card's film, in /media/films (mp4 + webp still); replaces the placeholder
 };
 
 export type Chapter = { id: string; who: string; role: string; slides: Slide[] };
@@ -21,10 +22,10 @@ export const CHAPTERS: Chapter[] = [
     who: 'Psquare',
     role: 'Products, 2025 to now',
     slides: [
-      { slug: 'sline-sales', name: 'Sline Sales', kind: 'Case study', t: 'sales', shape: 'web' },
-      { slug: 'sline-services', name: 'Sline Services', kind: 'Case study', t: 'services', shape: 'duo' },
+      { slug: 'sline-sales', name: 'Sline Sales', kind: 'Case study', t: 'sales', shape: 'web', film: 'sales' },
+      { slug: 'sline-services', name: 'Sline Services', kind: 'Case study', t: 'services', shape: 'duo', film: 'services' },
       { slug: 'tathasthu', name: 'Tathasthu', kind: 'Case study', t: 'tathasthu', shape: 'web' },
-      { slug: 'arcgrow', name: 'ArcGrow', kind: 'Case study', t: 'arcgrow', shape: 'phone' },
+      { slug: 'arcgrow', name: 'ArcGrow', kind: 'Case study', t: 'arcgrow', shape: 'phone', film: 'arcgrow' },
       { slug: 'psquare-web', name: 'Psquare website', kind: 'Case study', t: 'psqweb', shape: 'web', tone: 'dark' },
       { slug: 'slinetech', name: 'Sline Tech', kind: 'Case study', t: 'slinetech', shape: 'web', tone: 'dark' },
     ],
