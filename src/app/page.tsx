@@ -4,6 +4,7 @@ import PlayRing from '@/components/PlayRing';
 import CaseSheet from '@/components/CaseSheet';
 import Footer from '@/components/Footer';
 import Island from '@/components/Island';
+import Hero from '@/components/Hero';
 
 export default function Home() {
   return (
@@ -11,8 +12,9 @@ export default function Home() {
       <div className="sheet">
         <header className="logo-row"><a className="logo" href="/" aria-label="Sanyam Sharma, home">Sanyam Sharma</a></header>
         <main id="main">
+          <Hero />
           <section className="intro col">
-            <h1 className="intro-t u-reveal">I&apos;m Sanyam Sharma</h1>
+            <h2 className="intro-t u-reveal">I&apos;m Sanyam Sharma</h2>
             <p className="intro-d u-reveal">A product designer who designs products and the design systems underneath them, with a love for prototyping and the small details.</p>
             <p className="intro-c u-reveal"><span className="nw">Currently designing <b className="chip">@ Psquare</b></span> <span className="nw">From the hills <b className="chip">@ Himachal</b></span></p>
           </section>
