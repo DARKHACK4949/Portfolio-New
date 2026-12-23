@@ -21,15 +21,15 @@ export default function Hero() {
     function build() {
       dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr;
-      pitch = W < 700 ? 5 : W < 1100 ? 6 : 7;
+      pitch = W < 700 ? 4 : W < 1100 ? 5 : 6; // finer courses so the thin strokes of the face survive
       const o = document.createElement('canvas'); o.width = W; o.height = H;
       const g = o.getContext('2d', { willReadFrequently: true })!;
       const two = W < 760, lines = two ? ['Built in', 'layers'] : ['Built in layers'];
       g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = '#000';
-      const font = (s: number) => `600 ${s}px "Geist", system-ui, sans-serif`;
+      const font = (s: number) => `400 ${s}px "Faculty Glyphic", Georgia, serif`; // the site's heading face
       g.font = font(100);
       const w = Math.max(...lines.map((l) => g.measureText(l).width));
-      const pad = Math.min(64, Math.max(20, W * 0.05)), col = Math.min(1200, W - 2 * pad);
+      const pad = Math.min(64, Math.max(24, W * 0.05)), col = Math.min(1120, W - 2 * pad);
       let fs = (100 * col) / w; fs = Math.min(fs, H * (two ? 0.26 : 0.34)); g.font = font(fs);
       const lh = fs * 0.92, total = lh * lines.length, base = H * 0.47 - total / 2 + fs * 0.74;
       lines.forEach((l, i) => g.fillText(l, W / 2, base + i * lh));
@@ -117,7 +117,7 @@ export default function Hero() {
     addEventListener('scroll', scroll, { passive: true });
     addEventListener('resize', resize);
     const start = () => { if (!alive) return; build(); t0 = performance.now(); scroll(); kick(); hero.classList.add('ready'); };
-    (document.fonts ? document.fonts.load('600 100px "Geist"').then(() => document.fonts.ready) : Promise.resolve()).then(start, start);
+    (document.fonts ? document.fonts.load('400 100px "Faculty Glyphic"').then(() => document.fonts.ready) : Promise.resolve()).then(start, start);
 
     return () => {
       alive = false; cancelAnimationFrame(raf); mo.disconnect();
@@ -130,7 +130,7 @@ export default function Hero() {
     <section className="hero" aria-labelledby="hero-h">
       <h1 className="sr" id="hero-h">Built in layers. Sanyam Sharma, product designer at Psquare. Product design on the surface, design systems underneath.</h1>
       <canvas ref={ref} aria-hidden="true" />
-      <div className="hero-cap">
+      <div className="hero-cap col">
         <p><b>Sanyam Sharma</b><br />Product designer at Psquare</p>
         <p className="r">Product design on the surface.<br />Design systems underneath.</p>
       </div>
