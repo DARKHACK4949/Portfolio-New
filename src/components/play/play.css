@@ -1,0 +1,27 @@
+/* ---------- Day dial ---------- */
+.dial{position:absolute;inset:0;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.dial canvas,.dial img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dial img{object-fit:cover}.dial canvas{opacity:0;transition:opacity .3s var(--e-out)}.dial[data-ready] canvas{opacity:1}
+.dial[data-live=true]{cursor:grab;touch-action:none}.dial[data-held]{cursor:grabbing}
+.stage-box:has(.dial:focus-visible){outline:2px solid var(--accent);outline-offset:4px}
+
+/* ---------- the stage a piece opens onto ---------- */
+.stage{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:none;color:var(--fg);overflow:hidden}
+.stage::backdrop{background:none}
+.stage-bg{position:absolute;inset:0;background:var(--bg)}
+.stage-in{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none}
+.stage-box{position:relative;--h:calc(100dvh - 240px);width:min(1080px,calc(100vw - 80px),calc(var(--h)*1.5));aspect-ratio:3/2;border-radius:24px;overflow:hidden;isolation:isolate;pointer-events:auto;background:var(--asset);box-shadow:0 1px 2px rgba(0,0,0,.08),0 32px 64px -32px rgba(0,0,0,.4)}
+.stage-cap{margin-top:24px;text-align:center;font:400 18px/28px var(--f)}
+.stage-cap h2{font:400 18px/28px var(--f)}
+.stage-row{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.stage-row output{min-width:88px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stage-b{all:unset;height:32px;padding:0 12px;border-radius:999px;background:var(--chip);font:500 14px/32px var(--f);cursor:pointer;transition:scale .16s var(--e-out),background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.stage-b:active{scale:.96}.stage-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.stage-b[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.stage-x{all:unset;position:absolute;top:24px;right:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--chip);cursor:pointer;transition:scale .16s var(--e-out)}
+.stage-x:active{scale:.94}.stage-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){.stage-box{width:min(calc(100vw - 32px),calc((100dvh - 224px)/1.25));aspect-ratio:4/5;border-radius:20px}.stage-cap{margin-top:16px;padding:0 24px}.stage-x{top:16px;right:16px}.stage-in{padding-top:40px}}
+/* a real piece in the grid is opened by one button over the whole tile */
+.pg-open{all:unset;position:absolute;inset:0;z-index:3;cursor:pointer;border-radius:20px}
+.pg-open:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.pg-tile:has(.pg-open:active) .pg-media{transform:scale(.985);transition-duration:.12s}
+.pr-t .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

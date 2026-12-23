@@ -8,7 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PLAY } from '@/data/chapters';
 import { Placeholder } from './Placeholder';
-import Lift from './play/Lift';
+import Dial from './play/Dial';
 import Stage from './play/Stage';
 import { SPRING, SPRING_MS, EASE_OUT } from '@/lib/spring';
 
@@ -19,7 +19,7 @@ const GRID = [...PLAY, ...REST, ...REST].slice(0, 17); // the first tile is doub
 type Snap = Map<string, { r: DOMRect; html: string }>;
 
 function Tile({ p }: { p: (typeof PLAY)[number] }) {
-  if (p.piece) return <span className="tile"><Lift /></span>;
+  if (p.piece) return <span className="tile"><Dial /></span>;
   return <span className="tile reel" data-t={p.t}><span className="sl-bg" /><Placeholder s={{ shape: p.shape }} /></span>;
 }
 
@@ -190,7 +190,7 @@ export default function PlaygroundView() {
       {view === 'grid' ? (
         <ul className="pg-wall" style={{ '--cols': cols } as CSSProperties}>
           {GRID.map((p, i) => (
-            <li key={i} data-k={'g' + i} data-p={String(PLAY.indexOf(p))} className={`pg-tile${i === 0 && cols >= 3 ? ' big' : ''}`} data-lift-host={p.piece ? '' : undefined}>
+            <li key={i} data-k={'g' + i} data-p={String(PLAY.indexOf(p))} className={`pg-tile${i === 0 && cols >= 3 ? ' big' : ''}`} data-play-host={p.piece ? '' : undefined}>
               <span className="pg-media"><Tile p={p} /></span>
               <span className="card-pill">{p.name}</span>
               {p.piece
@@ -240,7 +240,7 @@ export default function PlaygroundView() {
               <button key={i} type="button" data-k={'s' + i} data-p={String(i)} className="pg-shelf__item"
                       style={{ width: W, height: H }}
                       aria-label={p.name} aria-current={i === at ? 'true' : undefined} tabIndex={-1}
-                      data-lift-host={p.piece ? '' : undefined}
+                      data-play-host={p.piece ? '' : undefined}
                       onClick={(e) => { if (drag.current.moved) return; if (i === at && p.piece) setOpen(e.currentTarget); else go(i); }}>
                 <Tile p={p} />
               </button>

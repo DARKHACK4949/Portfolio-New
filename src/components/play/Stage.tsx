@@ -4,12 +4,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { W } from '@/lib/motion';
 import { SPRING } from '@/lib/spring';
-import Lift, { FLOORS, LIFT_START, type LiftEl } from './Lift';
+import Dial, { type DialApi, type DialEl } from './Dial';
+import './play.css';
 
 export default function Stage({ from, onClose }: { from: HTMLElement; onClose: () => void }) {
   const dlg = useRef<HTMLDialogElement>(null), shut = useRef<() => void>(() => {});
-  const [seed] = useState(() => from.querySelector<LiftEl>('.lift')?.ride?.());
-  const [floor, setFloor] = useState(seed?.at ?? LIFT_START);
+  const [seed] = useState(() => from.querySelector<DialEl>('.dial')?.turn?.()); // carry on from the tile, mid-turn or not
+  const dial = useRef<DialApi>(null), time = useRef<HTMLOutputElement>(null);
+  const [sound, setSound] = useState(false);
   useEffect(() => {
     const d = dlg.current!, box = d.querySelector<HTMLElement>('.stage-box')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const lenis = (window as W).__lenis;
@@ -28,8 +30,8 @@ export default function Stage({ from, onClose }: { from: HTMLElement; onClose: (
       if (closing) return; closing = true;
       anims.forEach((x) => { x.updatePlaybackRate(-1.35); x.play(); });
       anims[0].finished.catch(() => {}).then(() => {
-        const now = d.querySelector<LiftEl>('.lift')?.ride?.();
-        if (now) from.querySelector<LiftEl>('.lift')?.take?.(now); // the tile carries on from here
+        const now = d.querySelector<DialEl>('.dial')?.turn?.();
+        if (now) from.querySelector<DialEl>('.dial')?.take?.(now); // the tile carries on from here
         onClose();
       });
     };
@@ -40,8 +42,15 @@ export default function Stage({ from, onClose }: { from: HTMLElement; onClose: (
     <dialog ref={dlg} className="stage" aria-labelledby="stage-t" onCancel={(e) => { e.preventDefault(); shut.current(); }}>
       <div className="stage-bg" onClick={() => shut.current()} />
       <div className="stage-in">
-        <div className="stage-box"><Lift live seed={seed} onFloor={setFloor} /></div>
-        <div className="stage-cap"><h2 id="stage-t">Lift to the hills</h2><p className="pg-in" key={floor}>{FLOORS[floor].say}</p></div>
+        <div className="stage-box"><Dial live seed={seed} api={dial} onTime={(t) => { if (time.current) time.current.textContent = t; }} /></div>
+        <div className="stage-cap">
+          <h2 id="stage-t">Day dial</h2>
+          <div className="stage-row">
+            <button type="button" className="stage-b" onClick={() => { const n = new Date(); dial.current?.to(n.getHours() + n.getMinutes() / 60); }}>Now</button>
+            <output ref={time} />
+            <button type="button" className="stage-b" aria-pressed={sound} onClick={() => { dial.current?.sound(!sound); setSound(!sound); }}>Sound</button>
+          </div>
+        </div>
       </div>
       <button type="button" className="stage-x" aria-label="Close" onClick={() => shut.current()}>
         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>

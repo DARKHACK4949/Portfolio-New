@@ -43,10 +43,10 @@ export const CHAPTERS: Chapter[] = [
 
 /* Playground: small interactions pulled out of the products and this site.
    A tile with a `piece` is the real thing and opens to be played with; the rest are placeholders for now. */
-export type Play = { name: string; from: string; t: string; shape: Shape; size?: 'w' | 't'; piece?: 'lift' };
+export type Play = { name: string; from: string; t: string; shape: Shape; size?: 'w' | 't'; piece?: 'dial' };
 
 export const PLAY: Play[] = [
-  { name: 'Lift to the hills', from: 'Made for the Playground', t: 'sales', shape: 'web', piece: 'lift' },
+  { name: 'Day dial', from: 'Made for the Playground', t: 'sales', shape: 'web', piece: 'dial' },
   { name: 'Hold for SOS', from: 'Sline Services', t: 'services', shape: 'phone', size: 't' },
   { name: 'Brand switch', from: 'ERA', t: 'era', shape: 'system' },
   { name: 'Dragging a lead', from: 'Sline Sales', t: 'sales', shape: 'web', size: 'w' },
