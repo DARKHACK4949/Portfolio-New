@@ -36,8 +36,14 @@ button{font:inherit;color:inherit}
 .col{width:min(var(--col),calc(100% - 48px));margin-inline:auto}
 /* the home page runs on one wide column: the headline, caption, section titles, the first card of each row
    and the footer all share its left edge. Reading pages keep the 680 measure. */
-.home{--col:1120px}
-@media(min-width:700px){.home .col{width:min(var(--col),calc(100% - 80px))}}
+.home,.wide{--col:1120px}
+@media(min-width:700px){.home .col,.wide .col{width:min(var(--col),calc(100% - 80px))}}
+/* About and Playground share the edge; long text keeps the 680 reading measure on it */
+.wide .about-t p,.wide .foot-s{max-width:680px}
+.wide .pgv-bar,.wide .pg-wall{width:min(var(--col),calc(100% - 80px));margin-inline:auto}
+.wide .pgv-bar{justify-content:flex-start}
+.wide .pg-wall{padding:0}
+@media(max-width:700px){.wide .pgv-bar,.wide .pg-wall{width:calc(100% - 48px)}}
 .home .foot-s{max-width:680px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
@@ -214,7 +220,7 @@ button{font:inherit;color:inherit}
 .cf-i img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .cf-above,.cf-below{text-align:center}
 .cf-bars{justify-content:center}
-.cf-photos{padding-top:32px}
+.cf-photos{padding-top:32px;overflow-x:clip}
 .cf-photos .cf-i{border-radius:6px}
 .cf-photos .cf-i img{filter:grayscale(1) contrast(1.3);transition:filter .5s var(--e-out)}
 .cf-photos .cf-i::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,transparent 0 1.1px,var(--bg) 1.7px) 0 0/4px 4px;mix-blend-mode:lighten;transition:opacity .5s var(--e-out)}
