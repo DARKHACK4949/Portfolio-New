@@ -25,7 +25,7 @@ export const CHAPTERS: Chapter[] = [
       { slug: 'sline-sales', name: 'Sline Sales', kind: 'Case study', t: 'sales', shape: 'web', film: 'sales' },
       { slug: 'sline-services', name: 'Sline Services', kind: 'Case study', t: 'services', shape: 'duo', film: 'services' },
       { slug: 'tathasthu', name: 'Tathasthu', kind: 'Case study', t: 'tathasthu', shape: 'web' },
-      { slug: 'arcgrow', name: 'ArcGrow', kind: 'Case study', t: 'arcgrow', shape: 'phone', film: 'arcgrow' },
+      { slug: 'arcgrow', name: 'ArcGrow', kind: 'Case study', t: 'arcgrow', shape: 'web', film: 'arcgrow' },
       { slug: 'psquare-web', name: 'Psquare website', kind: 'Case study', t: 'psqweb', shape: 'web', tone: 'dark' },
       { slug: 'slinetech', name: 'Sline Tech', kind: 'Case study', t: 'slinetech', shape: 'web', tone: 'dark' },
     ],
