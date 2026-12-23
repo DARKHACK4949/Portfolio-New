@@ -69,7 +69,7 @@ export default function Hero() {
     }
     function render(now: number) {
       nowT = now;
-      const el = reduce ? 1e9 : now - t0, n = rows.length, ink = css('--fg'), faint = css('--line');
+      const el = reduce ? 1e9 : now - t0, n = rows.length, ink = css('--fg'), faint = root.dataset.theme === 'dark' ? 'rgba(232,234,236,.07)' : 'rgba(21,24,27,.075)'; // the old site's exact line colours
       cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); cx.lineWidth = 1;
       let building = false;
       for (let i = 0; i < n; i++) {
