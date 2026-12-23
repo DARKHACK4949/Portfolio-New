@@ -8,7 +8,6 @@ import type { Chapter } from '@/data/chapters';
 import { Placeholder } from '@/components/Placeholder';
 import { Film } from '@/components/Film';
 
-const GAP = 32;
 
 export default function Carousel({ c, label, role }: { c: Chapter; label: string; role: string }) {
   const n = c.slides.length;
@@ -51,10 +50,13 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
       raf = 0;
       const L = m.left, x0 = el.scrollLeft;
       let gather = 0, best = 0, bd = Infinity;
-      const P = slides.map((_, i) => (offs[i] - x0 - L) / (widths[i] + GAP));
+      const P = slides.map((_, i) => (offs[i] - x0 - L) / (widths[i] + (m.vw <= 700 ? 16 : 32)));
       /* how many newer cards have folded on top of each card: each one pushes the stack a step */
-      const A66 = (66 * Math.PI) / 180;
-      const shownOf = widths.map((w) => (w * Math.cos(A66) * 3000) / (3000 + 120 + w * Math.sin(A66)));
+      /* the fold, measured off David's: 70 degrees in a tight 1400px perspective whose centre sits right
+         of the card, 24px of air before the front card, 81px between sheets. All of it scales with the row. */
+      const u = m.H / 416, F = 1400 * u, SINK = 120 * u, SIDE = 224 * u, AIR = 24 * u, STEP = 81 * u;
+      const A = (70 * Math.PI) / 180, NEAR = 1 + SINK / F;
+      const shownOf = widths.map((w) => (w * Math.cos(A) - SIDE) / (NEAR + (w * Math.sin(A)) / F) + SIDE / NEAR);
       const pushed = new Array(slides.length).fill(0);
       for (let i = slides.length - 2; i >= 0; i--) pushed[i] = pushed[i + 1] + Math.min(1, Math.max(0, -P[i + 1]));
       slides.forEach((sl, i) => {
@@ -71,20 +73,20 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
         } else {
           /* passed: the left edge glides from the column to its resting spot (ease-out) while the card
              turns and sinks back on a slower curve. Folded cards stack like pressed pages: each one's
-             far edge sits 86px behind the newer card's (David's step), every new fold pushes the whole stack one step left, and nothing fades: older cards just slide out past the edge. */
+             far edge sits one step (81px) behind the newer card's, every new fold pushes the whole stack one step left, and nothing fades: older cards just slide out past the edge. */
           const q = Math.min(1, -p);
           const glide = 1 - Math.pow(1 - q, 3), turn = Math.pow(q, 1.5);
-          const F = 3000;
           /* on-screen width of a folded card, interpolated between cards so the stack is measured
-             from whichever card is newest: every older card then shows the same 86px strip */
+             from whichever card is newest: every older card then shows the same strip */
           const x = Math.min(slides.length - 1, i + pushed[i]), a = Math.floor(x), f = x - a;
           const S = shownOf[a] + ((shownOf[Math.min(a + 1, slides.length - 1)] - shownOf[a]) * f);
-          const rest = L - 4 - S - pushed[i] * 86;
+          const rest = L - AIR - S - pushed[i] * STEP;
           const left = L + (rest - L) * glide;
-          const tx = left - (offs[i] - x0);
+          /* the sideways offset inside the perspective is what opens the fold up; this cancels the shift it causes */
+          const side = SIDE * turn, tx = left - (offs[i] - x0) + side / (1 + (SINK * turn) / F);
           card.style.transformOrigin = '0 50%';
           /* move first, then apply perspective, so every card folds about its own edge, wherever it is */
-          card.style.transform = `translate3d(${tx.toFixed(1)}px,0,0) perspective(${F}px) translateZ(${(-120 * turn).toFixed(1)}px) rotateY(${(66 * turn).toFixed(2)}deg)`;
+          card.style.transform = `translate3d(${tx.toFixed(2)}px,0,0) perspective(${F.toFixed(0)}px) translate3d(${(-side).toFixed(2)}px,0,${(-SINK * turn).toFixed(2)}px) rotateY(${(70 * turn).toFixed(2)}deg)`;
           card.style.opacity = '1';
           card.style.zIndex = String(10 + i);
         }
