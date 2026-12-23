@@ -21,24 +21,18 @@ export default function Hero() {
     function build() {
       dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr;
-      pitch = W < 700 ? 4 : W < 1100 ? 5 : 6; // finer courses so the thin strokes of the face survive
+      pitch = W < 700 ? 5 : W < 1100 ? 6 : 7;
       const o = document.createElement('canvas'); o.width = W; o.height = H;
       const g = o.getContext('2d', { willReadFrequently: true })!;
       const two = W < 760, lines = two ? ['Built in', 'layers'] : ['Built in layers'];
       g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = '#000';
-      const font = (s: number) => `400 ${s}px "Faculty Glyphic", Georgia, serif`; // the site's heading face
+      const font = (s: number) => `600 ${s}px "Geist", system-ui, sans-serif`;
       g.font = font(100);
       const w = Math.max(...lines.map((l) => g.measureText(l).width));
-      /* the headline starts on the same left edge as everything under it, and fills the column */
-      const colEl = hero.querySelector<HTMLElement>('.hero-cap')!;
-      const cr = colEl.getBoundingClientRect(), hr = hero.getBoundingClientRect();
-      const left = cr.left - hr.left, col = cr.width;
+      const col = hero.querySelector<HTMLElement>('.hero-cap')!.getBoundingClientRect().width; // the caption's column, so the words and the caption share both edges
       let fs = (100 * col) / w; fs = Math.min(fs, H * (two ? 0.26 : 0.34)); g.font = font(fs);
-      g.textAlign = 'left';
-      const lh = fs * 0.92, total = lh * lines.length, base = H * 0.44 - total / 2 + fs * 0.74;
-      /* glyphs carry a little side bearing; nudge so the ink, not the box, sits on the edge */
-      const bear = g.measureText(lines[0]).actualBoundingBoxLeft || 0;
-      lines.forEach((l, i) => g.fillText(l, left + bear, base + i * lh));
+      const lh = fs * 0.92, total = lh * lines.length, base = H * 0.47 - total / 2 + fs * 0.74;
+      lines.forEach((l, i) => g.fillText(l, W / 2, base + i * lh));
       const d = g.getImageData(0, 0, W, H).data; rows = [];
       for (let y = Math.round(pitch / 2); y < H; y += pitch) {
         const segs: [number, number][] = []; let s = -1;
@@ -53,7 +47,7 @@ export default function Hero() {
     }
     function disp(x: number, y: number) {
       let o = 0;
-      if (ptr.amp > 0.002) { const dx = x - ptr.x, dy = y - ptr.y, q = (dx * dx + dy * dy) / 12100; if (q < 4) o += Math.sign(dy || 1) * Math.exp(-q) * pitch * 1.4 * ptr.amp; }
+      if (ptr.amp > 0.002) { const dx = x - ptr.x, dy = y - ptr.y, q = (dx * dx + dy * dy) / 12100; if (q < 4) o += Math.sign(dy || 1) * Math.exp(-q) * pitch * 2.2 * ptr.amp; }
       for (const r of rip) {
         const t = nowT - r.t; if (t < 0 || t > RT) continue;
         const dx = x - r.x, dy = y - r.y, u = Math.sqrt(dx * dx + dy * dy) - t * RV;
@@ -69,7 +63,7 @@ export default function Hero() {
     }
     function render(now: number) {
       nowT = now;
-      const el = reduce ? 1e9 : now - t0, n = rows.length, ink = css('--fg'), faint = root.dataset.theme === 'dark' ? 'rgba(232,234,236,.07)' : 'rgba(21,24,27,.075)'; // the old site's exact line colours
+      const el = reduce ? 1e9 : now - t0, n = rows.length, dark = root.dataset.theme === 'dark', ink = dark ? '#E8EAEC' : '#15181B', faint = dark ? 'rgba(232,234,236,.07)' : 'rgba(21,24,27,.075)'; // the old site's exact colours
       cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); cx.lineWidth = 1;
       let building = false;
       for (let i = 0; i < n; i++) {
@@ -123,7 +117,7 @@ export default function Hero() {
     addEventListener('scroll', scroll, { passive: true });
     addEventListener('resize', resize);
     const start = () => { if (!alive) return; build(); t0 = performance.now(); scroll(); kick(); hero.classList.add('ready'); };
-    (document.fonts ? document.fonts.load('400 100px "Faculty Glyphic"').then(() => document.fonts.ready) : Promise.resolve()).then(start, start);
+    (document.fonts ? document.fonts.load('600 100px "Geist"').then(() => document.fonts.ready) : Promise.resolve()).then(start, start);
 
     return () => {
       alive = false; cancelAnimationFrame(raf); mo.disconnect();
