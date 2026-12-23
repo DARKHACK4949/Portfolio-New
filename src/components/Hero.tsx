@@ -54,25 +54,35 @@ export default function Hero() {
         rows.push({ y, segs });
       }
     }
+    /* how far a line is pushed at (x, y). The cursor works like a lens: zero right at its height, easing
+       up above it and down below it, so the letters flex instead of tearing apart along a seam. A click
+       sends one soft ring outward the same way. */
     function disp(x: number, y: number) {
       let o = 0;
-      if (ptr.amp > 0.002) { const dx = x - ptr.x, dy = y - ptr.y, q = (dx * dx + dy * dy) / 12100; if (q < 4) o += Math.sign(dy || 1) * Math.exp(-q) * pitch * 2.2 * ptr.amp; }
+      if (ptr.amp > 0.002) {
+        const dx = x - ptr.x, dy = y - ptr.y, q = (dx * dx + dy * dy) / 12100;
+        if (q < 4) o += (dy / 90) * Math.exp(-q) * pitch * 1.35 * ptr.amp;
+      }
       for (const r of rip) {
         const t = nowT - r.t; if (t < 0 || t > RT) continue;
-        const dx = x - r.x, dy = y - r.y, u = Math.sqrt(dx * dx + dy * dy) - t * RV;
-        if (u > -3 * RW && u < 3 * RW) { const e = 1 - t / RT; o += Math.sign(dy || 1) * Math.exp((-u * u) / (2 * RW * RW)) * pitch * 2.4 * e * e; }
+        const dx = x - r.x, dy = y - r.y, dist = Math.sqrt(dx * dx + dy * dy) || 1, u = dist - t * RV;
+        if (u > -3 * RW && u < 3 * RW) { const e = 1 - t / RT; o += (dy / dist) * Math.exp((-u * u) / (2 * RW * RW)) * pitch * 1.6 * e * e; }
       }
       return o;
     }
+    /* traces a line from x0 to x1, following the bend in fine 4px steps where there is one */
     function path(x0: number, x1: number, y: number) {
       cx.moveTo(x0, y + disp(x0, y));
-      if (rip.length > 0) { for (let x = x0 + 8; x < x1; x += 8) cx.lineTo(x, y + disp(x, y)); }
-      else if (Math.abs(y - ptr.y) < 240 && ptr.amp > 0.002) {
-        /* the cursor only bends lines within ~220px of it; everything outside stays one straight stroke */
-        const a = Math.max(x0, ptr.x - 230), b = Math.min(x1, ptr.x + 230);
-        if (a < b) { cx.lineTo(a, y); for (let x = a + 8; x < b; x += 8) cx.lineTo(x, y + disp(x, y)); cx.lineTo(b, y); }
+      let a = x0, b = x1;
+      if (!rip.length) {
+        if (!(Math.abs(y - ptr.y) < 240 && ptr.amp > 0.002)) { cx.lineTo(x1, y); return; }
+        a = Math.max(x0, ptr.x - 230); b = Math.min(x1, ptr.x + 230); // the bend only reaches ~220px
+        if (a >= b) { cx.lineTo(x1, y + disp(x1, y)); return; }
+        cx.lineTo(a, y + disp(a, y));
       }
-      cx.lineTo(x1, y + disp(x1, y));
+      for (let x = a + 4; x < b; x += 4) cx.lineTo(x, y + disp(x, y));
+      cx.lineTo(b, y + disp(b, y));
+      if (b < x1) cx.lineTo(x1, y + disp(x1, y));
     }
     /* last drawn state, so a frame where only the cursor moved can repaint just the patch around it */
     let drawnFull = false, lastBox: [number, number, number, number] | null = null, lastSettle = -1;
