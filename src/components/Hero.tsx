@@ -53,7 +53,7 @@ export default function Hero() {
     }
     function disp(x: number, y: number) {
       let o = 0;
-      if (ptr.amp > 0.002) { const dx = x - ptr.x, dy = y - ptr.y, q = (dx * dx + dy * dy) / 12100; if (q < 4) o += Math.sign(dy || 1) * Math.exp(-q) * pitch * 2.2 * ptr.amp; }
+      if (ptr.amp > 0.002) { const dx = x - ptr.x, dy = y - ptr.y, q = (dx * dx + dy * dy) / 12100; if (q < 4) o += Math.sign(dy || 1) * Math.exp(-q) * pitch * 0.8 * ptr.amp; }
       for (const r of rip) {
         const t = nowT - r.t; if (t < 0 || t > RT) continue;
         const dx = x - r.x, dy = y - r.y, u = Math.sqrt(dx * dx + dy * dy) - t * RV;
