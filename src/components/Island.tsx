@@ -5,7 +5,7 @@
    Motion is the iOS sheet curve throughout, and every state can be interrupted. */
 import { useEffect, useRef, useState } from 'react';
 import { currentTheme, setTheme } from '@/lib/theme';
-import { BriefcaseIcon, ShapesIcon, UserCircleIcon, FileTextIcon, SunIcon, MoonIcon, CaretUpDownIcon, XIcon } from '@phosphor-icons/react';
+import { StackIcon, SparkleIcon, MountainsIcon, ReadCvLogoIcon, SunIcon, MoonIcon, CaretUpDownIcon, XIcon } from '@phosphor-icons/react';
 
 type Id = 'work' | 'playground' | 'about';
 const HREF: Record<Id, string> = { work: '/#work', playground: '/playground', about: '/about' };
@@ -15,7 +15,8 @@ const RESUME = '/media/Sanyam_Sharma_Resume.pdf';
 const TICKS = 40;
 
 /* Phosphor icons: one family, one stroke weight. The current place is filled. */
-const ICONS = { work: BriefcaseIcon, playground: ShapesIcon, about: UserCircleIcon, resume: FileTextIcon, sun: SunIcon, moon: MoonIcon, chev: CaretUpDownIcon, x: XIcon };
+/* Work is layers (built in layers), Playground a spark, About the hills back home */
+const ICONS = { work: StackIcon, playground: SparkleIcon, about: MountainsIcon, resume: ReadCvLogoIcon, sun: SunIcon, moon: MoonIcon, chev: CaretUpDownIcon, x: XIcon };
 function Icon({ k, on }: { k: keyof typeof ICONS; on?: boolean }) {
   const C = ICONS[k];
   return <C size={18} weight={on ? 'fill' : 'regular'} aria-hidden="true" />;
