@@ -29,10 +29,16 @@ export default function Hero() {
       const font = (s: number) => `400 ${s}px "Faculty Glyphic", Georgia, serif`; // the site's heading face
       g.font = font(100);
       const w = Math.max(...lines.map((l) => g.measureText(l).width));
-      const pad = Math.min(64, Math.max(24, W * 0.05)), col = Math.min(1120, W - 2 * pad);
+      /* the headline starts on the same left edge as everything under it, and fills the column */
+      const colEl = hero.querySelector<HTMLElement>('.hero-cap')!;
+      const cr = colEl.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+      const left = cr.left - hr.left, col = cr.width;
       let fs = (100 * col) / w; fs = Math.min(fs, H * (two ? 0.26 : 0.34)); g.font = font(fs);
-      const lh = fs * 0.92, total = lh * lines.length, base = H * 0.47 - total / 2 + fs * 0.74;
-      lines.forEach((l, i) => g.fillText(l, W / 2, base + i * lh));
+      g.textAlign = 'left';
+      const lh = fs * 0.92, total = lh * lines.length, base = H * 0.44 - total / 2 + fs * 0.74;
+      /* glyphs carry a little side bearing; nudge so the ink, not the box, sits on the edge */
+      const bear = g.measureText(lines[0]).actualBoundingBoxLeft || 0;
+      lines.forEach((l, i) => g.fillText(l, left + bear, base + i * lh));
       const d = g.getImageData(0, 0, W, H).data; rows = [];
       for (let y = Math.round(pitch / 2); y < H; y += pitch) {
         const segs: [number, number][] = []; let s = -1;

@@ -19,7 +19,11 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
   useEffect(() => {
     const size = () => {
       const vw = document.documentElement.clientWidth;
-      setM({ vw, left: Math.max(24, (vw - 680) / 2), H: Math.round(Math.min(416, ((vw - 48) * 9) / 16)) });
+      /* the row starts on the page's column edge, whatever width the page's column is */
+      const el = document.querySelector('.home') || document.documentElement;
+      const col = parseFloat(getComputedStyle(el).getPropertyValue('--col')) || 680;
+      const gut = vw < 700 ? 24 : 40;
+      setM({ vw, left: Math.max(gut, (vw - Math.min(col, vw - gut * 2)) / 2), H: Math.round(Math.min(416, ((vw - 48) * 9) / 16)) });
     };
     size();
     addEventListener('resize', size);

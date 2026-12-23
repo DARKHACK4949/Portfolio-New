@@ -8,7 +8,7 @@ import Hero from '@/components/Hero';
 
 export default function Home() {
   return (
-    <>
+    <div className="home">
       <div className="sheet">
         <header className="logo-row"><a className="logo" href="/" aria-label="Sanyam Sharma, home">Sanyam Sharma</a></header>
         <main id="main">
@@ -26,6 +26,6 @@ export default function Home() {
       <Footer />
       <Island page="home" />
       <CaseSheet />
-    </>
+    </div>
   );
 }
