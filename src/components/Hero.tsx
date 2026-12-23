@@ -26,7 +26,7 @@ export default function Hero() {
       const g = o.getContext('2d', { willReadFrequently: true })!;
       const two = W < 760, lines = two ? ['Built in', 'layers'] : ['Built in layers'];
       g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = '#000';
-      const font = (s: number) => `600 ${s}px "Geist", system-ui, sans-serif`;
+      const font = (s: number) => `400 ${s}px "Faculty Glyphic", Georgia, serif`; // the site's heading face
       g.font = font(100);
       const w = Math.max(...lines.map((l) => g.measureText(l).width));
       const col = hero.querySelector<HTMLElement>('.hero-cap')!.getBoundingClientRect().width; // the caption's column, so the words and the caption share both edges
@@ -117,7 +117,7 @@ export default function Hero() {
     addEventListener('scroll', scroll, { passive: true });
     addEventListener('resize', resize);
     const start = () => { if (!alive) return; build(); t0 = performance.now(); scroll(); kick(); hero.classList.add('ready'); };
-    (document.fonts ? document.fonts.load('600 100px "Geist"').then(() => document.fonts.ready) : Promise.resolve()).then(start, start);
+    (document.fonts ? document.fonts.load('400 100px "Faculty Glyphic"').then(() => document.fonts.ready) : Promise.resolve()).then(start, start);
 
     return () => {
       alive = false; cancelAnimationFrame(raf); mo.disconnect();
