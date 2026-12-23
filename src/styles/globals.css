@@ -198,11 +198,10 @@ html:not(.isl-seen) .isl.pre{translate:-50% 96px;opacity:0;filter:blur(8px);scal
 .isl.open .isl-panel .isl-seg,.isl.open .isl-panel li{opacity:1;filter:none;translate:0 0}
 .isl.open .isl-panel .isl-seg{transition-delay:.08s}
 .isl.open .isl-panel li{transition-delay:calc(.08s + var(--i) * .035s)}
-/* the theme icons turn as they take over */
-.isl-ti{display:grid;transition:rotate .5s var(--e-ios),scale .32s var(--e-out)}
-.isl-seg button[aria-pressed=true] .isl-ti{rotate:0deg;scale:1}
-.isl-seg button[aria-pressed=false] .isl-ti{rotate:-90deg;scale:.9}
-.isl-seg button:first-of-type[aria-pressed=false] .isl-ti{rotate:-18deg} /* the moon only tips, so it never reads as a bowl */
+/* the theme icons stay upright; the active one simply settles to full size */
+.isl-ti{display:grid;transition:scale .32s var(--e-out),opacity .2s var(--e-out)}
+.isl-seg button[aria-pressed=true] .isl-ti{scale:1;opacity:1}
+.isl-seg button[aria-pressed=false] .isl-ti{scale:.88;opacity:.8}
 .isl-seg button:active{scale:.97}
 @media (prefers-reduced-motion:reduce){.isl,.isl *{transition-duration:0s!important}}
 .isl-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--if) 10%,transparent)}
