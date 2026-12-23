@@ -5,7 +5,7 @@
    Motion is the iOS sheet curve throughout, and every state can be interrupted. */
 import { useEffect, useRef, useState } from 'react';
 import { currentTheme, setTheme } from '@/lib/theme';
-import { StackIcon, SparkleIcon, MountainsIcon, ReadCvLogoIcon, SunIcon, MoonIcon, CaretUpDownIcon, XIcon } from '@phosphor-icons/react';
+import { ICON_SVG } from '@/lib/icons';
 
 type Id = 'work' | 'playground' | 'about';
 const HREF: Record<Id, string> = { work: '/#work', playground: '/playground', about: '/about' };
@@ -14,12 +14,10 @@ const IDS: Id[] = ['work', 'playground', 'about'];
 const RESUME = '/media/Sanyam_Sharma_Resume.pdf';
 const TICKS = 40;
 
-/* Phosphor icons: one family, one stroke weight. The current place is filled. */
-/* Work is layers (built in layers), Playground a spark, About the hills back home */
-const ICONS = { work: StackIcon, playground: SparkleIcon, about: MountainsIcon, resume: ReadCvLogoIcon, sun: SunIcon, moon: MoonIcon, chev: CaretUpDownIcon, x: XIcon };
-function Icon({ k, on }: { k: keyof typeof ICONS; on?: boolean }) {
-  const C = ICONS[k];
-  return <C size={18} weight={on ? 'fill' : 'regular'} aria-hidden="true" />;
+type IconKey = 'work' | 'playground' | 'about' | 'resume' | 'sun' | 'moon' | 'chev' | 'x';
+/* rounded icons to match the site's curves; the current place gets the filled version */
+function Icon({ k, on }: { k: IconKey; on?: boolean }) {
+  return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICON_SVG[k][on ? 1 : 0] }} />;
 }
 
 export default function Island({ page }: { page: 'home' | Id | 'case' }) {
@@ -43,10 +41,7 @@ export default function Island({ page }: { page: 'home' | Id | 'case' }) {
       setMini(scrollY > innerHeight * 0.5);
       const max = document.documentElement.scrollHeight - innerHeight;
       setRead(max > 0 ? Math.min(1, scrollY / max) : 0);
-      if (page === 'home') {
-        const pg = document.getElementById('playground');
-        setHere(pg && pg.getBoundingClientRect().top < innerHeight * 0.5 ? 'playground' : 'work');
-      }
+      /* on the home page Work stays current: the ring there is a preview of the Playground, not the page */
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
     addEventListener('scroll', on, { passive: true });
