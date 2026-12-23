@@ -23,7 +23,7 @@ export const CHAPTERS: Chapter[] = [
     role: 'Products, 2025 to now',
     slides: [
       { slug: 'sline-sales', name: 'Sline Sales', kind: 'Case study', t: 'sales', shape: 'web', film: 'sales' },
-      { slug: 'sline-services', name: 'Sline Services', kind: 'Case study', t: 'services', shape: 'duo', film: 'services' },
+      { slug: 'sline-services', name: 'Sline Services', kind: 'Case study', t: 'services', shape: 'web', film: 'services' },
       { slug: 'arcgrow', name: 'ArcGrow', kind: 'Case study', t: 'arcgrow', shape: 'web', film: 'arcgrow' },
       { slug: 'psquare-web', name: 'Psquare website', kind: 'Case study', t: 'psqweb', shape: 'web', tone: 'dark' },
       { slug: 'slinetech', name: 'Sline Tech', kind: 'Case study', t: 'slinetech', shape: 'web', tone: 'dark' },
@@ -34,8 +34,8 @@ export const CHAPTERS: Chapter[] = [
     who: 'Design systems',
     role: 'At Psquare, and my own',
     slides: [
-      { slug: 'psquare-ds', name: 'Three products, three systems', kind: 'Case study', t: 'psds', shape: 'system', film: 'systems' },
-      { slug: 'era', name: 'ERA', kind: 'Case study', t: 'era', shape: 'system', film: 'era' },
+      { slug: 'psquare-ds', name: 'Three products, three systems', kind: 'Case study', t: 'psds', shape: 'web', film: 'systems' },
+      { slug: 'era', name: 'ERA', kind: 'Case study', t: 'era', shape: 'web', film: 'era' },
       { href: 'https://darkhack4949.github.io/Era-Design-Foundation-Story-book/', name: 'ERA Storybook', kind: 'Storybook', t: 'era', shape: 'web', film: 'storybook' },
     ],
   },
