@@ -42,10 +42,11 @@ export const CHAPTERS: Chapter[] = [
 ];
 
 /* Playground: small interactions pulled out of the products and this site.
-   Each is a placeholder tile until its recording or live version is in. */
-export type Play = { name: string; from: string; t: string; shape: Shape; size?: 'w' | 't' };
+   A tile with a `piece` is the real thing and opens to be played with; the rest are placeholders for now. */
+export type Play = { name: string; from: string; t: string; shape: Shape; size?: 'w' | 't'; piece?: 'lift' };
 
 export const PLAY: Play[] = [
+  { name: 'Lift to the hills', from: 'Made for the Playground', t: 'sales', shape: 'web', piece: 'lift' },
   { name: 'Hold for SOS', from: 'Sline Services', t: 'services', shape: 'phone', size: 't' },
   { name: 'Brand switch', from: 'ERA', t: 'era', shape: 'system' },
   { name: 'Dragging a lead', from: 'Sline Sales', t: 'sales', shape: 'web', size: 'w' },
@@ -53,5 +54,4 @@ export const PLAY: Play[] = [
   { name: 'Hello, in layers', from: 'This site', t: 'psqweb', shape: 'web' },
   { name: 'Theme switch', from: 'This site', t: 'slinetech', shape: 'web', size: 'w' },
   { name: 'Spare parts bag', from: 'Sline Services', t: 'services', shape: 'phone' },
-  { name: 'Token layers', from: 'Psquare systems', t: 'psds', shape: 'system' },
 ];

@@ -122,9 +122,9 @@ export default function PlayRing() {
         <div className="pr-stage" ref={stage}>
           {TILES.map((p, i) => (
             <a key={i} href="/playground" className={`pr-t reel sh-${p.shape}`} data-t={p.t} tabIndex={-1} aria-hidden="true"
-               draggable={false} style={{ '--ar': ASPECT(p.shape) } as CSSProperties}>
-              <span className="sl-bg" />
-              <Placeholder s={{ shape: p.shape }} />
+               draggable={false} style={{ '--ar': p.piece ? 3 / 2 : ASPECT(p.shape) } as CSSProperties}>
+              {p.piece ? <img className="still" src={`/media/play/${p.piece}.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
+                : <><span className="sl-bg" /><Placeholder s={{ shape: p.shape }} /></>}
             </a>
           ))}
           <h2 className="pr-w" id="play-h"><a href="/playground">Playground</a></h2>
