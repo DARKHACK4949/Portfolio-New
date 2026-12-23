@@ -5,6 +5,7 @@
    Motion is the iOS sheet curve throughout, and every state can be interrupted. */
 import { useEffect, useRef, useState } from 'react';
 import { currentTheme, setTheme } from '@/lib/theme';
+import { BriefcaseIcon, ShapesIcon, UserCircleIcon, FileTextIcon, SunIcon, MoonIcon, CaretUpDownIcon, XIcon } from '@phosphor-icons/react';
 
 type Id = 'work' | 'playground' | 'about';
 const HREF: Record<Id, string> = { work: '/#work', playground: '/playground', about: '/about' };
@@ -13,18 +14,11 @@ const IDS: Id[] = ['work', 'playground', 'about'];
 const RESUME = '/media/Sanyam_Sharma_Resume.pdf';
 const TICKS = 40;
 
-function Icon({ k }: { k: Id | 'resume' | 'sun' | 'moon' | 'chev' | 'x' }) {
-  const p = {
-    work: <><path d="M3.5 7.5h13v8a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z" fill="currentColor" stroke="none" /><path d="M7.5 7.5v-2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2" /></>,
-    playground: <><circle cx="10" cy="5.5" r="2" /><circle cx="5.5" cy="10" r="2" /><circle cx="14.5" cy="10" r="2" /><circle cx="10" cy="14.5" r="2" /></>,
-    about: <><circle cx="10" cy="7" r="3" /><path d="M4.5 16.5c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5" /></>,
-    resume: <><path d="M5.5 3.5h6l3 3v10h-9z" /><path d="M8 10h4.5M8 13h4.5" /></>,
-    sun: <><circle cx="10" cy="10" r="3" /><path d="M10 2.5v1.5M10 16v1.5M2.5 10H4M16 10h1.5M4.7 4.7l1 1M14.3 14.3l1 1M4.7 15.3l1-1M14.3 5.7l1-1" /></>,
-    moon: <path d="M15.8 12.3A6.5 6.5 0 0 1 7.7 4.2a6.5 6.5 0 1 0 8.1 8.1z" />,
-    chev: <><path d="M7 8l3-3 3 3" /><path d="M7 12l3 3 3-3" /></>,
-    x: <path d="M6 6l8 8m0-8l-8 8" />,
-  }[k];
-  return <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{p}</g></svg>;
+/* Phosphor icons: one family, one stroke weight. The current place is filled. */
+const ICONS = { work: BriefcaseIcon, playground: ShapesIcon, about: UserCircleIcon, resume: FileTextIcon, sun: SunIcon, moon: MoonIcon, chev: CaretUpDownIcon, x: XIcon };
+function Icon({ k, on }: { k: keyof typeof ICONS; on?: boolean }) {
+  const C = ICONS[k];
+  return <C size={18} weight={on ? 'fill' : 'regular'} aria-hidden="true" />;
 }
 
 export default function Island({ page }: { page: 'home' | Id | 'case' }) {
@@ -33,6 +27,10 @@ export default function Island({ page }: { page: 'home' | Id | 'case' }) {
   const [here, setHere] = useState<Id>(page === 'home' || page === 'case' ? 'work' : page);
   const [theme, setT] = useState<'light' | 'dark'>('light');
   const [read, setRead] = useState(0);
+  /* first arrival: the island rises as a capsule of icons, settles, then widens and its labels arrive.
+     It plays on a fresh load or a refresh, after the page says it is ready (the hero, or later the preloader).
+     Moving between pages keeps the island where it is, so it does not replay. */
+  const [enter, setEnter] = useState<'pre' | 'rise' | 'done'>('pre');
   const box = useRef<HTMLElement>(null);
   const tog = useRef<HTMLButtonElement>(null);
 
@@ -55,6 +53,23 @@ export default function Island({ page }: { page: 'home' | Id | 'case' }) {
     const mo = new MutationObserver(() => setT(currentTheme()));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => { removeEventListener('scroll', on); mo.disconnect(); };
+  }, [page]);
+
+  useEffect(() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    let seen = false; try { seen = sessionStorage.getItem('isl-in') === '1'; sessionStorage.setItem('isl-in', '1'); } catch { /* storage off */ }
+    if (still || document.documentElement.classList.contains('isl-seen') || (seen && nav?.type !== 'reload')) { setEnter('done'); return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const go = () => {
+      const lead = page === 'home' ? 700 : 120; // on the home page it lands as the hero finishes drawing
+      timers.push(setTimeout(() => setEnter('rise'), lead));
+      timers.push(setTimeout(() => setEnter('done'), lead + 520));
+    };
+    const w = window as Window & { __siteReady?: boolean };
+    if (page !== 'home' || w.__siteReady) go(); else addEventListener('site:ready', go, { once: true });
+    timers.push(setTimeout(() => { if (!w.__siteReady) setEnter('done'); }, 4000)); // never leave the nav hidden
+    return () => { timers.forEach(clearTimeout); removeEventListener('site:ready', go); };
   }, [page]);
 
   useEffect(() => {
@@ -88,7 +103,7 @@ export default function Island({ page }: { page: 'home' | Id | 'case' }) {
   return (
     <>
       <div className="isl-fade" aria-hidden="true" />
-      <nav ref={box} className={`isl${reading ? ' ruler' : ''}${mini && !open && !reading ? ' mini' : ''}${open ? ' open' : ''}`} aria-label="Site">
+      <nav ref={box} className={`isl${reading ? ' ruler' : ''}${(mini || enter === 'rise') && !open && !reading ? ' mini' : ''}${open ? ' open' : ''}${enter === 'pre' ? ' pre' : ''}`} aria-label="Site">
         <div className="isl-bg" aria-hidden="true" />
         <div className="isl-bar" inert={open}>
           {reading ? (
@@ -101,7 +116,7 @@ export default function Island({ page }: { page: 'home' | Id | 'case' }) {
           ) : IDS.map((id) => (
             <a key={id} href={HREF[id]} onClick={go(id)} className={`isl-tab${here === id ? ' on' : ''}`} aria-current={here === id ? 'page' : undefined}>
               <span className="isl-t">{LABEL[id]}</span>
-              <span className="isl-i"><Icon k={id} /></span>
+              <span className="isl-i"><Icon k={id} on={here === id} /></span>
               <span className="isl-tip" aria-hidden="true">{LABEL[id]}</span>
             </a>
           ))}
@@ -112,14 +127,14 @@ export default function Island({ page }: { page: 'home' | Id | 'case' }) {
         <div className="isl-panel" id="isl-panel" inert={!open}>
           <div className="isl-seg" role="group" aria-label="Theme">
             <i style={{ translate: theme === 'light' ? '100% 0' : '0 0' }} aria-hidden="true" />
-            <button type="button" aria-pressed={theme === 'dark'} onClick={pick('dark')}><Icon k="moon" />Dark</button>
-            <button type="button" aria-pressed={theme === 'light'} onClick={pick('light')}><Icon k="sun" />Light</button>
+            <button type="button" aria-pressed={theme === 'dark'} onClick={pick('dark')}><span className="isl-ti"><Icon k="moon" on={theme === 'dark'} /></span>Dark</button>
+            <button type="button" aria-pressed={theme === 'light'} onClick={pick('light')}><span className="isl-ti"><Icon k="sun" on={theme === 'light'} /></span>Light</button>
           </div>
           <ul>
-            {IDS.map((id) => (
-              <li key={id}><a href={HREF[id]} onClick={go(id)} className={here === id && !reading ? 'on' : ''}><Icon k={id} />{LABEL[id]}</a></li>
+            {IDS.map((id, i) => (
+              <li key={id} style={{ '--i': i + 1 } as React.CSSProperties}><a href={HREF[id]} onClick={go(id)} className={here === id && !reading ? 'on' : ''}><Icon k={id} on={here === id && !reading} />{LABEL[id]}</a></li>
             ))}
-            <li><a href={RESUME} target="_blank" rel="noopener" onClick={() => setOpen(false)}><Icon k="resume" />Resume</a></li>
+            <li style={{ '--i': 4 } as React.CSSProperties}><a href={RESUME} target="_blank" rel="noopener" onClick={() => setOpen(false)}><Icon k="resume" />Resume</a></li>
           </ul>
         </div>
       </nav>

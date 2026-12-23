@@ -116,7 +116,7 @@ export default function Hero() {
     if (!reduce) hero.addEventListener('click', click);
     addEventListener('scroll', scroll, { passive: true });
     addEventListener('resize', resize);
-    const start = () => { if (!alive) return; build(); t0 = performance.now(); scroll(); kick(); hero.classList.add('ready'); };
+    const start = () => { if (!alive) return; build(); t0 = performance.now(); scroll(); kick(); hero.classList.add('ready'); const w = window as Window & { __siteReady?: boolean }; w.__siteReady = true; dispatchEvent(new Event('site:ready')); };
     (document.fonts ? document.fonts.load('400 100px "Faculty Glyphic"').then(() => document.fonts.ready) : Promise.resolve()).then(start, start);
 
     return () => {

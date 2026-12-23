@@ -163,7 +163,11 @@ button{font:inherit;color:inherit}
 /* ---------- island ---------- */
 .isl-fade{position:fixed;left:0;right:0;bottom:0;height:112px;z-index:98;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 70%,transparent));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 70%);mask-image:linear-gradient(to bottom,transparent,#000 70%)}
 .isl{--tw1:66px;--tw2:106px;--tw3:72px;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:100;width:calc(var(--tw1) + var(--tw2) + var(--tw3) + 44px + 8px);height:52px;translate:-50% 0;color:var(--if);transition:width .34s var(--e-ios),height .34s var(--e-ios),scale .34s var(--e-ios);transform-origin:50% 100%}
-.isl.mini{width:calc(4*44px + 8px)}
+.isl.mini,html:not(.isl-seen) .isl.pre{width:calc(4*44px + 8px)}
+/* first arrival: hidden below, then it rises as an icon capsule; .mini then lifts and the labels arrive */
+.isl{transition:width .5s var(--e-ios),height .34s var(--e-ios),scale .34s var(--e-ios),translate .7s var(--e-ios),opacity .5s var(--e-out),filter .6s var(--e-out)}
+html:not(.isl-seen) .isl.pre{translate:-50% 96px;opacity:0;filter:blur(8px);scale:.9;pointer-events:none}
+.isl:not(.mini) .isl-tab:nth-child(2) .isl-t{transition-delay:.05s}.isl:not(.mini) .isl-tab:nth-child(3) .isl-t{transition-delay:.1s}
 .isl.ruler{width:296px}
 .isl.open{width:280px;height:232px}
 .isl-bg{position:absolute;inset:0;border-radius:26px;background:var(--ib);box-shadow:0 2px 8px rgba(0,0,0,.18),0 16px 40px rgba(0,0,0,.28);transition:border-radius .34s var(--e-ios)}
@@ -172,7 +176,7 @@ button{font:inherit;color:inherit}
 .isl.open .isl-bar{opacity:0;filter:blur(4px);pointer-events:none}
 .isl-tab,.isl-tog,.isl-x,.isl-rule{all:unset;box-sizing:border-box;position:relative;cursor:pointer;flex:none;height:44px;border-radius:999px;display:grid;place-items:center;color:color-mix(in srgb,var(--if) 55%,transparent);transition:color .18s var(--e-out),width .34s var(--e-ios),scale .18s var(--e-out)}
 .isl-tab:nth-child(1){width:var(--tw1)}.isl-tab:nth-child(2){width:var(--tw2)}.isl-tab:nth-child(3){width:var(--tw3)}
-.isl.mini .isl-tab{width:44px}
+.isl.mini .isl-tab,html:not(.isl-seen) .isl.pre .isl-tab{width:44px}
 .isl-tog,.isl-x{width:44px}
 .isl-rule{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
 .isl-rule i{display:block;width:1.5px;border-radius:1px;background:color-mix(in srgb,var(--if) 25%,transparent);transition:background .18s var(--e-out)}
@@ -183,12 +187,24 @@ button{font:inherit;color:inherit}
 .isl-t,.isl-i{grid-area:1/1;transition:opacity .18s var(--e-out),filter .18s var(--e-out),scale .25s var(--e-out)}
 .isl-t{font:500 15px/1 var(--f);letter-spacing:-.15px;white-space:nowrap}
 .isl-i{opacity:0;filter:blur(4px);scale:.8;display:grid}
-.isl.mini .isl-t{opacity:0;filter:blur(4px);scale:.9}
-.isl.mini .isl-i{opacity:1;filter:none;scale:1}
+.isl.mini .isl-t,html:not(.isl-seen) .isl.pre .isl-t{opacity:0;filter:blur(4px);scale:.9}
+.isl.mini .isl-i,html:not(.isl-seen) .isl.pre .isl-i{opacity:1;filter:none;scale:1}
 .isl-tip{position:absolute;bottom:calc(100% + 12px);left:50%;translate:-50% 4px;padding:8px 12px;border-radius:10px;background:var(--ib);color:var(--if);font:500 13px/1 var(--f);white-space:nowrap;opacity:0;pointer-events:none;box-shadow:0 8px 20px -8px rgba(0,0,0,.4);transition:opacity .18s var(--e-out),translate .2s var(--e-out)}
 .isl.mini .isl-tab:hover .isl-tip,.isl.mini .isl-tab:focus-visible .isl-tip{opacity:1;translate:-50% 0}
 .isl-panel{position:absolute;left:0;bottom:0;width:280px;height:232px;padding:8px;opacity:0;filter:blur(4px);scale:.96;transform-origin:50% 100%;pointer-events:none;transition:opacity .18s var(--e-out),filter .18s var(--e-out),scale .34s var(--e-ios)}
 .isl.open .isl-panel{opacity:1;filter:none;scale:1;pointer-events:auto;transition-delay:.06s}
+/* opening the panel: the switch and the places arrive in a short cascade out of a slight blur */
+.isl-panel .isl-seg,.isl-panel li{opacity:0;filter:blur(4px);translate:0 6px;transition:opacity .2s var(--e-out),filter .2s var(--e-out),translate .32s var(--e-out)}
+.isl.open .isl-panel .isl-seg,.isl.open .isl-panel li{opacity:1;filter:none;translate:0 0}
+.isl.open .isl-panel .isl-seg{transition-delay:.08s}
+.isl.open .isl-panel li{transition-delay:calc(.08s + var(--i) * .035s)}
+/* the theme icons turn as they take over */
+.isl-ti{display:grid;transition:rotate .5s var(--e-ios),scale .32s var(--e-out)}
+.isl-seg button[aria-pressed=true] .isl-ti{rotate:0deg;scale:1}
+.isl-seg button[aria-pressed=false] .isl-ti{rotate:-90deg;scale:.9}
+.isl-seg button:first-of-type[aria-pressed=false] .isl-ti{rotate:-18deg} /* the moon only tips, so it never reads as a bowl */
+.isl-seg button:active{scale:.97}
+@media (prefers-reduced-motion:reduce){.isl,.isl *{transition-duration:0s!important}}
 .isl-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--if) 10%,transparent)}
 .isl-seg i{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:999px;background:var(--if);transition:translate .34s var(--e-ios)}
 .isl-seg button{all:unset;position:relative;cursor:pointer;height:32px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font:500 14px/1 var(--f);color:color-mix(in srgb,var(--if) 60%,transparent);transition:color .18s var(--e-out)}
