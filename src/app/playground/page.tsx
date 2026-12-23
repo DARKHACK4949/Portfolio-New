@@ -3,7 +3,7 @@ import PlaygroundView from '@/components/PlaygroundView';
 import Footer from '@/components/Footer';
 import Island from '@/components/Island';
 
-export const metadata: Metadata = { title: 'Playground — Sanyam Sharma', description: 'Small interactions from the products Sanyam designs and from this site.' };
+export const metadata: Metadata = { title: 'Playground | Sanyam Sharma', description: 'Small interactions from the products Sanyam designs and from this site.' };
 
 export default function Playground() {
   return (

@@ -5,11 +5,11 @@
    flat or open. Let go and it carries the throw, then settles back into turning right. */
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { PLAY } from '@/data/chapters';
-import { Placeholder } from '@/components/Placeholder';
+import { Still } from '@/components/play/pieces';
+import '@/components/play/play.css';
 
 const N = 16;
 const TILES = Array.from({ length: N }, (_, i) => PLAY[(i * 3) % PLAY.length]);
-const ASPECT = (shape: string) => (shape === 'web' ? 16 / 9 : shape === 'phone' ? 4 / 3 : 3 / 2);
 const DRIFT = 0.16; // rad/s when nobody touches it
 
 export default function PlayRing() {
@@ -121,10 +121,9 @@ export default function PlayRing() {
       <div className="pr-pin">
         <div className="pr-stage" ref={stage}>
           {TILES.map((p, i) => (
-            <a key={i} href="/playground" className={`pr-t reel sh-${p.shape}`} data-t={p.t} tabIndex={-1} aria-hidden="true"
-               draggable={false} style={{ '--ar': p.piece ? 3 / 2 : ASPECT(p.shape) } as CSSProperties}>
-              {p.piece ? <img className="still" src={`/media/play/${p.piece}.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
-                : <><span className="sl-bg" /><Placeholder s={{ shape: p.shape }} /></>}
+            <a key={i} href="/playground" className={`pr-t `} tabIndex={-1} aria-hidden="true"
+               draggable={false} style={{ '--ar': 3 / 2 } as CSSProperties}>
+              <Still p={p.piece} />
             </a>
           ))}
           <h2 className="pr-w" id="play-h"><a href="/playground">Playground</a></h2>

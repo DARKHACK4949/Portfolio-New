@@ -3,8 +3,10 @@
    six, overhead at noon, down on the right at six, and under the horizon all night.
    The ring has weight. It follows your finger, clicks over a rib every fifteen minutes, keeps turning if you throw
    it and always comes to rest in a click. Dragging, throwing, scrolling, keys and "Now" all act on the same ring. */
-import { useEffect, useRef, type Ref } from 'react';
+import { useEffect, useRef } from 'react';
 import { dialGL, type DialGL } from './dial-gl';
+import type { PieceProps } from './pieces';
+import { snd } from '@/lib/snd';
 
 export const DAY_START = 18.25;
 const TAU = Math.PI * 2, N = 96, RIB = TAU / N;
@@ -16,29 +18,21 @@ export const clock = (h: number) => {
 
 export type Turn = { a: number; v: number };
 export type DialEl = HTMLDivElement & { turn?: () => Turn; take?: (t: Turn) => void };
-export type DialApi = { to: (h: number) => void; sound: (on: boolean) => void };
 
-export default function Dial({ live = false, seed, onTime, api }: { live?: boolean; seed?: Turn; onTime?: (s: string) => void; api?: Ref<DialApi> }) {
+export default function Dial({ live = false, say, act, from }: PieceProps) {
   const root = useRef<HTMLDivElement>(null);
-  const told = useRef(onTime); told.current = onTime;
 
   useEffect(() => {
     const el = root.current! as DialEl, cv = el.querySelector('canvas')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const seed = live ? from?.querySelector<DialEl>('.dial')?.turn?.() : undefined; // carry on from the tile, mid-turn or not
     /* a: where the ring is. raw: where the finger says it should be. The ribs pull a little between the two. */
     const s = { a: seed?.a ?? toA(DAY_START), v: seed?.v ?? 0, raw: 0, held: false, goal: null as number | null, mx: 0, my: 0, tx: 0, ty: 0 };
-    let gl: DialGL | null = null, raf = 0, prev = 0, dead = false, rib = Math.round(s.a / RIB), ctx: AudioContext | null = null, buf: AudioBuffer | null = null, on = false, lastTick = 0;
+    let gl: DialGL | null = null, raf = 0, prev = 0, dead = false, rib = Math.round(s.a / RIB);
 
-    const click = (hard: number) => {
-      const now = performance.now(); if (now - lastTick < 22) return; lastTick = now;
-      if (live) navigator.vibrate?.(4);
-      if (!on || !ctx || !buf) return;
-      const t = ctx.currentTime, n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      n.buffer = buf; n.playbackRate.value = 0.94 + Math.random() * 0.12; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.9;
-      g.gain.value = 0.10 + 0.14 * Math.min(1, hard / 8); n.connect(f).connect(g).connect(ctx.destination); n.start(t);
-    };
+    const click = (hard: number) => { if (live) { navigator.vibrate?.(4); snd.play('click', Math.min(1, hard / 8)); } };
     const tell = () => {
-      const h = toH(s.a), c = clock(h); told.current?.(c);
+      const h = toH(s.a), c = clock(h); say?.(c);
       if (live) { el.setAttribute('aria-valuenow', String(Math.round(h * 4) % 96)); el.setAttribute('aria-valuetext', c); }
     };
     const loop = (now: number) => {
@@ -74,16 +68,8 @@ export default function Dial({ live = false, seed, onTime, api }: { live?: boole
     ro.observe(cv);
 
     const kick = (v: number) => { s.goal = null; s.v = Math.max(-16, Math.min(16, v)); wake(); };
-    const mine: DialApi = {
-      to: (h) => { let g = toA(h); g += Math.round((s.a - g) / TAU) * TAU; s.goal = Math.round(g / RIB) * RIB; s.held = false; wake(); },
-      sound: (v) => {
-        on = v; if (!v) return;
-        ctx ??= new AudioContext(); ctx.resume();
-        if (!buf) { buf = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.03), ctx.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) { const t = i / ctx.sampleRate; d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 620) + Math.sin(t * TAU * 1900) * Math.exp(-t * 300) * 0.5; } }
-        lastTick = 0; click(4);
-      },
-    };
-    if (api && typeof api === 'object') api.current = mine;
+    const to = (h: number) => { let g = toA(h); g += Math.round((s.a - g) / TAU) * TAU; s.goal = Math.round(g / RIB) * RIB; s.held = false; wake(); };
+    if (act) act.current = () => { const n = new Date(); to(n.getHours() + n.getMinutes() / 60); };
     el.turn = () => ({ a: s.a, v: s.held ? 0 : s.v });
     el.take = (t) => { s.a = t.a; s.v = t.v; s.goal = null; s.held = false; home = null; rib = Math.round(s.a / RIB); wake(); };
 
@@ -120,20 +106,17 @@ export default function Dial({ live = false, seed, onTime, api }: { live?: boole
       el.addEventListener('wheel', (e) => { e.preventDefault(); if (s.held) return; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; kick(s.v + d * 0.02); }, { ...o, passive: false });
       el.addEventListener('keydown', (e) => {
         const step = ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 4, PageDown: -4 } as Record<string, number>)[e.key];
-        if (e.key === 'Home') { e.preventDefault(); mine.to(0); return; }
+        if (e.key === 'Home') { e.preventDefault(); to(0); return; }
         if (!step) return;
         e.preventDefault(); s.goal = (Math.round((s.goal ?? s.a) / RIB) + step) * RIB; wake();
       }, o);
     }
     tell();
-    return () => { dead = true; ac.abort(); ro.disconnect(); cancelAnimationFrame(raf); ctx?.close(); gl?.free(); };
-  // the seed is only where the ring starts
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live]);
+    return () => { dead = true; ac.abort(); ro.disconnect(); cancelAnimationFrame(raf); gl?.free(); };
+  }, [live, say, act, from]);
 
   return (
-    <div ref={root} className="dial" data-live={live} {...(live ? { role: 'slider', tabIndex: 0, 'aria-label': 'Time of day', 'aria-valuemin': 0, 'aria-valuemax': 95, 'aria-valuenow': 73 } : {})}>
-      {!live && <img src="/media/play/dial.webp" alt="" draggable={false} decoding="async" />}
+    <div ref={root} className="piece dial" data-live={live} {...(live ? { role: 'slider', tabIndex: 0, 'aria-label': 'Time of day', 'aria-valuemin': 0, 'aria-valuemax': 95, 'aria-valuenow': 73 } : {})}>
       <canvas aria-hidden="true" />
     </div>
   );

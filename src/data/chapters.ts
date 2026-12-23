@@ -41,17 +41,18 @@ export const CHAPTERS: Chapter[] = [
   },
 ];
 
-/* Playground: small interactions pulled out of the products and this site.
-   A tile with a `piece` is the real thing and opens to be played with; the rest are placeholders for now. */
-export type Play = { name: string; from: string; t: string; shape: Shape; size?: 'w' | 't'; piece?: 'dial' };
+/* Playground: eight small pieces, half pulled out of the products and half made for the fun of it. All of them can
+   be played with. The home page ring takes every third one, so if the number changes keep it off multiples of 3. */
+export type Piece = 'dial' | 'pass' | 'sos' | 'brands' | 'lead' | 'lift' | 'paper' | 'cord';
+export type Play = { name: string; from: string; piece: Piece };
 
 export const PLAY: Play[] = [
-  { name: 'Day dial', from: 'Made for the Playground', t: 'sales', shape: 'web', piece: 'dial' },
-  { name: 'Hold for SOS', from: 'Sline Services', t: 'services', shape: 'phone', size: 't' },
-  { name: 'Brand switch', from: 'ERA', t: 'era', shape: 'system' },
-  { name: 'Dragging a lead', from: 'Sline Sales', t: 'sales', shape: 'web', size: 'w' },
-  { name: 'Chat into tasks', from: 'ArcGrow', t: 'arcgrow', shape: 'phone', size: 't' },
-  { name: 'Hello, in layers', from: 'This site', t: 'psqweb', shape: 'web' },
-  { name: 'Theme switch', from: 'This site', t: 'slinetech', shape: 'web', size: 'w' },
-  { name: 'Spare parts bag', from: 'Sline Services', t: 'services', shape: 'phone' },
+  { name: 'Day dial', from: 'Made for fun', piece: 'dial' },
+  { name: 'Technician pass', from: 'Sline Services', piece: 'pass' },
+  { name: 'Hold for SOS', from: 'Sline Services', piece: 'sos' },
+  { name: 'One card, many brands', from: 'ERA', piece: 'brands' },
+  { name: 'Crumple to delete', from: 'Made for fun', piece: 'paper' },
+  { name: 'Drag a lead', from: 'Sline Sales', piece: 'lead' },
+  { name: 'Lift control', from: 'Sline', piece: 'lift' },
+  { name: 'Pull cord', from: 'This site', piece: 'cord' },
 ];

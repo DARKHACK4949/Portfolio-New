@@ -1,28 +1,32 @@
 'use client';
 /* A Playground piece opens out of its own tile onto a clear stage where it can be played with, and goes back
    into the tile when closed. One animation runs both ways, so closing halfway through opening just turns it round. */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { W } from '@/lib/motion';
 import { SPRING } from '@/lib/spring';
-import Dial, { type DialApi, type DialEl } from './Dial';
+import type { DialEl } from './Dial';
+import { PIECES } from './pieces';
+import type { Play } from '@/data/chapters';
+import { snd } from '@/lib/snd';
 import './play.css';
 
-export default function Stage({ from, onClose }: { from: HTMLElement; onClose: () => void }) {
+export default function Stage({ p, from, onClose }: { p: Play; from: HTMLElement; onClose: () => void }) {
   const dlg = useRef<HTMLDialogElement>(null), shut = useRef<() => void>(() => {});
-  const [seed] = useState(() => from.querySelector<DialEl>('.dial')?.turn?.()); // carry on from the tile, mid-turn or not
-  const dial = useRef<DialApi>(null), time = useRef<HTMLOutputElement>(null);
-  const [sound, setSound] = useState(false);
+  const line = useRef<HTMLParagraphElement>(null), act = useRef<(() => void) | null>(null);
+  const [sound, setSound] = useState(snd.on);
+  const def = PIECES[p.piece!];
+  const say = useCallback((t: string) => { if (line.current && line.current.textContent !== t) line.current.textContent = t; }, []);
   useEffect(() => {
     const d = dlg.current!, box = d.querySelector<HTMLElement>('.stage-box')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const lenis = (window as W).__lenis;
-    d.showModal(); lenis?.stop();
+    d.showModal(); d.focus({ preventScroll: true }); lenis?.stop(); // nothing is outlined until someone uses the keyboard
     const over = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     const a = from.getBoundingClientRect(), b = box.getBoundingClientRect(), k = a.width / b.width;
     const start = still ? 'none' : `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${k})`;
-    const same = Math.abs(a.width / a.height - b.width / b.height) < 0.1;
+    const same = p.piece === 'dial' && Math.abs(a.width / a.height - b.width / b.height) < 0.1; // the dial hands its turn back; the others fade into their still
     from.style.visibility = 'hidden';
     const anims = [
-      box.animate([{ transform: start, opacity: same && !still ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: still ? 160 : 460, easing: still ? 'ease' : SPRING, fill: 'both' }),
+      box.animate([{ transform: start, opacity: same && !still ? 1 : 0, offset: 0 }, { opacity: 1, offset: still ? 1 : 0.3 }, { transform: 'none', opacity: 1, offset: 1 }], { duration: still ? 160 : 460, easing: still ? 'ease' : SPRING, fill: 'both' }),
       ...[...d.querySelectorAll('.stage-bg,.stage-cap,.stage-x')].map((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease', fill: 'both' })),
     ];
     let closing = false;
@@ -39,16 +43,16 @@ export default function Stage({ from, onClose }: { from: HTMLElement; onClose: (
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <dialog ref={dlg} className="stage" aria-labelledby="stage-t" onCancel={(e) => { e.preventDefault(); shut.current(); }}>
+    <dialog ref={dlg} tabIndex={-1} className="stage" aria-labelledby="stage-t" onCancel={(e) => { e.preventDefault(); shut.current(); }}>
       <div className="stage-bg" onClick={() => shut.current()} />
       <div className="stage-in">
-        <div className="stage-box"><Dial live seed={seed} api={dial} onTime={(t) => { if (time.current) time.current.textContent = t; }} /></div>
+        <div className="stage-box" data-piece={p.piece}><def.C live say={say} act={act} from={from} /></div>
         <div className="stage-cap">
-          <h2 id="stage-t">Day dial</h2>
+          <h2 id="stage-t">{p.name}</h2>
+          <p ref={line} className="stage-say" aria-live="polite" />
           <div className="stage-row">
-            <button type="button" className="stage-b" onClick={() => { const n = new Date(); dial.current?.to(n.getHours() + n.getMinutes() / 60); }}>Now</button>
-            <output ref={time} />
-            <button type="button" className="stage-b" aria-pressed={sound} onClick={() => { dial.current?.sound(!sound); setSound(!sound); }}>Sound</button>
+            {def.act && <button type="button" className="stage-b" onClick={() => act.current?.()}>{def.act}</button>}
+            <button type="button" className="stage-b" aria-pressed={sound} onClick={() => { snd.set(!sound); setSound(!sound); }}>Sound</button>
           </div>
         </div>
       </div>

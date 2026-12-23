@@ -6,21 +6,28 @@
           drag, scroll sideways or use the arrow keys. Moves run on the shared spring.
    SWITCH between the two, each piece flies from its old spot to its new one on the spring, 22ms apart. */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { PLAY } from '@/data/chapters';
-import { Placeholder } from './Placeholder';
-import Dial from './play/Dial';
+import { PLAY, type Play } from '@/data/chapters';
+import { PIECES, Still } from './play/pieces';
+import './play/play.css';
 import Stage from './play/Stage';
 import { SPRING, SPRING_MS, EASE_OUT } from '@/lib/spring';
 
 const COLS = [2, 3, 4, 5, 6];
-/* finished pieces show once; the placeholders repeat to fill the wall until theirs are made */
-const REST = PLAY.filter((p) => !p.piece);
-const GRID = [...PLAY, ...REST, ...REST].slice(0, 17); // the first tile is double size, so 17 tiles fill 20 cells
 type Snap = Map<string, { r: DOMRect; html: string }>;
 
-function Tile({ p }: { p: (typeof PLAY)[number] }) {
-  if (p.piece) return <span className="tile"><Dial /></span>;
-  return <span className="tile reel" data-t={p.t}><span className="sl-bg" /><Placeholder s={{ shape: p.shape }} /></span>;
+/* a still of the piece at rest; the piece itself wakes up the first time you point at it */
+function Tile({ p, tall }: { p: Play; tall?: boolean }) {
+  const [warm, setWarm] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const host = ref.current!.closest<HTMLElement>('[data-play-host]')!;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const on = (e: PointerEvent) => { if (e.pointerType !== 'touch') setWarm(true); }, off = () => { if (p.piece !== 'dial') setWarm(false); };
+    host.addEventListener('pointerenter', on); host.addEventListener('pointerleave', off);
+    return () => { host.removeEventListener('pointerenter', on); host.removeEventListener('pointerleave', off); };
+  }, [p.piece]);
+  const { C } = PIECES[p.piece];
+  return <span ref={ref} className="tile"><Still p={p.piece} tall={tall} />{warm && <C />}</span>;
 }
 
 export default function PlaygroundView() {
@@ -29,7 +36,7 @@ export default function PlaygroundView() {
   const [at, setAt] = useState(Math.floor(PLAY.length / 2));
   const [narrow, setNarrow] = useState(false);
   const [W, setW] = useState(560);
-  const [open, setOpen] = useState<HTMLElement | null>(null); // the tile a piece was opened from
+  const [open, setOpen] = useState<{ p: Play; el: HTMLElement } | null>(null); // the tile a piece was opened from
   const root = useRef<HTMLDivElement>(null);
   const snap = useRef<{ kind: 'flip' | 'morph'; m: Snap } | null>(null);
   const still = useRef(false);
@@ -189,13 +196,11 @@ export default function PlaygroundView() {
 
       {view === 'grid' ? (
         <ul className="pg-wall" style={{ '--cols': cols } as CSSProperties}>
-          {GRID.map((p, i) => (
-            <li key={i} data-k={'g' + i} data-p={String(PLAY.indexOf(p))} className={`pg-tile${i === 0 && cols >= 3 ? ' big' : ''}`} data-play-host={p.piece ? '' : undefined}>
-              <span className="pg-media"><Tile p={p} /></span>
+          {PLAY.map((p, i) => (
+            <li key={i} data-k={'g' + i} data-p={String(i)} className={`pg-tile${i === 0 && cols >= 3 ? ' big' : i === 1 && cols >= 3 ? ' tall' : ''}`} data-play-host="">
+              <span className="pg-media"><Tile p={p} tall={i === 1 && cols >= 3} /></span>
               <span className="card-pill">{p.name}</span>
-              {p.piece
-                ? <button type="button" className="pg-open" aria-label={`Open ${p.name}`} onClick={(e) => setOpen(e.currentTarget.parentElement!.querySelector<HTMLElement>('.pg-media'))} />
-                : <span className="sr">{p.name}, {p.from}</span>}
+              <button type="button" className="pg-open" aria-label={`Open ${p.name}`} onClick={(e) => setOpen({ p, el: e.currentTarget.parentElement!.querySelector<HTMLElement>('.pg-media')! })} />
             </li>
           ))}
         </ul>
@@ -240,8 +245,8 @@ export default function PlaygroundView() {
               <button key={i} type="button" data-k={'s' + i} data-p={String(i)} className="pg-shelf__item"
                       style={{ width: W, height: H }}
                       aria-label={p.name} aria-current={i === at ? 'true' : undefined} tabIndex={-1}
-                      data-play-host={p.piece ? '' : undefined}
-                      onClick={(e) => { if (drag.current.moved) return; if (i === at && p.piece) setOpen(e.currentTarget); else go(i); }}>
+                      data-play-host=""
+                      onClick={(e) => { if (drag.current.moved) return; if (i === at) setOpen({ p, el: e.currentTarget }); else go(i); }}>
                 <Tile p={p} />
               </button>
             ))}
@@ -249,7 +254,7 @@ export default function PlaygroundView() {
           <p className="pg-shelf__kind pg-in" data-dir={dir} key={'k' + at}>{PLAY[at].from}</p>
         </div>
       )}
-      {open && <Stage from={open} onClose={() => setOpen(null)} />}
+      {open && <Stage p={open.p} from={open.el} onClose={() => setOpen(null)} />}
     </div>
   );
 }
