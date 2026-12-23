@@ -124,21 +124,6 @@ export const CASES: Record<string, CaseStudy> = {
    items:[['Agree on the numbers first','Pick two measures before design starts, such as time to assign and first-visit fix rate, so the next version can be judged against something.'],['Put it in technicians\' hands sooner','The field app is used one-handed and in a hurry. Earlier testing on site would have shaped it more than any review at a desk.'],['Design the bad-signal states early','Field work loses connection. Offline and empty states deserve the same care as the happy path.']],
    note:'next time: numbers before pixels'}
  ]},
-'tathasthu':{mac:'/media/dev/tathasthu-mac.webp',n:'Tathasthu',k:'Generative AI',y:'2025',tint:'#ECE7E1',cover:'/media/cover-tathasthu.webp',
- one:'An AI design generator for interiors and exteriors: describe a space, say "tathasthu", and get photoreal visuals in seconds. I designed the product end to end, from the prompt box and reference-image upload to generation states, variations, folders and a community gallery where designs are published and shared, across 20 space types from kitchens to entrance gates.',
- facts:[['Role','Product designer, end to end'],['Scope','Web app: generation, library, community'],['Year','2025'],['Status','Live']],
- link:['https://tathasthu.ai','Visit tathasthu.ai'],
- s:[
-  {h:'The idea',lead:'Seeing a space before it exists usually takes a designer, a brief and days of rendering. Tathasthu makes it a sentence: describe the space, say "tathasthu", and get photoreal visuals in seconds. The promise on the home page is "mix, match, and play with styles", so the design had to make that feel like play, not like operating a tool.',
-   note:'the wait is part of the product, so I designed the wait'},
-  {h:'What had to work',lead:'A generator is only as good as the moments around the generation. These are the parts I designed.',
-   items:[['The prompt box','The whole product starts here, so it carries the space type and the style in one place.'],['Reference image upload','For people who can show what they want more easily than they can describe it.'],['Generation states','What the screen says while the image is being made.'],['Variations','More takes on a result without starting over.'],['Folders','A place to keep and organise what was generated.'],['20 space types','From living room, kitchen and cabin to terrace, staircase and entrance gate.']],
-   note:'a blank prompt box is the hardest screen to design',
-   media:[{t:'web',src:'/media/case/tathasthu_home.webp',cap:'Home: describe a room and say tathasthu'},{t:'web',src:'/media/case/tathasthu_signin.webp',cap:'Sign in with a mobile number, over the gallery'}]},
-  {h:'What shipped',lead:'Tathasthu is live at tathasthu.ai. The home page opens on Trending Designs, a community gallery where people publish what they made, so a new visitor sees results before they type anything. I have no usage numbers to share here.',
-   note:'show the output first, the input second',
-   media:[{t:'web',src:'/media/case/tathasthu_gallery.webp',cap:'Trending designs, filtered by space type'}]}
- ]},
 'arcgrow':{mac:'/media/dev/arcgrow-mac.webp',phone:'/media/dev/arcgrow-iphone-tasks.webp',n:'ArcGrow',k:'Architecture operations',y:'2026',tint:'#E7E6E3',cover:'/media/cover-arcgrow.webp',
  one:'An operations platform for architecture and design firms, from the team behind Sline. It brings projects, drawings, teams, consultants, approvals and execution workflows into one system. The product is in development and not yet live, so this page shows its structure and intent, not results.',
  facts:[['Role','Product designer'],['Platforms','Web and mobile'],['Year','2026'],['Status','In development']],
@@ -177,7 +162,7 @@ export const CASES: Record<string, CaseStudy> = {
   {h:'The first version',lead:'My first full version was built and working. It told the story in long scroll chapters, from "your business runs on someone\'s memory" to "from first call to closed", with a lot of text along the way. Looking at it as a first-time visitor, it read like every other company site: generic, slow to get to the point, and a little boring. The client and my boss liked it. I made the case for rebuilding anyway: the first impression was the whole job, the message had to be direct, and the work had to carry it. The version going live is the rebuild.',note:'built, then set aside',
    items:[['Kept','The headline, the purple and the product videos.'],['Cut','The long narrative chapters and most of the copy.'],['Changed','Work moved up to carry the message, and the site got a second theme.']],
    media:[{t:'web',src:'/media/case/psqweb-v1-hero.webp',cap:'Version one: the same line, more text around it'},{t:'web',src:'/media/case/psqweb-v1-story.webp',cap:'Version one: story chapters, one idea per scroll'}]},
-  {h:'Lead with the work',lead:'The site says what Psquare does in one line, then shows it. The products the studio built, Tathasthu, Sline Sales, ArcGrow, Suryacon and Sline Services, each get their own scene with the real interface, and each has a case page that follows the product into the place it is used.',
+  {h:'Lead with the work',lead:'The site says what Psquare does in one line, then shows it. The products the studio built, Sline Sales, ArcGrow, Suryacon and Sline Services, each get their own scene with the real interface, and each has a case page that follows the product into the place it is used.',
    items:[['One line up front','Software, designed around how your business actually works.'],['Real products, real screens','No stock illustrations. Every device shows the actual product.'],['Case pages per product','Problem, objectives and features, written in plain language.']],
    media:[{t:'web',src:'/media/case/psqweb-work.webp',cap:'Selected work, one product per scene'},{t:'web',src:'/media/case/psqweb-case.webp',cap:'Sline Sales case page: the product where it is used'}]},
   {h:'Two themes, designed twice',lead:'The old site had one fixed dark theme. The new one has light and dark, and both were designed as full themes rather than one inverted from the other. Gradients, surfaces, buttons and contrast were tuned for each, so neither feels like the fallback.',note:'switch the toggle, nothing breaks',
@@ -227,4 +212,4 @@ export const CASES: Record<string, CaseStudy> = {
   {h:'What I would change',items:[['Audit contrast earlier','It was the most valuable work and I built it last.'],['Decide the token set deliberately','About 40 brand role tokens are unused, and unused tokens teach people that tokens are optional.']]}
  ]}
 };
-export const ORDER = ['sline-sales','sline-services','tathasthu','arcgrow','slinetech','psquare-web','psquare-ds','era'];
+export const ORDER = ['sline-sales','sline-services','arcgrow','slinetech','psquare-web','psquare-ds','era'];

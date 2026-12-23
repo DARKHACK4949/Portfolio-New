@@ -8,7 +8,7 @@ import { PLAY } from '@/data/chapters';
 import { Placeholder } from '@/components/Placeholder';
 
 const N = 16;
-const TILES = Array.from({ length: N }, (_, i) => PLAY[(i * 4) % PLAY.length]);
+const TILES = Array.from({ length: N }, (_, i) => PLAY[(i * 3) % PLAY.length]);
 const ASPECT = (shape: string) => (shape === 'web' ? 16 / 9 : shape === 'phone' ? 4 / 3 : 3 / 2);
 const DRIFT = 0.16; // rad/s when nobody touches it
 

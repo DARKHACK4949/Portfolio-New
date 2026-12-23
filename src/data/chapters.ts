@@ -24,7 +24,6 @@ export const CHAPTERS: Chapter[] = [
     slides: [
       { slug: 'sline-sales', name: 'Sline Sales', kind: 'Case study', t: 'sales', shape: 'web', film: 'sales' },
       { slug: 'sline-services', name: 'Sline Services', kind: 'Case study', t: 'services', shape: 'duo', film: 'services' },
-      { slug: 'tathasthu', name: 'Tathasthu', kind: 'Case study', t: 'tathasthu', shape: 'web' },
       { slug: 'arcgrow', name: 'ArcGrow', kind: 'Case study', t: 'arcgrow', shape: 'web', film: 'arcgrow' },
       { slug: 'psquare-web', name: 'Psquare website', kind: 'Case study', t: 'psqweb', shape: 'web', tone: 'dark' },
       { slug: 'slinetech', name: 'Sline Tech', kind: 'Case study', t: 'slinetech', shape: 'web', tone: 'dark' },
@@ -35,10 +34,9 @@ export const CHAPTERS: Chapter[] = [
     who: 'Design systems',
     role: 'At Psquare, and my own',
     slides: [
-      { slug: 'psquare-ds', name: 'Three products, three systems', kind: 'Case study', t: 'psds', shape: 'system' },
-
-      { slug: 'era', name: 'ERA', kind: 'Case study', t: 'era', shape: 'system' },
-      { href: 'https://darkhack4949.github.io/Era-Design-Foundation-Story-book/', name: 'ERA Storybook', kind: 'Storybook', t: 'era', shape: 'web' },
+      { slug: 'psquare-ds', name: 'Three products, three systems', kind: 'Case study', t: 'psds', shape: 'system', film: 'systems' },
+      { slug: 'era', name: 'ERA', kind: 'Case study', t: 'era', shape: 'system', film: 'era' },
+      { href: 'https://darkhack4949.github.io/Era-Design-Foundation-Story-book/', name: 'ERA Storybook', kind: 'Storybook', t: 'era', shape: 'web', film: 'storybook' },
     ],
   },
 ];
@@ -51,7 +49,6 @@ export const PLAY: Play[] = [
   { name: 'Hold for SOS', from: 'Sline Services', t: 'services', shape: 'phone', size: 't' },
   { name: 'Brand switch', from: 'ERA', t: 'era', shape: 'system' },
   { name: 'Dragging a lead', from: 'Sline Sales', t: 'sales', shape: 'web', size: 'w' },
-  { name: 'The wait, designed', from: 'Tathasthu', t: 'tathasthu', shape: 'web' },
   { name: 'Chat into tasks', from: 'ArcGrow', t: 'arcgrow', shape: 'phone', size: 't' },
   { name: 'Hello, in layers', from: 'This site', t: 'psqweb', shape: 'web' },
   { name: 'Theme switch', from: 'This site', t: 'slinetech', shape: 'web', size: 'w' },
