@@ -21,12 +21,15 @@ export default function Stage({ p, from, onAsk, onClose, bye }: { p: Play; from:
   const cb = useRef({ onAsk, onClose }); cb.current = { onAsk, onClose };
   useEffect(() => {
     const d = dlg.current!, q = (s: string) => d.querySelector<HTMLElement>(s)!, lenis = (window as W).__lenis;
-    d.showModal(); q('.stage-in').focus({ preventScroll: true }); lenis?.stop(); const letGo = hold();
+    /* opening a dialog focuses something inside it and scrolls that into view. The sheet starts below the screen, so that
+       scroll would bring it up in one jump and hide the rise. The dialog takes the focus itself, and cannot scroll */
+    d.setAttribute('autofocus', ''); d.showModal(); d.scrollTop = 0; q('.stage-in').focus({ preventScroll: true }); lenis?.stop(); const letGo = hold();
     r.current = rise({ sheet: q('.stage-sheet'), scrim: q('.stage-bg'), grip: q('.stage-top'), onOpen: () => setUp(true), ask: () => cb.current.onAsk(), onShut: () => {
       const now = d.querySelector<DialEl>('.dial')?.turn?.(); if (now) from?.querySelector<DialEl>('.dial')?.take?.(now); cb.current.onClose(); // the tile carries on from here
     } });
-    r.current.open();
-    return () => { r.current?.free(); letGo(); lenis?.start(); if (d.open) d.close(); (from?.matches('button') ? from : from?.parentElement?.querySelector<HTMLElement>('.pg-open'))?.focus({ preventScroll: true }); };
+    /* wait for the picture, but never long enough to be felt */
+    let off = false; Promise.race([q('.stage-box img') instanceof HTMLImageElement ? (q('.stage-box img') as HTMLImageElement).decode().catch(() => {}) : null, new Promise((z) => setTimeout(z, 280))]).then(() => { if (!off) r.current?.open(); });
+    return () => { off = true; r.current?.free(); letGo(); lenis?.start(); if (d.open) d.close(); (from?.matches('button') ? from : from?.parentElement?.querySelector<HTMLElement>('.pg-open'))?.focus({ preventScroll: true }); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { if (bye) r.current?.shut(); }, [bye]);
@@ -36,7 +39,7 @@ export default function Stage({ p, from, onAsk, onClose, bye }: { p: Play; from:
       <div className="stage-sheet">
         <div className="stage-in" tabIndex={-1} data-lenis-prevent="">
           <div className="stage-w">
-            <div className="stage-box" data-piece={p.piece} data-app={def.app || undefined}><picture><source media="(max-width:700px)" srcSet={`/media/play/open/${p.piece}-m.webp`} /><img className="still" src={`/media/play/open/${p.piece}.webp`} alt="" decoding="async" draggable={false} /></picture>
+            <div className="stage-box" data-piece={p.piece} data-app={def.app || undefined} style={{ backgroundImage: `url(/media/play/${p.piece}.webp)` }}><picture><source media="(max-width:700px)" srcSet={`/media/play/open/${p.piece}-m.webp`} /><img className="still" src={`/media/play/open/${p.piece}.webp`} alt="" decoding="sync" fetchPriority="high" draggable={false} /></picture>
               {up && <def.C live say={say} act={act} from={from} />}</div>
             <div className="stage-row">
               <p ref={line} className="stage-say" aria-live="polite" />

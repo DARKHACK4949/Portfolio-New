@@ -15,7 +15,8 @@ type Def = { C: ComponentType<PieceProps>; act?: string; dark?: boolean; app?: b
 const all: (() => Promise<unknown>)[] = [];
 const load = (f: () => Promise<{ default: ComponentType<PieceProps> }>) => { all.push(f); return dynamic(f, { ssr: false }); };
 /* once the page is quiet, fetch the ones on show so they open without a gap */
-export const warmUp = (names: Piece[]) => { const n = names.length, go = () => { names.forEach((k) => { new Image().src = `/media/play/open/${k}${innerWidth <= 700 ? '-m' : ''}.webp`; }); return all.slice(0, n).reduce<Promise<unknown>>((a, f) => a.then(f).catch(() => {}), Promise.resolve()); }; if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2000); };
+export const fetchOpen = (k: Piece) => { new Image().src = `/media/play/open/${k}${innerWidth <= 700 ? '-m' : ''}.webp`; };
+export const warmUp = (names: Piece[]) => { const n = names.length, go = () => { names.forEach(fetchOpen); return all.slice(0, n).reduce<Promise<unknown>>((a, f) => a.then(f).catch(() => {}), Promise.resolve()); }; if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2000); };
 
 export const PIECES: Record<Piece, Def> = {
   dial: { C: load(() => import('./Dial')), act: 'Now' },

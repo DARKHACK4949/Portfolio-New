@@ -37,7 +37,7 @@ export function rise({ sheet, scrim, grip, onOpen, onShut, ask }: Opt): Rise {
       up1.onfinish = () => { y = 0; paint(); up1?.cancel(); up2?.cancel(); up1 = up2 = null; if (!told) { told = true; onOpen?.(); } };
     }); });
   };
-  const shut = () => { if (gone || to > 0) return; if (still) { done(); return; } grab(); if (!told && y >= H) { cancelAnimationFrame(raf); done(); return; } to = H; resp = 0.42; run(); };
+  const shut = () => { if (gone || to > 0) return; if (still) { done(); return; } grab(); if (!told && (y >= H || H === 1)) { cancelAnimationFrame(raf); done(); return; } to = H; resp = 0.42; run(); };
   let y0 = 0, p0 = 0, hist: [number, number][] = [];
   const down = (e: PointerEvent) => { if (e.button || (e.target as Element).closest('button,a') || gone) return; grab(); held = true; to = 0; v = 0; y0 = e.clientY; p0 = y; hist = [[e.timeStamp, e.clientY]]; grip.setPointerCapture(e.pointerId); };
   const move = (e: PointerEvent) => { if (!held) return; let d = p0 + e.clientY - y0; if (d < 0) d = -(Math.abs(d) * 48) / (48 + Math.abs(d)); y = d; hist.push([e.timeStamp, e.clientY]); if (hist.length > 5) hist.shift(); paint(); };

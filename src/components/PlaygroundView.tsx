@@ -7,7 +7,7 @@
    SWITCH between the two, each piece flies from its old spot to its new one on the spring, 22ms apart. */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PLAY, type Play } from '@/data/chapters';
-import { PIECES, Still, warmUp } from './play/pieces';
+import { PIECES, Still, fetchOpen, warmUp } from './play/pieces';
 import './play/play.css';
 import Stage from './play/Stage';
 import { bySlug, slugOf } from '@/data/notes';
@@ -23,10 +23,11 @@ function Tile({ p, tall, wide }: { p: Play; tall?: boolean; wide?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const host = ref.current!.closest<HTMLElement>('[data-play-host]')!;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const get = () => fetchOpen(p.piece); host.addEventListener('pointerenter', get, { once: true });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => host.removeEventListener('pointerenter', get);
     const on = (e: PointerEvent) => { if (e.pointerType !== 'touch') setWarm(true); }, off = () => { if (p.piece !== 'dial') setWarm(false); };
     host.addEventListener('pointerenter', on); host.addEventListener('pointerleave', off);
-    return () => { host.removeEventListener('pointerenter', on); host.removeEventListener('pointerleave', off); };
+    return () => { host.removeEventListener('pointerenter', get); host.removeEventListener('pointerenter', on); host.removeEventListener('pointerleave', off); };
   }, [p.piece]);
   const { C } = PIECES[p.piece];
   return <span ref={ref} className="tile"><Still p={p.piece} tall={tall} wide={wide} />{warm && <C />}</span>;
