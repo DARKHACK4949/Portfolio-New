@@ -135,7 +135,7 @@ button{font:inherit;color:inherit}
 .pr-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .pr-stage{position:relative;width:100%;height:var(--sh,560px);flex:none}
 .pr-t{position:absolute;left:50%;top:50%;height:var(--th,224px);aspect-ratio:var(--ar);border-radius:14px;overflow:hidden;isolation:isolate;background:var(--asset);box-shadow:0 0 0 .5px var(--line),0 10px 30px -14px rgba(0,0,0,.28);will-change:transform;backface-visibility:hidden}
-.pr-w{position:absolute;inset:0;display:grid;place-items:center;z-index:8;pointer-events:none}
+.pr-w{position:absolute;inset:0;display:grid;place-items:center;z-index:400;pointer-events:none}
 .pr-w a{pointer-events:auto;font:400 calc(var(--wf,1) * clamp(52px,6.3vw,121px))/1 var(--g);letter-spacing:-.03em;text-decoration:none;color:var(--fg);padding:8px 0;border-radius:24px;cursor:pointer;transition:opacity .18s var(--e-out),scale .16s var(--e-out)}
 @media (hover:hover) and (pointer:fine){.pr-w a:hover{opacity:.62}.pr-t:hover{filter:brightness(1.04)}}
 .pr-w a:active{scale:.98}.pr-w a:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
