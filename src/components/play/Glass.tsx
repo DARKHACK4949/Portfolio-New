@@ -1,18 +1,18 @@
 'use client';
 /* Just enough frost. Glass controls look right over the photo the designer chose and fall apart over everyone else's.
    This one measures what is behind it. Over something calm it stays clear; over something busy it frosts, and it tints
-   itself only as far as the words need to reach 4.5 to 1. The small button is a second drop: it trails the first
-   and runs into it when you move fast. */
+   itself only as far as the words need to reach 4.5 to 1. The small button is a second drop, joined to the
+   first by a neck that stretches as it trails behind, lets go if you are quick, and flows back together. */
 import { useEffect, useRef, useState } from 'react';
 import type { PieceProps } from './pieces';
 import { ticker } from './quad';
 import { snd } from '@/lib/snd';
 
-const SRC = '/media/play/meadow.webp', HW = 128, HH = 36, R = 36, GAP = 10;
+const SRC = '/media/play/meadow.webp', HW = 128, HH = 36, R = 36, GAP = 4; // close enough that the two drops share a proper neck at rest
 const FRAG = `#version 300 es
 precision highp float;uniform sampler2D uT;uniform vec2 uRes,uImg,uBtn;uniform vec4 uBar;uniform float uR,uU,uFrost,uA,uDark;out vec4 o;
 vec2 cover(vec2 p){float s=max(uRes.x/uImg.x,uRes.y/uImg.y);return (p-.5*uRes)/(uImg*s)+.5;}
-float sd(vec2 p){vec2 q=abs(p-uBar.xy)-vec2(uBar.z-uBar.w,0.);float a=length(max(q,0.))-uBar.w;float b=length(p-uBtn)-uR;float k=20.*uU;float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float sd(vec2 p){vec2 q=abs(p-uBar.xy)-vec2(uBar.z-uBar.w,0.);float a=length(max(q,0.))-uBar.w;float b=length(p-uBtn)-uR;float k=36.*uU;float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec3 look(vec2 p,float lod,float rad){if(rad<.6)return textureLod(uT,cover(p),0.).rgb;vec3 c=vec3(0.);float a0=hs(p)*.9;for(int i=0;i<14;i++){float f=(float(i)+.5)/14.,a=float(i)*2.39996+a0;c+=textureLod(uT,cover(p+vec2(cos(a),sin(a))*sqrt(f)*rad),lod).rgb;}return c/14.;}
@@ -55,6 +55,7 @@ export default function Glass({ live = false, say, act }: PieceProps) {
       const [x0, x1, y0, y1] = lim();
       if (s.auto) { s.auto += dt; const e = 0.5 - 0.5 * Math.cos(Math.min(1, s.auto / 3.6) * Math.PI * 2), px = s.x; s.x = x0 + (x1 - x0) * (0.42 + 0.5 * Math.sin(e * Math.PI * 0.5) * (s.auto < 1.8 ? 1 : 1)) ; s.y = y0 + (y1 - y0) * (0.5 + 0.34 * e); s.vx = (s.x - px) / Math.max(dt, 0.001); if (s.auto > 3.6) s.auto = 0; }
       else if (!s.held) { s.x += s.vx * dt; s.y += s.vy * dt; const k = Math.exp(-5 * dt); s.vx *= k; s.vy *= k; if (s.x < x0 || s.x > x1) { s.x += (Math.max(x0, Math.min(x1, s.x)) - s.x) * Math.min(1, dt * 18); s.vx *= 0.6; } if (s.y < y0 || s.y > y1) { s.y += (Math.max(y0, Math.min(y1, s.y)) - s.y) * Math.min(1, dt * 18); s.vy *= 0.6; } }
+      if (s.held) { const k = Math.exp(-9 * dt); s.vx *= k; s.vy *= k; } // stop moving and the stretch goes, even with the finger still down
       const [gx, gy] = rest(); if (still) { s.bx = gx; s.by = gy; s.sx = 0; } else { for (let i = 0; i < 4; i++) { const h = dt / 4; s.bvx += ((gx - s.bx) * 240 - s.bvx * 21) * h; s.bvy += ((gy - s.by) * 240 - s.bvy * 21) * h; s.bx += s.bvx * h; s.by += s.bvy * h; } s.sx += (s.vx - s.sx) * Math.min(1, dt * 12); }
       const r = read(), k = still ? 1 : 1 - Math.exp(-dt * 9); if (r.dk !== s.tdk) s.tdk = r.dk; s.fr += (r.f - s.fr) * k; s.a += (r.a - s.a) * k; s.dk = s.tdk; draw();
       const t = clear ? 'Pretty, but try reading it over the flowers' : r.f > 0.3 ? 'Busy behind it, so it frosts over' : 'Calm behind it, so it stays clear'; if (t !== told) { told = t; say?.(t); if (s.held) snd.play('tick', r.f > 0.3 ? 0.3 : 0.7); }
