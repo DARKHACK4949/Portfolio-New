@@ -1,15 +1,15 @@
 'use client';
-/* Homepage Playground, as David builds it: one ring of same-height tiles around the word, sitting
-   under the work sheet. Scrolling lifts the sheet like a shutter and the ring is already there, turning
-   right on its own. Hold it to stop it, drag sideways to spin it either way, drag up or down to tilt it
-   flat or open. Let go and it carries the throw, then settles back into turning right. */
+/* Homepage Playground: every piece once, on one track around the word, sitting under the work sheet. Scrolling lifts
+   the sheet like a shutter and the ring is already there, turning right on its own. The pieces are spaced by distance
+   along the track, not by angle, and made as large as they can be without ever touching, so nothing has to pass in
+   front of anything else. Hold it to stop it, drag sideways to spin it, let go and it carries the throw. */
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { PLAY } from '@/data/chapters';
 import { slugOf } from '@/data/notes';
 import { Still } from '@/components/play/pieces';
 import '@/components/play/play.css';
 
-const N = 16;
+const N = PLAY.length; // stepping by five keeps neighbours different
 const TILES = Array.from({ length: N }, (_, i) => PLAY[(i * 5) % PLAY.length]);
 const DRIFT = 0.16; // rad/s when nobody touches it
 
@@ -20,39 +20,37 @@ export default function PlayRing() {
     const el = stage.current!, root = sec.current!, pin = root.querySelector<HTMLElement>('.pr-pin')!;
     const tiles = [...el.querySelectorAll<HTMLElement>('.pr-t')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let Rx = 560, Ry = 150;
-    const s = {
-      turn: 0, vel: DRIFT,          // rad/s, positive = front of the ring moves right
-      tilt: 1, tiltTo: 1,           // 1 = resting view; small = edge on; bigger = looking down more
-      drag: false, x0: 0, y0: 0, t0: 1, lastX: 0, lastT: 0, dragV: 0, moved: 0,
+    const s = { turn: 0, vel: DRIFT, drag: false, lastX: 0, lastT: 0, dragV: 0, moved: 0 }; // rad/s, positive = the front moves right
+    /* the track: an oval with squarer shoulders, measured once so any distance along it is one lookup */
+    const M = 720, X = new Float32Array(M + 1), Y = new Float32Array(M + 1);
+    let Rx = 560, Ry = 200;
+    const track = () => {
+      const px: number[] = [], py: number[] = [], len = [0], K = 1440, e = 2 / 3;
+      for (let i = 0; i <= K; i++) { const a = (i / K) * Math.PI * 2, c = Math.cos(a), n = Math.sin(a); px.push(Math.sign(n) * Math.abs(n) ** e * Rx); py.push(Math.sign(c) * Math.abs(c) ** e * Ry); if (i) len.push(len[i - 1] + Math.hypot(px[i] - px[i - 1], py[i] - py[i - 1])); }
+      for (let i = 0, k = 0; i <= M; i++) { const d = (i / M) * len[K]; while (k < K - 1 && len[k + 1] < d) k++; const f = (d - len[k]) / (len[k + 1] - len[k] || 1); X[i] = px[k] + (px[k + 1] - px[k]) * f; Y[i] = py[k] + (py[k + 1] - py[k]) * f; }
+      return len[K];
     };
+    const at = (a: number) => { const t = (((a / (Math.PI * 2)) % 1) + 1) % 1 * M, i = Math.floor(t), f = t - i; return [X[i] + (X[i + 1] - X[i]) * f, Y[i] + (Y[i + 1] - Y[i]) * f]; };
+    const near = (y: number) => 1 + 0.07 * (y / Ry); // the front row sits a touch closer
+    let loop0 = 3000;
     const size = () => {
-      const w = document.documentElement.clientWidth, h = innerHeight;
-      Rx = Math.min(600, w * (w < 700 ? 0.36 : 0.31));
-      let th = Math.round(Math.min(224, Math.max(96, w * 0.117)));
-      Ry = Math.min(th * (w < 700 ? 1.85 : 1.24), h * 0.31); // David: about one tile height, so the word sits clear between the rows
-      /* short screens: shrink the whole ring so ring + 48 gap + 40 button + 96 nav room + 48 air all fit */
-      const room = h - 96 - 48 - 40 - 48, need = 2 * (Ry + th * 0.6);
-      const f = need > room ? Math.max(0.55, room / need) : 1;
-      if (f < 1) { th = Math.round(th * f); Ry *= f; Rx *= f; }
-      el.style.setProperty('--wf', f.toFixed(3)); // the word shrinks with the ring so the hierarchy holds
+      const w = document.documentElement.clientWidth, h = innerHeight, small = w < 700, gap = small ? 7 : 12, tall = small ? 2 : h > w ? 1 : 0.62;
+      const room = h - 96 - 48 - 40 - 48; // ring + 48 gap + 40 button + 96 nav room + 48 air all fit
+      const clear = (th: number) => { // do any two neighbours touch, anywhere on the way round?
+        for (let q = 0; q < 24; q++) { let [ax, ay] = at((q / 24) * (Math.PI * 2 / N)); for (let i = 1; i <= N; i++) { const [bx, by] = at(((i + q / 24) / N) * Math.PI * 2), k = (near(ay) + near(by)) / 2; if (Math.abs(ax - bx) < th * 1.5 * k + gap && Math.abs(ay - by) < th * k + gap) return false; ax = bx; ay = by; } } return true;
+      };
+      let lo = 40, hi = 200;
+      for (let i = 0; i < 12; i++) { const th = (lo + hi) / 2; Rx = small ? w / 2 - 26 : Math.min(680, w / 2 - th * 0.8 - 32); Ry = Math.max(80, Math.min(room / 2 - th * 0.55, Rx * tall)); loop0 = track(); if (clear(th)) lo = th; else hi = th; }
+      const th = Math.floor(lo); Rx = small ? w / 2 - 26 : Math.min(680, w / 2 - th * 0.8 - 32); Ry = Math.max(80, Math.min(room / 2 - th * 0.55, Rx * tall)); loop0 = track();
       el.style.setProperty('--th', th + 'px');
-      /* the stage is exactly as tall as the ring (front tiles are 1.2x, kept centred), snapped up to the 8px grid,
-         so the button always sits 48px under the lowest tile */
-      el.style.setProperty('--sh', Math.ceil((2 * (Ry + th * 0.6)) / 8) * 8 + 'px');
+      el.style.setProperty('--sh', Math.ceil((2 * (Ry + th * 0.55)) / 8) * 8 + 'px'); // so the button always sits 48px under the lowest tile
+      /* the word takes the space the pieces leave it */
+      const a = el.querySelector<HTMLElement>('.pr-w a')!; el.style.setProperty('--wf', '1'); el.style.setProperty('--wf', Math.min(1, (2 * Rx - th * 1.6 - (small ? 8 : 64)) / a.offsetWidth).toFixed(3));
     };
-    const paint = () => {
-      tiles.forEach((tile, i) => {
-        const a = (i / N) * Math.PI * 2 + s.turn;
-        const c = Math.cos(a);
-        const x = Math.sin(a) * Rx, y = c * Ry * s.tilt;
-        const sc = 1.03 + 0.17 * c;
-        tile.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
-        const z = String(Math.round((c + 1) * 8)); // 17 depth levels are plenty, and change rarely
-        if (tile.style.zIndex !== z) tile.style.zIndex = z;
-      });
-    };
+    const paint = () => tiles.forEach((tile, i) => { const [x, y] = at((i / N) * Math.PI * 2 + s.turn); tile.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${near(y).toFixed(4)})`; });
     size(); paint();
+    /* a tile shows itself once its picture is ready to draw, so none of them pop in half way round */
+    tiles.forEach((tile, i) => { const im = [...tile.querySelectorAll('img')]; Promise.all(im.map((x) => x.decode().catch(() => {}))).then(() => setTimeout(() => tile.classList.add('in'), i * 40)); });
     const rs = () => { size(); paint(); };
     addEventListener('resize', rs);
     if (still) return () => removeEventListener('resize', rs);
@@ -64,7 +62,6 @@ export default function PlayRing() {
       if (!s.drag) {
         s.vel += (DRIFT - s.vel) * (1 - Math.exp(-dt * 1.1)); // a throw slows down and hands back to the drift
         s.turn += s.vel * dt;
-        s.tilt += (s.tiltTo - s.tilt) * (1 - Math.exp(-dt * 5)); // tilt eases back to rest
       }
       paint();
       raf = seen ? requestAnimationFrame(loop) : 0;
@@ -75,12 +72,12 @@ export default function PlayRing() {
     });
     io.observe(pin);
 
-    /* hold to stop it, drag sideways to spin it (either way), drag up or down to tilt it, let go to throw it */
-    const k = () => 1 / Math.max(240, Rx); // px to radians along the front of the ring
+    /* hold to stop it, drag sideways to spin it either way, let go to throw it */
+    const k = () => (Math.PI * 2) / loop0; // px along the track to radians
     const down = (e: PointerEvent) => {
       if (e.button !== 0 || (e.target as HTMLElement).closest('.pr-w a, .pr-go')) return;
       s.drag = true; s.vel = 0; s.dragV = 0; s.moved = 0;
-      s.x0 = s.lastX = e.clientX; s.y0 = e.clientY; s.t0 = s.tilt; s.lastT = performance.now();
+      s.lastX = e.clientX; s.lastT = performance.now();
       pin.setPointerCapture(e.pointerId); root.classList.add('grab');
     };
     const move = (e: PointerEvent) => {
@@ -89,10 +86,6 @@ export default function PlayRing() {
       s.turn += dx * k();
       s.dragV = s.dragV * 0.5 + ((dx * k()) / d) * 1000 * 0.5;
       s.moved += Math.abs(dx);
-      if (e.pointerType !== 'touch') {
-        const dy = e.clientY - s.y0;
-        s.tilt = Math.max(0.06, Math.min(1, s.t0 + dy / 260));
-      }
       s.lastX = e.clientX; s.lastT = now;
     };
     const up = (e: PointerEvent) => {
@@ -124,7 +117,7 @@ export default function PlayRing() {
           {TILES.map((p, i) => (
             <a key={i} href={`/playground/${slugOf(p)}`} className={`pr-t `} tabIndex={-1} aria-hidden="true"
                draggable={false} style={{ '--ar': 3 / 2 } as CSSProperties}>
-              <Still p={p.piece} />
+              <Still p={p.piece} now />
             </a>
           ))}
           <h2 className="pr-w" id="play-h"><a href="/playground">Playground</a></h2>

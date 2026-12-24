@@ -39,10 +39,10 @@ export const PIECES: Record<Piece, Def> = {
   cord: { C: load(() => import('./Cord')), dark: true },
 };
 
-export function Still({ p, tall, wide }: { p: Piece; tall?: boolean; wide?: boolean }) {
+export function Still({ p, tall, wide, now }: { p: Piece; tall?: boolean; wide?: boolean; now?: boolean }) {
   const src = (d = '') => `/media/play/${p}${tall ? '-tall' : wide ? '-wide' : ''}${d}.webp`;
   return <>
-    <img className={`still${PIECES[p].dark ? ' day' : ''}`} src={src()} alt="" loading="lazy" decoding="async" draggable={false} />
-    {PIECES[p].dark && <img className="still night" src={src('-dark')} alt="" loading="lazy" decoding="async" draggable={false} />}
+    <img className={`still${PIECES[p].dark ? ' day' : ''}`} src={src()} alt="" loading={now ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+    {PIECES[p].dark && <img className="still night" src={src('-dark')} alt="" loading={now ? 'eager' : 'lazy'} decoding="async" draggable={false} />}
   </>;
 }
