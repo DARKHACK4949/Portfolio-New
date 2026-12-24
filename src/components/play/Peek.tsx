@@ -24,7 +24,7 @@ export default function Peek({ live = false, say }: PieceProps) {
     const el = pg.current!, c = s.current, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const draw = () => { el.style.setProperty('--lx', c.x.toFixed(2)); el.style.setProperty('--ly', c.y.toFixed(2)); el.style.setProperty('--lr', c.r.toFixed(2)); el.dataset.open = String(c.r > 2); };
     const tick = () => { const k = still ? 1 : 0.42; c.x += (c.tx - c.x) * k; c.y += (c.ty - c.y) * k; c.r += (c.tr - c.r) * (still ? 1 : c.tr ? 0.24 : 0.34); c.raf = Math.abs(c.tx - c.x) + Math.abs(c.ty - c.y) + Math.abs(c.tr - c.r) > 0.1 ? requestAnimationFrame(tick) : 0; if (!c.raf) { c.x = c.tx; c.y = c.ty; c.r = c.tr; } draw(); };
-    const to = (x: number, y: number, r = 84) => { if (c.r < 4 && r) { c.x = x; c.y = y; } if (!c.tr !== !r) { snd.play(r ? 'click' : 'tick', 0.25); if (live) { say?.(r ? 'Only this spot is clear' : 'Private again'); if (r) navigator.vibrate?.(6); } } c.tx = x; c.ty = y; c.tr = r; if (!c.raf) c.raf = requestAnimationFrame(tick); };
+    const to = (x: number, y: number, r = 84) => { if (c.r < 4 && r) { c.x = x; c.y = y; } if (!c.tr !== !r) { snd.play(r ? 'click' : 'tick', 0.25); if (live) { say?.(r ? 'Only this spot is clear' : 'Private again'); if (r) snd.buzz(6); } } c.tx = x; c.ty = y; c.tr = r; if (!c.raf) c.raf = requestAnimationFrame(tick); };
     draw();
     if (!live) { if (still) return; const T = [setTimeout(() => to(290, 306), 600), setTimeout(() => to(290, 378), 1300), setTimeout(() => to(156, 146), 2100)]; return () => { T.forEach(clearTimeout); cancelAnimationFrame(c.raf); }; }
     say?.(matchMedia('(hover: hover)').matches ? 'Move over the numbers to read them' : 'Hold and slide to read');

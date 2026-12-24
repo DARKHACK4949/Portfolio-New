@@ -3,9 +3,9 @@
    about underneath. Pull the top down, press Escape or tap outside to put it away. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { W } from '@/lib/motion';
-import { rise, type Rise } from '@/lib/rise';
+import { hold, rise, type Rise } from '@/lib/rise';
 import type { DialEl } from './Dial';
-import { PIECES, Still } from './pieces';
+import { PIECES } from './pieces';
 import type { Play } from '@/data/chapters';
 import { NOTES } from '@/data/notes';
 import { snd } from '@/lib/snd';
@@ -14,18 +14,19 @@ import './play.css';
 export default function Stage({ p, from, onAsk, onClose, bye }: { p: Play; from: HTMLElement | null; onAsk: () => void; onClose: () => void; bye: boolean }) {
   const dlg = useRef<HTMLDialogElement>(null), r = useRef<Rise | null>(null);
   const line = useRef<HTMLParagraphElement>(null), act = useRef<(() => void) | null>(null);
+  const [up, setUp] = useState(false); // the piece itself only wakes once the sheet has landed; until then a picture of it, exactly as it will look
   const [sound, setSound] = useState(snd.on);
   const def = PIECES[p.piece], note = NOTES[p.piece];
   const say = useCallback((t: string) => { if (line.current && line.current.textContent !== t) line.current.textContent = t; }, []);
   const cb = useRef({ onAsk, onClose }); cb.current = { onAsk, onClose };
   useEffect(() => {
-    const d = dlg.current!, q = (s: string) => d.querySelector<HTMLElement>(s)!, lenis = (window as W).__lenis, root = document.documentElement;
-    d.showModal(); q('.stage-in').focus({ preventScroll: true }); lenis?.stop(); const over = root.style.overflow; root.style.overflow = 'hidden';
-    r.current = rise({ sheet: q('.stage-sheet'), scrim: q('.stage-bg'), grip: q('.stage-top'), page: document.querySelector<HTMLElement>('.sheet.page'), ask: () => cb.current.onAsk(), onShut: () => {
+    const d = dlg.current!, q = (s: string) => d.querySelector<HTMLElement>(s)!, lenis = (window as W).__lenis;
+    d.showModal(); q('.stage-in').focus({ preventScroll: true }); lenis?.stop(); const letGo = hold();
+    r.current = rise({ sheet: q('.stage-sheet'), scrim: q('.stage-bg'), grip: q('.stage-top'), onOpen: () => setUp(true), ask: () => cb.current.onAsk(), onShut: () => {
       const now = d.querySelector<DialEl>('.dial')?.turn?.(); if (now) from?.querySelector<DialEl>('.dial')?.take?.(now); cb.current.onClose(); // the tile carries on from here
     } });
     r.current.open();
-    return () => { r.current?.free(); root.style.overflow = over; lenis?.start(); if (d.open) d.close(); (from?.matches('button') ? from : from?.parentElement?.querySelector<HTMLElement>('.pg-open'))?.focus({ preventScroll: true }); };
+    return () => { r.current?.free(); letGo(); lenis?.start(); if (d.open) d.close(); (from?.matches('button') ? from : from?.parentElement?.querySelector<HTMLElement>('.pg-open'))?.focus({ preventScroll: true }); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { if (bye) r.current?.shut(); }, [bye]);
@@ -35,7 +36,8 @@ export default function Stage({ p, from, onAsk, onClose, bye }: { p: Play; from:
       <div className="stage-sheet">
         <div className="stage-in" tabIndex={-1} data-lenis-prevent="">
           <div className="stage-w">
-            <div className="stage-box" data-piece={p.piece} data-app={def.app || undefined}>{!def.app && p.piece !== 'glass' && p.piece !== 'closer' && <Still p={p.piece} />}<def.C live say={say} act={act} from={from} /></div>
+            <div className="stage-box" data-piece={p.piece} data-app={def.app || undefined}><picture><source media="(max-width:700px)" srcSet={`/media/play/open/${p.piece}-m.webp`} /><img className="still" src={`/media/play/open/${p.piece}.webp`} alt="" decoding="async" draggable={false} /></picture>
+              {up && <def.C live say={say} act={act} from={from} />}</div>
             <div className="stage-row">
               <p ref={line} className="stage-say" aria-live="polite" />
               {def.act && <button type="button" className="stage-b" onClick={() => act.current?.()}>{def.act}</button>}

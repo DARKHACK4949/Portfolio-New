@@ -24,9 +24,9 @@ export default function Undo({ live = false, say }: PieceProps) {
     if (c.held) { draw(); return; }
     if (c.st === 'going') { if (c.to >= 0) { c.p += (c.to - c.p) * Math.min(1, dt * 5); if (Math.abs(c.to - c.p) < 2) c.to = -1; } else c.p += (D / TRIP) * dt;
       const k = Math.floor((c.p / D) * TRIP); if (k !== c.n && k > c.n) snd.play('tick', 0.3 + 0.6 * (c.p / D)); c.n = k;
-      if (c.p >= D) { c.p = D; draw(); set('landed'); snd.play('done'); if (live) navigator.vibrate?.([14, 60, 10]); say?.('It landed. Now it’s hers'); return; } }
+      if (c.p >= D) { c.p = D; draw(); set('landed'); snd.play('done'); if (live) snd.buzz([14, 60, 10]); say?.('It landed. Now it’s hers'); return; } }
     else if (c.st === 'home') { /* a stiff spring that keeps the speed of the pull */
-      c.v += (-190 * c.p - 26 * c.v) * dt; c.p += c.v * dt; if (c.p <= 0.6) { c.p = 0; c.v = 0; draw(); set('ready'); setBack(true); snd.play('thud', 0.4); if (live) navigator.vibrate?.(14); say?.('Back with you. Nothing was sent'); return; } }
+      c.v += (-190 * c.p - 26 * c.v) * dt; c.p += c.v * dt; if (c.p <= 0.6) { c.p = 0; c.v = 0; draw(); set('ready'); setBack(true); snd.play('thud', 0.4); if (live) snd.buzz(14); say?.('Back with you. Nothing was sent'); return; } }
     else return;
     draw(); c.raf = requestAnimationFrame(tick);
   }, [draw, live, say, set]);
@@ -35,7 +35,7 @@ export default function Undo({ live = false, say }: PieceProps) {
   const take = () => { const c = s.current; if (c.st !== 'going' && c.st !== 'held') return; c.held = false; set('home'); if (still) { c.p = 2; c.v = 0; } run(); };
   const reset = () => { const c = s.current; c.p = 0; set('ready'); setBack(false); draw(); snd.play('click', 0.4); say?.('Pay, then change your mind'); };
 
-  const down = (e: React.PointerEvent) => { const c = s.current; if (!live || e.button || (c.st !== 'going' && c.st !== 'home')) return; e.currentTarget.setPointerCapture(e.pointerId); cancelAnimationFrame(c.raf); c.raf = 0; c.held = true; c.to = -1; c.from = c.p; c.y0 = c.lastY = e.clientY; c.lastT = e.timeStamp; c.moved = 0; c.v = 0; set('held'); snd.play('click', 0.3); if (live) navigator.vibrate?.(6); };
+  const down = (e: React.PointerEvent) => { const c = s.current; if (!live || e.button || (c.st !== 'going' && c.st !== 'home')) return; e.currentTarget.setPointerCapture(e.pointerId); cancelAnimationFrame(c.raf); c.raf = 0; c.held = true; c.to = -1; c.from = c.p; c.y0 = c.lastY = e.clientY; c.lastT = e.timeStamp; c.moved = 0; c.v = 0; set('held'); snd.play('click', 0.3); if (live) snd.buzz(6); };
   const move = (e: React.PointerEvent) => { const c = s.current; if (!c.held) return; const D = g.current.d, k = g.current.u, up = (c.y0 - e.clientY) / k; let p = c.from + up; if (p > c.from) p = c.from + (p - c.from) * 0.25; if (p < 0) p *= 0.2; c.p = Math.min(D - 1, p); c.moved = Math.max(c.moved, Math.abs(up));
     const dt = e.timeStamp - c.lastT; if (dt > 0) { c.v += ((-(e.clientY - c.lastY) / k / dt) * 1000 - c.v) * 0.5; c.lastY = e.clientY; c.lastT = e.timeStamp; } draw(); };
   const up = (e: React.PointerEvent) => { const c = s.current; if (!c.held) return; c.held = false; if (e.timeStamp - c.lastT > 90) c.v = 0; if (e.type === 'pointercancel') { set('going'); run(); return; }

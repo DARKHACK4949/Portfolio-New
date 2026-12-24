@@ -30,7 +30,7 @@ export default function Fit({ live = false, say, act }: PieceProps) {
     c.w = Math.max(132, Math.min(c.w, r.clientWidth / c.u - 48)); c.h = Math.max(88, Math.min(c.h, r.clientHeight / c.u - 48));
     card.current.style.width = c.w * c.u + 'px'; card.current.style.height = c.h * c.u + 'px'; test.current!.style.width = (c.w - 48) * c.u + 'px'; card.current.style.setProperty('--lines', String(Math.max(1, Math.floor((c.h - 40) / (19 * 1.36)))));
     let k = 0; const room = (c.h - 42) * c.u + 1; for (let i = TOP; i > 0; i--) { const e = test.current!.children[i] as HTMLElement; if (e.offsetHeight <= room && e.scrollWidth <= e.clientWidth + 1) { k = i; break; } }
-    if (k !== c.lv) { c.lv = k; setLv(k); snd.play('tick', 0.2 + 0.13 * k); if (live) navigator.vibrate?.(6); }
+    if (k !== c.lv) { c.lv = k; setLv(k); snd.play('tick', 0.2 + 0.13 * k); if (live) snd.buzz(6); }
   }, [live]);
   useEffect(() => { setStill(matchMedia('(prefers-reduced-motion: reduce)').matches); const ro = new ResizeObserver(fit); ro.observe(root.current!); document.fonts?.ready.then(fit); return () => ro.disconnect(); }, [fit]);
   useEffect(() => {

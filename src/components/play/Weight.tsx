@@ -38,7 +38,7 @@ export default function Weight({ live = false, say }: PieceProps) {
   const pay = useCallback(() => {
     const c = now.current, s = m.current; if (c.paid) return; s.held = s.key = s.fly = false; s.x = span(); draw();
     const sc = root.current!.querySelector<HTMLElement>('.mk-screen')!, a = sc.getBoundingClientRect(), b = knob.current!.getBoundingClientRect(), k = sc.clientWidth / a.width;
-    fx.set((b.left + b.width / 2 - a.left) * k); fy.set((b.top + b.height / 2 - a.top) * k); fr.set(20 * c.u); setPaid(true); snd.play('done'); if (live) navigator.vibrate?.([10 + 20 * c.w, 40, 14]);
+    fx.set((b.left + b.width / 2 - a.left) * k); fy.set((b.top + b.height / 2 - a.top) * k); fr.set(20 * c.u); setPaid(true); snd.play('done'); if (live) snd.buzz([10 + 20 * c.w, 40, 14]);
     animate(fr, Math.hypot(sc.clientWidth, sc.clientHeight) * 1.05, still ? { duration: 0 } : { duration: 0.46 + 0.3 * c.w, ease: [0.3, 0, 0.1, 1] });
   }, [draw, fr, fx, fy, live, still]);
 
@@ -50,9 +50,9 @@ export default function Weight({ live = false, say }: PieceProps) {
     else if (s.fly) s.x += s.v * dt;
     else { s.v -= (1500 + 1900 * c.w) * c.u * dt; s.x += s.v * dt; }
     s.x = Math.min(L, s.x);
-    if (s.x <= 0 && !s.held && !s.key) { if (s.v < -260 * c.u) { snd.play('thud', c.w); if (live && c.w > 0.4) navigator.vibrate?.(8 + 16 * c.w); } s.x = 0; s.v = 0; draw(); return; }
+    if (s.x <= 0 && !s.held && !s.key) { if (s.v < -260 * c.u) { snd.play('thud', c.w); if (live && c.w > 0.4) snd.buzz(8 + 16 * c.w); } s.x = 0; s.v = 0; draw(); return; }
     s.x = Math.max(0, s.x);
-    const k = Math.floor((s.x / L) * 14); if (k !== s.notch) { if (s.held || s.key || s.fly) { snd.play('tick', 0.9 - 0.8 * c.w); if (live && c.w > 0.35) navigator.vibrate?.(2 + 6 * c.w); } s.notch = k; }
+    const k = Math.floor((s.x / L) * 14); if (k !== s.notch) { if (s.held || s.key || s.fly) { snd.play('tick', 0.9 - 0.8 * c.w); if (live && c.w > 0.35) snd.buzz(2 + 6 * c.w); } s.notch = k; }
     draw(); if (s.x >= L - 0.5) { pay(); return; }
     s.raf = requestAnimationFrame(step);
   }, [draw, live, pay]);
@@ -73,7 +73,7 @@ export default function Weight({ live = false, say }: PieceProps) {
   const key = (k: string) => {
     const c = now.current; if (c.paid || m.current.held) return; if (k === 'del') { put(c.v.slice(0, -1)); snd.play('click', 0.15); return; }
     const next = (c.v + k).replace(/^0+/, ''), had = Number(c.v || 0); if (next.length > 6) { shake.start({ x: [0, -5, 4, -2, 0].map((x) => x * u), transition: { duration: 0.26 } }); return; }
-    put(next); snd.play('click', 0.25); if (live) navigator.vibrate?.(4); if (Number(next) > c.bal && had <= c.bal) shake.start({ x: [0, -7, 6, -3, 0].map((x) => x * u), transition: { duration: 0.32 } });
+    put(next); snd.play('click', 0.25); if (live) snd.buzz(4); if (Number(next) > c.bal && had <= c.bal) shake.start({ x: [0, -7, 6, -3, 0].map((x) => x * u), transition: { duration: 0.32 } });
   };
   const again = () => {
     const c = now.current; if (!c.paid) return; let left = c.bal - c.n; if (left < 8000) left = START;

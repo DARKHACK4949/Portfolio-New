@@ -111,7 +111,7 @@ export default function Cord({ live, say }: PieceProps) {
         const dx = s.dx - TOP.x, dy = s.dy - TOP.y, L = (N - 1) * GAP, l = Math.hypot(dx, dy), over = Math.max(0, l - L), give = over > 0 ? L + (over * 0.62) / (1 + over * 2.2) : l;
         s.hx = TOP.x + (dx / l) * give; s.hy = TOP.y + (dy / l) * give;
         const pull = give - L;
-        if (!s.armed && pull > CLICK) { s.armed = true; snd.play('click', 1); navigator.vibrate?.(14); say?.('Let go'); }
+        if (!s.armed && pull > CLICK) { s.armed = true; snd.play('click', 1); snd.buzz(14); say?.('Let go'); }
         if (s.armed && pull < CLICK * 0.45) { s.armed = false; say?.('Pull the cord'); }
         /* the string itself is slack in length here: spread the stretch over the beads */
         const st = give > L ? give / L : 1; for (let i = 1; i < N; i++) if (st > 1) { const u = i / (N - 1); b[i].x = TOP.x + (s.hx - TOP.x) * u; b[i].y = TOP.y + (s.hy - TOP.y) * u; b[i].ox = b[i].x; b[i].oy = b[i].y; }

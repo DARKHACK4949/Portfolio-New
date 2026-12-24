@@ -292,6 +292,7 @@ button.sd-chip[data-on=true],span.sd-chip[data-on=true]{background:var(--ink);co
 .stage-in{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;outline:none;padding:56px 0 96px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 24%,transparent) transparent}
 .stage-w{--h:calc(100dvh - 264px);width:min(1080px,calc(100vw - 176px),calc(var(--h)*1.5));margin:0 auto}
 .stage-box{position:relative;width:100%;aspect-ratio:3/2;border-radius:24px;overflow:hidden;isolation:isolate;background:var(--asset)}
+.stage-box .piece{animation:pc-in .3s var(--e-out)}
 .stage-row{display:flex;align-items:center;gap:8px;min-height:32px;margin-top:16px;font:400 16px/24px var(--f)}
 .stage-say{flex:1;min-width:0;color:var(--muted);font-variant-numeric:tabular-nums}
 .stage-b{all:unset;flex:none;height:32px;padding:0 12px;border-radius:999px;background:var(--chip);font:500 14px/32px var(--f);cursor:pointer;transition:scale .16s var(--e-out),background .2s,color .2s;-webkit-tap-highlight-color:transparent}

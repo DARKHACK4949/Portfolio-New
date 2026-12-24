@@ -30,7 +30,7 @@ export default function Dial({ live = false, say, act, from }: PieceProps) {
     const s = { a: seed?.a ?? toA(DAY_START), v: seed?.v ?? 0, raw: 0, held: false, goal: null as number | null, mx: 0, my: 0, tx: 0, ty: 0 };
     let gl: DialGL | null = null, raf = 0, prev = 0, dead = false, rib = Math.round(s.a / RIB);
 
-    const click = (hard: number) => { if (live) { navigator.vibrate?.(4); snd.play('click', Math.min(1, hard / 8)); } };
+    const click = (hard: number) => { if (live) { snd.buzz(4); snd.play('click', Math.min(1, hard / 8)); } };
     const tell = () => {
       const h = toH(s.a), c = clock(h); say?.(c);
       if (live) { el.setAttribute('aria-valuenow', String(Math.round(h * 4) % 96)); el.setAttribute('aria-valuetext', c); }

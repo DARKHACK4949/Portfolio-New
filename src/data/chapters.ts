@@ -49,6 +49,7 @@ export type Play = { name: string; from: string; piece: Piece };
 export const PLAY: Play[] = [
   { name: 'Day dial', from: 'Made for fun', piece: 'dial' },
   { name: 'The weight of money', from: 'Pahad, a money app', piece: 'weight' },
+  { name: 'Just enough frost', from: 'Liquid glass', piece: 'glass' },
   { name: 'Always readable', from: 'For any colour', piece: 'shade' },
   { name: 'Pull for later', from: 'Notifications', piece: 'snooze' },
   { name: 'Drag to next month', from: 'Pahad, a money app', piece: 'ahead' },
@@ -57,6 +58,5 @@ export const PLAY: Play[] = [
   { name: 'Pull it back', from: 'Pahad, a money app', piece: 'undo' },
   { name: 'Fair split', from: 'Pahad, a money app', piece: 'split' },
   { name: 'Six looks, one card', from: 'ERA', piece: 'looks' },
-  { name: 'Just enough frost', from: 'Liquid glass', piece: 'glass' },
   { name: 'Look closer', from: 'A calendar', piece: 'closer' },
 ];

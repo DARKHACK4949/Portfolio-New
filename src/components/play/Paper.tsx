@@ -90,7 +90,7 @@ export default function Paper({ live, say, act }: PieceProps) {
             if (s.mode === 'fly') {
               s.z += (mouth.z + s.land[2] - s.z) * (1 - Math.exp(-h * 9)); const fl = FLOOR + s.land[1], inside = s.y < mouth.y + 0.02;
               if (inside) { const lim = BIN_R * 0.42, d = s.x - bin.position.x; if (Math.abs(d) > lim) { s.x = bin.position.x + Math.sign(d) * lim; s.vx *= -0.35; s.wv += Math.sign(d) * 1.1; snd.play('thud', 0.15); } }
-              if (s.y < fl && s.vy < 0) { s.y = fl; const hit = -s.vy; s.vy = hit * 0.24; s.vx *= 0.3; s.av *= 0.3; s.bv *= 0.3; s.wv += (s.x - bin.position.x >= 0 ? -1 : 1) * Math.min(0.5, hit * 0.1); snd.play('thud', Math.min(1, hit / 5)); if (live && s.hits === 0) navigator.vibrate?.(14);
+              if (s.y < fl && s.vy < 0) { s.y = fl; const hit = -s.vy; s.vy = hit * 0.24; s.vx *= 0.3; s.av *= 0.3; s.bv *= 0.3; s.wv += (s.x - bin.position.x >= 0 ? -1 : 1) * Math.min(0.5, hit * 0.1); snd.play('thud', Math.min(1, hit / 5)); if (live && s.hits === 0) snd.buzz(14);
                 if (++s.hits > 2 || hit < 0.5) { // it stays there as itself, and the sheet is free for the next one
                   const b = new T.Mesh(ballGeo, (note.material as T.Material).clone()); (b.material as T.MeshStandardMaterial).map = page(which); b.castShadow = b.receiveShadow = true; b.userData.n = which; b.position.set(s.x, fl, s.z); b.rotation.set(s.a, 0, s.b);
                   if (pile.length >= SLOT.length) { const o = pile.shift()!; scene.remove(o); (o.material as T.MeshStandardMaterial).map?.dispose(); } pile.push(b); scene.add(b); s.mode = 'gone'; s.vx = s.vy = 0; say?.('Deleted. Tap the bin to undo.'); break; } }

@@ -57,7 +57,7 @@ export default function PlaygroundView({ start }: { start?: string }) {
   const ask = () => { if (pushed.current) { pushed.current = false; history.back(); } else history.replaceState(null, '', '/playground'); setBye(true); };
   useEffect(() => {
     const p = start && bySlug(start); if (p) { setAt(PLAY.indexOf(p)); setOpen({ p, el: null }); }
-    const pop = () => { const q = bySlug(location.pathname.split('/')[2] ?? ''); if (openRef.current) { pushed.current = false; setBye(true); } else if (q) { pushed.current = true; setBye(false); setOpen({ p: q, el: null }); } }; warmUp(PLAY.length); addEventListener('popstate', pop); return () => removeEventListener('popstate', pop);
+    const pop = () => { const q = bySlug(location.pathname.split('/')[2] ?? ''); if (openRef.current) { pushed.current = false; setBye(true); } else if (q) { pushed.current = true; setBye(false); setOpen({ p: q, el: null }); } }; warmUp(PLAY.map((x) => x.piece)); addEventListener('popstate', pop); return () => removeEventListener('popstate', pop);
   }, [start]);
 
   /* remember where every piece is right now, so the next layout can start from here */

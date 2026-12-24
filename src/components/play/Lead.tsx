@@ -76,7 +76,7 @@ export default function Lead({ live, say }: PieceProps) {
     };
     const place = (i: number, c: number, r: number, was: number) => {
       order.forEach((o) => { const k = o.indexOf(i); if (k >= 0) o.splice(k, 1); }); order[c].splice(r, 0, i);
-      if (c !== was) { const sum = order[c].reduce((s, j) => s + LEADS[j].v, 0); say?.(c === 2 ? `${LEADS[i].n} won. $${sum.toLocaleString('en-US')}K closed.` : `${LEADS[i].n} moved to ${COLS[c]}`); snd.play(c === 2 ? 'done' : 'thud', 0.3); if (live) navigator.vibrate?.(c === 2 ? [12, 40, 12] : 10); cards[i].setAttribute('aria-label', `${LEADS[i].n}, ${COLS[c]}`); }
+      if (c !== was) { const sum = order[c].reduce((s, j) => s + LEADS[j].v, 0); say?.(c === 2 ? `${LEADS[i].n} won. $${sum.toLocaleString('en-US')}K closed.` : `${LEADS[i].n} moved to ${COLS[c]}`); snd.play(c === 2 ? 'done' : 'thud', 0.3); if (live) snd.buzz(c === 2 ? [12, 40, 12] : 10); cards[i].setAttribute('aria-label', `${LEADS[i].n}, ${COLS[c]}`); }
       else snd.play('thud', 0.1);
     };
     const ac = new AbortController(), o = { signal: ac.signal };

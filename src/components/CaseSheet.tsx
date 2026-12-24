@@ -1,9 +1,8 @@
 'use client';
-/* Case studies open as a sheet over the homepage. It rises from below, the homepage sinks back behind it,
-   and closing returns you to exactly where you were.
+/* Case studies open as a sheet over the homepage. It rises from below, and closing returns you to exactly where you were.
    The case page itself stays a real page: the sheet shows it, and the address bar follows. */
 import { useEffect, useRef, useState } from 'react';
-import { rise, type Rise } from '@/lib/rise';
+import { hold, rise, type Rise } from '@/lib/rise';
 import type Lenis from 'lenis';
 
 type W = Window & { __lenis?: Lenis };
@@ -19,7 +18,7 @@ export default function CaseSheet() {
 
   useEffect(() => {
     const el = sheet.current!, fr = frame.current!, sc = scrim.current!, root = document.documentElement, grip = el.querySelector<HTMLElement>('.csh-top')!;
-    let r: Rise | null = null;
+    let r: Rise | null = null, letGo: (() => void) | null = null;
 
     /* warm the page up on hover so it is usually ready by the time you click */
     let warm = '';
@@ -33,17 +32,17 @@ export default function CaseSheet() {
       if (warm !== href) { warm = href; fr.src = href + '?sheet'; }
       history.pushState({ sheet: href }, '', href); s.pushed = true;
       (window as W).__lenis?.stop();
-      root.classList.add('sheet-open');
+      letGo = hold(); root.classList.add('sheet-open');
       box.current!.hidden = false;
 
-      r = rise({ sheet: el, scrim: sc, grip, page: document.querySelector<HTMLElement>('.home > .sheet'), ask: shut, onOpen: () => closeBtn.current?.focus({ preventScroll: true }), onShut: finish });
+      r = rise({ sheet: el, scrim: sc, grip, ask: shut, onOpen: () => closeBtn.current?.focus({ preventScroll: true }), onShut: finish });
       r.open();
     };
 
     const finish = () => {
       const s = st.current;
       box.current!.hidden = true;
-      root.classList.remove('sheet-open');
+      root.classList.remove('sheet-open'); letGo?.(); letGo = null;
       r?.free(); r = null; fr.classList.remove('in');
       s.card?.focus({ preventScroll: true });
       (window as W).__lenis?.start();

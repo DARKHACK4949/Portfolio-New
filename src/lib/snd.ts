@@ -12,6 +12,8 @@ export const snd = {
     if (!noise) { noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     this.play('click', 0.5);
   },
+  /* a phone only buzzes for someone who has asked for sound */
+  buzz(ms: number | number[]) { if (on) navigator.vibrate?.(ms); },
   /* k runs 0 to 1: how hard, or how high */
   play(kind: Kind, k = 0.5) {
     if (!on || !ctx || !noise) return;

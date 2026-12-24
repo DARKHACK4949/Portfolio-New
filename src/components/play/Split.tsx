@@ -25,7 +25,7 @@ export default function Split({ live = false, say }: PieceProps) {
     const a = [...from], down = d > 0; let want = Math.abs(d), got = 0; for (let j = down ? i + 1 : i; j >= 0 && j < N && want > 0; j += down ? 1 : -1) { const t = Math.min(a[j], want); a[j] -= t; want -= t; got += t; } a[down ? i : i + 1] += got; return a;
   };
   const settle = (a: number[], i: number) => { // two neighbours who are nearly equal become equal
-    const c = m.current, near = Math.abs(a[i] - a[i + 1]) < 0.028 && a[i] > 0.02; if (near) { const h = (a[i] + a[i + 1]) / 2; a[i] = a[i + 1] = h; } if (near !== c.snap) { c.snap = near; if (near) { snd.play('thud', 0.25); if (live) navigator.vibrate?.(10); } } return a;
+    const c = m.current, near = Math.abs(a[i] - a[i + 1]) < 0.028 && a[i] > 0.02; if (near) { const h = (a[i] + a[i + 1]) / 2; a[i] = a[i + 1] = h; } if (near !== c.snap) { c.snap = near; if (near) { snd.play('thud', 0.25); if (live) snd.buzz(10); } } return a;
   };
   const down = (i: number) => (e: React.PointerEvent) => { if (!live || e.button) return; e.currentTarget.setPointerCapture(e.pointerId); const h = box.current!.clientHeight, k = box.current!.clientWidth / 358; setAsked(false); m.current = { i, from: cur.current, y: e.clientY, room: Math.max(1, h - k * (MIN * N + GAP * (N - 1))), snap: false, amt: '' }; setHeld(i); snd.play('click', 0.3); };
   const move = (e: React.PointerEvent) => { const c = m.current; if (c.i < 0) return; const a = settle(push(c.from, c.i, (e.clientY - c.y) / c.room), c.i), t = money(a).join(); if (t !== c.amt) { c.amt = t; snd.play('click', 0.08); } setS(a); };

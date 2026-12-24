@@ -29,7 +29,7 @@ export default function Ahead({ live = false, say }: PieceProps) {
   const go = (x: number, snap = false) => {
     const c = s.current; x = Math.max(X0, Math.min(X1, x)); const i = Math.round(((x - X0) / (X1 - X0)) * END); c.to = snap ? X(i) : x;
     if (i !== c.d) { const hit = BILLS.filter((b) => (b.d <= i) !== (b.d <= c.d)), fwd = i > c.d; c.d = i; setD(i);
-      if (hit.length) { snd.play('thud', 0.35); if (live) navigator.vibrate?.(10); if (fwd) setFall({ k: performance.now(), n: '−' + inr(hit.reduce((a, b) => a + b.a, 0)) }); else setFall(null); } else snd.play('click', 0.1); }
+      if (hit.length) { snd.play('thud', 0.35); if (live) snd.buzz(10); if (fwd) setFall({ k: performance.now(), n: '−' + inr(hit.reduce((a, b) => a + b.a, 0)) }); else setFall(null); } else snd.play('click', 0.1); }
     if (snap) tell(i); if (!c.raf) c.raf = requestAnimationFrame(tick);
   };
   const tick = () => { const c = s.current, ty = Y(left(c.d)); c.x += (c.to - c.x) * (c.held ? 0.55 : 0.24); c.y += (ty - c.y) * 0.3; c.raf = 0; if (Math.abs(c.to - c.x) > 0.05 || Math.abs(ty - c.y) > 0.05) c.raf = requestAnimationFrame(tick); else { c.x = c.to; c.y = ty; } draw(); };

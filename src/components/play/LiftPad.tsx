@@ -44,7 +44,7 @@ export default function LiftPad({ live, say }: PieceProps) {
         const w = Math.round(pos); if (still) { pos = to; vel = 0; } else [pos, vel] = drive(pos, vel, to, dt);
         if (Math.round(pos) !== w) snd.play('click', 0.1);
         if (pos === to && vel === 0) {
-          const up = dir > 0; moving = false; q.delete(to); sync(); setAt(to); until = now + WAIT; snd.play('ding', up ? 0.2 : 1); if (live) navigator.vibrate?.(12);
+          const up = dir > 0; moving = false; q.delete(to); sync(); setAt(to); until = now + WAIT; snd.play('ding', up ? 0.2 : 1); if (live) snd.buzz(12);
           if (![...q].some((x) => (x - pos) * dir > 0)) dir = q.size ? -dir : 0;
           say?.(to ? `Floor ${FL[to]}` : 'Ground floor');
         }
@@ -53,7 +53,7 @@ export default function LiftPad({ live, say }: PieceProps) {
       paint(); return moving || q.size > 0;
     });
     press.current = (i) => {
-      if (live) navigator.vibrate?.(6); snd.play('thud', 0.1);
+      if (live) snd.buzz(6); snd.play('thud', 0.1);
       if (!moving && Math.round(pos) === i) { setLit([...q, i]); setTimeout(sync, 280); return; }
       if (!q.size && !moving) until = 0;
       q.add(i); sync(); t.wake();

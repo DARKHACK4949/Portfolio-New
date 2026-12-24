@@ -70,7 +70,7 @@ export default function Sos({ live, say }: PieceProps) {
     const wave = () => { const i = s.waves.findIndex((w) => w === 0); if (i >= 0 && !still) s.waves[i] = 0.001; };
     const reset = (msg: string) => { s.state = 'ready'; s.quiet = true; label('Press'); say?.(msg); };
     const t = ticker((dt, now) => {
-      const buzz = (n: number | number[]) => { if (live) navigator.vibrate?.(n); };
+      const buzz = (n: number | number[]) => { if (live) snd.buzz(n); };
       if (s.state === 'ready') {
         const was = s.p;
         s.p = s.down ? Math.min(1, s.p + dt / HOLD) : Math.max(0, s.p - dt * (1.6 + s.p * 2.4));
