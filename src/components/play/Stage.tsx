@@ -46,7 +46,7 @@ export default function Stage({ p, from, onClose }: { p: Play; from: HTMLElement
     <dialog ref={dlg} tabIndex={-1} className="stage" aria-labelledby="stage-t" onCancel={(e) => { e.preventDefault(); shut.current(); }}>
       <div className="stage-bg" onClick={() => shut.current()} />
       <div className="stage-in">
-        <div className="stage-box" data-piece={p.piece}><def.C live say={say} act={act} from={from} /></div>
+        <div className="stage-box" data-piece={p.piece} data-app={def.app || undefined}><def.C live say={say} act={act} from={from} /></div>
         <div className="stage-cap">
           <h2 id="stage-t">{p.name}</h2>
           <p ref={line} className="stage-say" aria-live="polite" />

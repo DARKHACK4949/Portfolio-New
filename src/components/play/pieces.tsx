@@ -11,11 +11,12 @@ export type PieceProps = {
   act?: RefObject<(() => void) | null>;         // what the extra button does, for pieces that have one
   from?: HTMLElement | null;                    // the tile it was opened from
 };
-type Def = { C: ComponentType<PieceProps>; act?: string; dark?: boolean };
+type Def = { C: ComponentType<PieceProps>; act?: string; dark?: boolean; app?: boolean }; // app: a screen of Pahad, on a phone
 const load = (f: () => Promise<{ default: ComponentType<PieceProps> }>) => dynamic(f, { ssr: false });
 
 export const PIECES: Record<Piece, Def> = {
   dial: { C: load(() => import('./Dial')), act: 'Now' },
+  send: { C: load(() => import('./Send')), app: true },
   pass: { C: load(() => import('./Pass')), act: 'Flip' },
   sos: { C: load(() => import('./Sos')) },
   brands: { C: load(() => import('./Brands')), act: 'Next' },

@@ -43,16 +43,16 @@ export const CHAPTERS: Chapter[] = [
 
 /* Playground: eight small pieces, half pulled out of the products and half made for the fun of it. All of them can
    be played with. The home page ring takes every third one, so if the number changes keep it off multiples of 3. */
-export type Piece = 'dial' | 'pass' | 'sos' | 'brands' | 'lead' | 'lift' | 'paper' | 'cord';
+export type Piece = 'dial' | 'send' | 'pass' | 'sos' | 'brands' | 'lead' | 'lift' | 'paper' | 'cord';
 export type Play = { name: string; from: string; piece: Piece };
 
 export const PLAY: Play[] = [
   { name: 'Day dial', from: 'Made for fun', piece: 'dial' },
+  { name: 'Send money', from: 'Pahad, a money app', piece: 'send' },
   { name: 'Technician pass', from: 'Sline Services', piece: 'pass' },
   { name: 'Hold for SOS', from: 'Sline Services', piece: 'sos' },
   { name: 'One card, many brands', from: 'ERA', piece: 'brands' },
   { name: 'Crumple to delete', from: 'Made for fun', piece: 'paper' },
   { name: 'Drag a lead', from: 'Sline Sales', piece: 'lead' },
   { name: 'Lift control', from: 'Sline', piece: 'lift' },
-  { name: 'Pull cord', from: 'This site', piece: 'cord' },
 ];

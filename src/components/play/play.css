@@ -97,6 +97,62 @@ button.lp-k:focus-visible{outline:2px solid #fff;outline-offset:calc(var(--p)*9)
 /* ---------- the 3D ones ---------- */
 .pp,.ps{touch-action:none}.stage-box[data-piece=pass]{background:#A3A5B6}.stage-box[data-piece=paper]{background:#8FA696}
 
+/* ---------- Pahad: the phone and what its screens share ---------- */
+@font-face{font-family:"Geist";font-display:swap;font-weight:100 900;src:url(/fonts/geist-rupee-wght.woff2) format("woff2");unicode-range:U+20B9}
+.mk{--u:calc(93cqh / 824);--top:54;position:absolute;inset:0;font-family:var(--f);font-variant-numeric:tabular-nums;line-height:1.3;color:var(--ink);--page:#fff;--ink:#111413;--ink2:#6B7370;--line:#E8EBEA;--soft:#F3F5F4}
+.mk[data-tone=night]{--page:#0B0D0C;--ink:#F3F5F4;--ink2:#97A09C;--line:#242927;--soft:#191D1B}
+.mk-bg{position:absolute;inset:0;background-size:cover;background-position:50% 50%}
+.mk-phone{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(var(--u)*414);height:calc(var(--u)*824);border-radius:calc(var(--u)*66);padding:calc(var(--u)*12);
+  background:linear-gradient(90deg,#3d3e40,#a7a8aa 1.1%,#5a5b5d 2.5%,#313234 4%,#313234 96%,#5a5b5d 97.500%,#b4b5b7 98.900%,#3d3e40);
+  box-shadow:0 0 0 calc(var(--u)*.6) rgba(0,0,0,.45),calc(var(--u)*34) calc(var(--u)*52) calc(var(--u)*70) calc(var(--u)*-14) rgba(24,28,30,.42),calc(var(--u)*10) calc(var(--u)*14) calc(var(--u)*24) rgba(24,28,30,.22)}
+.mk-edge{position:absolute;inset:calc(var(--u)*3.200);border-radius:calc(var(--u)*62.800);background:#050505}
+.mk-side{position:absolute;left:calc(var(--u)*-2.400);top:calc(var(--u)*172);width:calc(var(--u)*3);height:calc(var(--u)*58);border-radius:calc(var(--u)*2) 0 0 calc(var(--u)*2);background:linear-gradient(90deg,#2c2d2e,#77787a);box-shadow:0 calc(var(--u)*74) 0 #4e4f51,calc(var(--u)*416) calc(var(--u)*34) 0 #4e4f51}
+.mk-screen{position:relative;height:100%;border-radius:calc(var(--u)*54);overflow:hidden;background:var(--page);isolation:isolate}
+.mk-bar{position:absolute;inset:0 0 auto;height:calc(var(--u)*54);z-index:9;pointer-events:none;transition:color .15s}
+.mk-bar b{position:absolute;left:calc(var(--u)*48);top:calc(var(--u)*17);font-weight:600;font-size:calc(var(--u)*17);line-height:calc(var(--u)*24)}
+.mk-bar i{position:absolute;left:50%;top:calc(var(--u)*12);width:calc(var(--u)*122);height:calc(var(--u)*35);margin-left:calc(var(--u)*-61);border-radius:99px;background:#000}
+.mk-bar span{position:absolute;right:calc(var(--u)*34);top:calc(var(--u)*23);display:flex;gap:calc(var(--u)*7)}.mk-bar svg{width:calc(var(--u)*18);height:calc(var(--u)*12);display:block}
+:where(.mk button){all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mk button:focus-visible{outline:2px solid #3B74E8;outline-offset:calc(var(--u)*2)}
+@container piece (max-aspect-ratio:5/8){.mk{--u:calc(100cqw / 390);--top:8}.mk-bg,.mk-side,.mk-edge,.mk-bar{display:none}.mk-phone{inset:0;translate:none;width:auto;height:auto;padding:0;border-radius:0;box-shadow:none}.mk-screen{border-radius:0}}
+/* wide tiles come in close on the part that matters */
+@container piece (min-aspect-ratio:1/1){.tile .mk{--u:calc(150cqh / 824)}.tile .mk-phone{top:7cqh;translate:-50% 0}}
+
+/* ---------- Send money ---------- */
+.sd-flood{position:absolute;inset:0;background:#12382B;z-index:2;pointer-events:none}
+.sd:has(.sd-pay[data-paid=true]) .mk-bar{color:#fff;transition-delay:.2s}
+.sd-who{position:absolute;inset:0;z-index:1;padding:calc(var(--u)*(var(--top) + 20)) calc(var(--u)*24) 0}
+.sd-who h3{margin:0;font-weight:500;font-size:calc(var(--u)*30);line-height:calc(var(--u)*36);letter-spacing:-.028em}
+.sd-who p{margin:calc(var(--u)*4) 0 0;font-size:calc(var(--u)*16);line-height:calc(var(--u)*24);color:var(--ink2)}
+.sd-find{display:flex;align-items:center;gap:calc(var(--u)*10);height:calc(var(--u)*50);margin-top:calc(var(--u)*20);padding:0 calc(var(--u)*16);border-radius:calc(var(--u)*16);background:var(--soft);color:var(--ink2);font-size:calc(var(--u)*16)}.sd-find svg{width:calc(var(--u)*20);height:calc(var(--u)*20)}
+.sd-list{margin:calc(var(--u)*14) calc(var(--u)*-12) 0}
+.sd-row{position:relative;display:flex!important;align-items:center;gap:calc(var(--u)*14);width:100%;height:calc(var(--u)*70);padding:0 calc(var(--u)*12)!important;border-radius:calc(var(--u)*18)!important;transition:background .18s}
+.sd-row em{margin-left:auto;font-style:normal;font-size:calc(var(--u)*16);color:var(--ink2)}
+@media(hover:hover) and (pointer:fine){button.sd-row:hover{background:var(--soft)}}button.sd-row:active{background:var(--line)}
+.sd-nm b,.sd-to b{display:block;width:max-content;font-weight:500;font-size:calc(var(--u)*17);line-height:calc(var(--u)*24);letter-spacing:-.008em}.sd-nm small{display:block;font-size:calc(var(--u)*15);line-height:calc(var(--u)*20);color:var(--ink2)}
+.sd-face{flex:none;display:grid;place-items:center;width:calc(var(--u)*46);height:calc(var(--u)*46);color:#1C2220}.sd-face i{display:block;font-style:normal;font-weight:500;font-size:calc(var(--u)*16);line-height:1;letter-spacing:.005em}.sd-face svg{display:block;width:calc(var(--u)*20);height:calc(var(--u)*20)}
+.sd-face.big{width:calc(var(--u)*64);height:calc(var(--u)*64)}.sd-face.big i{font-size:calc(var(--u)*22)}.sd-face.big svg{width:calc(var(--u)*28);height:calc(var(--u)*28)}
+.sd-pay{position:absolute;inset:0;z-index:3;transition:color .3s .06s}.sd-pay[data-paid=true]{color:#fff}
+.sd-back{position:absolute;left:calc(var(--u)*14);top:calc(var(--u)*(var(--top) + 8));z-index:4}.sd-back>*{display:grid!important;place-items:center;width:calc(var(--u)*44);height:calc(var(--u)*44);border-radius:50%!important}.sd-back svg{width:calc(var(--u)*24);height:calc(var(--u)*24)}.sd-back button:active{background:var(--soft)}
+.sd-to{position:absolute;left:0;right:0;top:calc(var(--u)*(var(--top) + 26));display:flex;flex-direction:column;align-items:center}.sd-to b{margin-top:calc(var(--u)*12)}.sd-to small{font-size:calc(var(--u)*15);line-height:calc(var(--u)*20);opacity:.62}
+.sd-amt{position:absolute;left:0;right:0;top:calc(var(--u)*(var(--top) + 168));text-align:center}
+.sd-num{height:calc(var(--u)*92);display:grid;place-items:center;font-weight:450;font-size:calc(var(--u)*80);line-height:calc(var(--u)*92);letter-spacing:-.036em;transition:color .2s}.sd-num[data-empty=true]{color:#B9C0BD}.sd-num[data-short=true]{color:#C2372E}
+.sd-in{display:inline-flex}.sd-ch{display:inline-block;white-space:pre}
+.sd-hint{position:relative;height:calc(var(--u)*24);margin-top:calc(var(--u)*2);display:grid;place-items:center;font-size:calc(var(--u)*16);line-height:calc(var(--u)*24)}.sd-hint span{opacity:.62}.sd-pay .sd-hint{color:var(--ink2)}.sd-pay[data-paid=true] .sd-hint{color:rgba(255,255,255,.72)}.sd-hint span[data-short=true]{color:#C2372E}
+.sd-pad{position:absolute;left:calc(var(--u)*24);right:calc(var(--u)*24);bottom:calc(var(--u)*106)}
+.sd-chips{display:flex;justify-content:center;gap:calc(var(--u)*8);margin-bottom:calc(var(--u)*14)}.sd-chip{height:calc(var(--u)*38);padding:0 calc(var(--u)*15)!important;border-radius:99px!important;background:var(--soft);font-size:calc(var(--u)*15);font-weight:500;line-height:calc(var(--u)*38);white-space:nowrap}button.sd-chip:active{background:var(--line)}
+.sd-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2)}.sd-key{display:grid!important;place-items:center;height:calc(var(--u)*60);border-radius:calc(var(--u)*20)!important;font-size:calc(var(--u)*26);font-weight:450;line-height:1;transition:background .3s}button.sd-key:active{background:var(--line);transition-duration:0s}.sd-key svg{width:calc(var(--u)*27);height:calc(var(--u)*27)}
+.sd-sheet{pointer-events:none;position:absolute;background:#F3F5F4;overflow:hidden;z-index:1}
+.sd-sheet dl,.sd-rec{margin:0;padding:calc(var(--u)*18) calc(var(--u)*24) 0;font-size:calc(var(--u)*16);line-height:calc(var(--u)*24)}.sd-sheet dl{position:absolute;left:0;right:0;top:0;width:calc(var(--u)*374)}
+.sd-sheet dl div,.sd-rec div{display:flex;justify-content:space-between;align-items:center;height:calc(var(--u)*52)}.sd dt{color:var(--ink2)}.sd dd{margin:0;display:flex;align-items:center;gap:calc(var(--u)*6);font-weight:500}.sd dd svg{width:calc(var(--u)*19);height:calc(var(--u)*19);color:#1F7A55}
+.sd-rec{position:absolute;left:0;right:0;bottom:calc(var(--u)*130);pointer-events:none}.sd-rec dt{color:rgba(255,255,255,.66)}
+.sd-dock{position:absolute;left:0;right:0;bottom:calc(var(--u)*38);display:flex;justify-content:center;z-index:2;pointer-events:none}
+.sd-go{position:relative;display:grid!important;place-items:center;height:calc(var(--u)*56);border-radius:calc(var(--u)*28)!important;overflow:hidden;font-weight:500;font-size:calc(var(--u)*18);line-height:1;white-space:nowrap;pointer-events:auto}
+.sd-go>span{display:block}.sd-go[data-off]:not([data-short=true])>span{opacity:.5!important}.sd-go:disabled{cursor:default}.sd-load{position:absolute;inset:0;width:100%;height:100%}
+
+/* on a real phone the stage is shorter than a whole screen, so the keypad and header tighten */
+@container piece (max-aspect-ratio:5/8){.sd-to{top:calc(var(--u)*24)}.sd-amt{top:calc(var(--u)*154)}.sd-key{height:calc(var(--u)*54)}.sd-pad{bottom:calc(var(--u)*92)}.sd-dock{bottom:calc(var(--u)*24)}}
+
 /* ---------- the stage a piece opens onto ---------- */
 .stage{outline:none;border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:none;color:var(--fg);overflow:hidden}
 .stage::backdrop{background:none}
@@ -112,6 +168,9 @@ button.lp-k:focus-visible{outline:2px solid #fff;outline-offset:calc(var(--p)*9)
 .stage-x{all:unset;position:absolute;top:24px;right:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--chip);cursor:pointer;transition:scale .16s var(--e-out)}
 .stage-x:active{scale:.94}.stage-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:700px){.stage-box{width:min(calc(100vw - 32px),calc((100dvh - 248px)/1.25));aspect-ratio:4/5;border-radius:20px}.stage-cap{margin-top:16px;padding:0 24px}.stage-x{top:16px;right:16px}.stage-in{padding-top:40px}}
+/* a whole phone needs height, so these stages take more of the window and keep the caption to one line */
+@media(min-width:701px){.stage-box[data-app]{--h:calc(100dvh - 152px)}.stage:has([data-app]) .stage-cap{display:flex;align-items:center;gap:16px;margin-top:20px}.stage:has([data-app]) .stage-row{margin-top:0}}
+@media(max-width:700px){.stage-box[data-app]{width:min(calc(100vw - 32px),calc((100dvh - 216px)*.5735));aspect-ratio:390/680}}
 /* a real piece in the grid is opened by one button over the whole tile */
 .pg-open{all:unset;position:absolute;inset:0;z-index:3;cursor:pointer;border-radius:20px}
 .pg-open:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
