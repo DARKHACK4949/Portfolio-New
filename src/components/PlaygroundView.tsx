@@ -7,7 +7,8 @@
    SWITCH between the two, each piece flies from its old spot to its new one on the spring, 22ms apart. */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PLAY, type Play } from '@/data/chapters';
-import { PIECES, Still, fetchOpen, warmUp } from './play/pieces';
+import { fetchOpen, warmUp } from './play/pieces';
+import Clip from './play/Clip';
 import './play/play.css';
 import Stage from './play/Stage';
 import { bySlug, slugOf } from '@/data/notes';
@@ -17,20 +18,9 @@ const COLS = [2, 3, 4, 5, 6], COLS_S = [1, 2]; // a phone has room for one or tw
 const WIDE = ['fit', 'glass']; // these two stretch when the grid would otherwise end with a gap
 type Snap = Map<string, { r: DOMRect; html: string }>;
 
-/* a still of the piece at rest; the piece itself wakes up the first time you point at it */
-function Tile({ p, tall, wide }: { p: Play; tall?: boolean; wide?: boolean }) {
-  const [warm, setWarm] = useState(false);
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const host = ref.current!.closest<HTMLElement>('[data-play-host]')!;
-    const get = () => fetchOpen(p.piece); host.addEventListener('pointerenter', get, { once: true });
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => host.removeEventListener('pointerenter', get);
-    const on = (e: PointerEvent) => { if (e.pointerType !== 'touch') setWarm(true); }, off = () => { if (p.piece !== 'dial') setWarm(false); };
-    host.addEventListener('pointerenter', on); host.addEventListener('pointerleave', off);
-    return () => { host.removeEventListener('pointerenter', get); host.removeEventListener('pointerenter', on); host.removeEventListener('pointerleave', off); };
-  }, [p.piece]);
-  const { C } = PIECES[p.piece];
-  return <span ref={ref} className="tile"><Still p={p.piece} tall={tall} wide={wide} />{warm && <C />}</span>;
+/* the piece being played, on a loop; pointing at it fetches the picture it will open with */
+function Tile({ p, tall, wide, on }: { p: Play; tall?: boolean; wide?: boolean; on: boolean }) {
+  return <span className="tile" onPointerEnter={() => fetchOpen(p.piece)}><Clip p={p.piece} cut={tall ? '-tall' : wide ? '-wide' : ''} on={on} /></span>;
 }
 
 export default function PlaygroundView({ start }: { start?: string }) {
@@ -210,7 +200,7 @@ export default function PlaygroundView({ start }: { start?: string }) {
         <ul className="pg-wall" data-cols={cols} style={{ '--cols': cols } as CSSProperties}>
           {PLAY.map((p, i) => (
             <li key={i} data-k={'g' + i} data-p={String(i)} className={`pg-tile${i === 0 && cols >= 3 ? ' big' : i === 1 && cols >= 3 ? ' tall' : (cols === 3 || cols === 6) && WIDE.includes(p.piece) ? ' wide' : ''}`} data-play-host="">
-              <span className="pg-media"><Tile p={p} tall={i === 1 && cols >= 3} wide={(cols === 3 || cols === 6) && WIDE.includes(p.piece)} /></span>
+              <span className="pg-media"><Tile p={p} tall={i === 1 && cols >= 3} wide={(cols === 3 || cols === 6) && WIDE.includes(p.piece)} on={!open} /></span>
               <span className="card-pill">{p.name}</span>
               <button type="button" className="pg-open" aria-label={`Open ${p.name}`} onClick={(e) => show(p, e.currentTarget.parentElement!.querySelector<HTMLElement>('.pg-media')!)} />
             </li>
@@ -259,7 +249,7 @@ export default function PlaygroundView({ start }: { start?: string }) {
                       aria-label={p.name} aria-current={i === at ? 'true' : undefined} tabIndex={-1}
                       data-play-host=""
                       onClick={(e) => { if (drag.current.moved) return; if (i === at) show(p, e.currentTarget); else go(i); }}>
-                <Tile p={p} />
+                <Tile p={p} on={!open && i === at} />
               </button>
             ))}
           </div>

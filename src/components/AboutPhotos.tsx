@@ -1,7 +1,8 @@
 'use client';
 /* About: the photos as a cover flow. The one facing you is in colour in a white frame; the rest
-   wait on either side in halftone, with a short line about each. */
+   wait on either side printed in dots, which close up into the photo when it turns to face you. */
 import CoverFlow from './CoverFlow';
+import DotPhoto from './DotPhoto';
 
 const PICS = [
   { src: '/media/hills.webp', alt: 'A river running down a green valley in the hills', pos: '50% 62%', sub: 'The valley below home' },
@@ -16,7 +17,7 @@ const PICS = [
 export default function AboutPhotos() {
   return (
     <CoverFlow cls="cf-photos" items={PICS} w={220} h={280} step={34} first={3} label={(p) => p.alt}
-      render={(p) => <img src={p.src} alt="" style={{ objectPosition: p.pos }} draggable={false} decoding="async" />}
+      render={(p, on) => <DotPhoto src={p.src} pos={p.pos} on={on} />}
       below={(p) => <span className="cf-sub">{p.sub}</span>} />
   );
 }

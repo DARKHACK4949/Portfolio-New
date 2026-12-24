@@ -237,11 +237,11 @@ html:not(.isl-seen) .isl.pre{translate:-50% 96px;opacity:0;filter:blur(8px);scal
 .cf-bars{justify-content:center}
 .cf-photos{padding-top:32px;overflow-x:clip}
 .cf-photos .cf-i{border-radius:6px}
-.cf-photos .cf-i img{filter:grayscale(1) contrast(1.3);transition:filter .5s var(--e-out)}
-.cf-photos .cf-i::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,transparent 0 1.1px,var(--bg) 1.7px) 0 0/4px 4px;mix-blend-mode:lighten;transition:opacity .5s var(--e-out)}
-[data-theme=dark] .cf-photos .cf-i::after{mix-blend-mode:darken}
+.cf-photos .cf-i{background:var(--bg)}
+/* the dots lie over the photo until they have closed up, then step aside for the sharp one */
+.cf-photos .cf-i img{opacity:0}@media(scripting:none){.cf-photos .cf-i img{opacity:1}}.cf-photos .cf-i:has(.px[data-done=true]) img{opacity:1}
+.px{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}.px[data-ready]{opacity:1}.px[data-done=true]{opacity:0}
 .cf-photos .cf-i.on{box-shadow:0 0 0 6px #fff,0 2px 6px rgba(0,0,0,.12),0 24px 50px -20px rgba(0,0,0,.4)}
-.cf-photos .cf-i.on img{filter:none}.cf-photos .cf-i.on::after{opacity:0}
 .cf-photos .cf-below{margin-top:24px}
 .cf-sub{font:500 15px/20px var(--f);color:var(--muted)}
 .cf-shelf .cf-i{border-radius:16px}
