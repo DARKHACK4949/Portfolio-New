@@ -16,7 +16,7 @@ const PICS = [
 
 export default function AboutPhotos() {
   return (
-    <CoverFlow cls="cf-photos" items={PICS} w={220} h={280} step={34} first={3} label={(p) => p.alt}
+    <CoverFlow cls="cf-photos" items={PICS} w={220} h={280} step={34} first={3} every={4500} label={(p) => p.alt}
       render={(p, on) => <DotPhoto src={p.src} pos={p.pos} on={on} />}
       below={(p) => <span className="cf-sub">{p.sub}</span>} />
   );
