@@ -16,7 +16,9 @@ const load = (f: () => Promise<{ default: ComponentType<PieceProps> }>) => dynam
 
 export const PIECES: Record<Piece, Def> = {
   dial: { C: load(() => import('./Dial')), act: 'Now' },
-  send: { C: load(() => import('./Send')), app: true },
+  weight: { C: load(() => import('./Weight')), app: true },
+  ahead: { C: load(() => import('./Ahead')), app: true },
+  peek: { C: load(() => import('./Peek')), app: true },
   pass: { C: load(() => import('./Pass')), act: 'Flip' },
   sos: { C: load(() => import('./Sos')) },
   brands: { C: load(() => import('./Brands')), act: 'Next' },
