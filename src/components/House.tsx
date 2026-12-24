@@ -20,7 +20,7 @@ export default function House() {
     const x = new Float64Array(N), v = new Float64Array(N), dust: Dust[] = [], ac = new AbortController(), o = { signal: ac.signal };
     let W = 0, H = 0, s = 1, raf = 0, last = 0, ready = false, dead = false, seen = false, played = false;
     let gx = 0, gv = 0, goal = 0, hold = false, px = 0, jolt = 0, joltT = 0, moved = 0, hit = 0;
-    const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; c.width = Math.round(W * d); c.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0); s = Math.min((H - 40) / (FOOT - TOP), (W - 24) / 1010); draw(); };
+    const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; c.width = Math.round(W * d); c.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0); s = Math.min((H - 40) / (FOOT - TOP), (W - 24) / 1270); draw(); };
     const put = ([sx, sy, w, h, X, Y]: Cut) => g.drawImage(img, sx, sy, w, h, X - 512, Y - FOOT, w, h);
     const lean = (i: number) => Math.max(-0.02, Math.min(0.02, (x[i] - (i ? x[i - 1] : gx)) * 0.0011));
     const draw = () => {
@@ -34,6 +34,7 @@ export default function House() {
       /* the door and the window are one piece of carpentry each, so they lean across the courses they stand in */
       const frame = (cut: Cut, a: number, b: number) => { const lo = a < 0 ? gx : x[a], hi = x[b], h = cut[3]; g.save(); g.transform(1, 0, -(hi - lo) / h, 1, lo - ((FOOT - (cut[5] + h)) * (hi - lo)) / h, 0); put(cut); g.restore(); };
       frame(DOOR, 0, 4); frame(WINDOW, 11, 13);
+      piece(N - 3, 643, () => put([0, 717, 1024, 78, 0, 606])); // likewise the brackets under the balcony, with the course they sit on
       /* the eaves reach down past the balcony's sides; a copy that moves with the balcony keeps daylight out when the roof slides */
       piece(N - 2, 606, () => { put([0, 263, 1024, 165, 0, 319]); put(BALCONY); }); piece(N - 1, 330, () => put(ROOF));
       if (dark) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(9,12,28,.46)'; g.fillRect(-700, -1600, 1400, 1700); g.globalCompositeOperation = 'source-over'; piece(N - 2, 606, () => put(LAMP)); }
