@@ -223,6 +223,7 @@ html:not(.isl-seen) .isl.pre{translate:-50% 96px;opacity:0;filter:blur(8px);scal
 .csh-grab{width:40px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--fg) 18%,transparent);transition:width .32s var(--e-out),background .18s var(--e-out)}
 .csh-top:hover .csh-grab{width:52px;background:color-mix(in srgb,var(--fg) 30%,transparent)}
 .csh-x{all:unset;cursor:pointer;position:absolute;right:24px;top:8px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--chip)}
+.csh-f{display:contents}
 .csh iframe{opacity:0;transition:opacity .3s var(--e-out);display:block;width:100%;height:calc(100% - 48px);border:0;background:var(--bg)}
 .csh iframe.in{opacity:1}
 .sheet-open .isl,.sheet-open .isl-fade{opacity:0;pointer-events:none}
@@ -350,7 +351,7 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .in-sheet body,.in-sheet .case-wrap{background:var(--bg)}
 .in-sheet .case-wrap{padding-top:0}
 .in-sheet .case-sheet{margin:0;border-radius:0;box-shadow:none;padding-top:48px}
-.in-sheet .isl,.in-sheet .isl-fade,.in-sheet .foot{display:none!important}
+.in-sheet .foot{display:none!important}
 .film{margin:auto;padding:0;border:0;border-radius:16px;background:#000;width:min(1100px,92vw);overflow:hidden}
 .film::backdrop{background:rgba(0,0,0,.7)}
 .film video{width:100%}

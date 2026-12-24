@@ -10,26 +10,36 @@ type W = Window & { __lenis?: Lenis };
 export default function CaseSheet() {
   const box = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const [name, setName] = useState('');
   const st = useRef({ open: false, pushed: false, card: null as HTMLElement | null, busy: false });
 
   useEffect(() => {
-    const el = sheet.current!, fr = frame.current!, sc = scrim.current!, root = document.documentElement, grip = el.querySelector<HTMLElement>('.csh-top')!;
+    const el = sheet.current!, sc = scrim.current!, root = document.documentElement, grip = el.querySelector<HTMLElement>('.csh-top')!;
     let r: Rise | null = null, letGo: (() => void) | null = null;
 
     /* warm the page up on hover so it is usually ready by the time you click */
     let warm = '';
-    const prefetch = (href: string) => { if (warm === href || st.current.open) return; warm = href; fr.src = href + '?sheet'; };
+    /* every project gets a fresh frame. Reusing one frame leaves its old pages in the browser's history, and going
+       back would then load a previous project inside the sheet, and its address, while the sheet is closing */
+    let fr: HTMLIFrameElement | null = null;
+    const drop = () => { fr?.remove(); fr = null; };
+    const load = (href: string) => {
+      drop(); warm = href;
+      const f = document.createElement('iframe'); f.title = 'Case study'; f.src = href + '?sheet';
+      f.addEventListener('load', () => { if (f === fr) onLoad(f); });
+      fr = f; slot.current!.append(f);
+    };
+    const prefetch = (href: string) => { if (warm === href || st.current.open) return; load(href); };
 
     const open = (a: HTMLAnchorElement) => {
       const s = st.current;
       if (s.open || s.busy) return;
       const href = a.getAttribute('href')!;
       s.open = true; s.card = a; setName(a.getAttribute('aria-label')?.split(',')[0] || 'Case study');
-      if (warm !== href) { warm = href; fr.src = href + '?sheet'; }
+      if (warm !== href) load(href);
       history.pushState({ sheet: href }, '', href); s.pushed = true;
       (window as W).__lenis?.stop();
       letGo = hold(); root.classList.add('sheet-open');
@@ -43,11 +53,10 @@ export default function CaseSheet() {
       const s = st.current;
       box.current!.hidden = true;
       root.classList.remove('sheet-open'); letGo?.(); letGo = null;
-      r?.free(); r = null; fr.classList.remove('in');
+      r?.free(); r = null; drop(); warm = '';
       s.card?.focus({ preventScroll: true });
       (window as W).__lenis?.start();
       s.open = false; s.busy = false; s.card = null;
-      fr.src = 'about:blank'; warm = '';
     };
 
     const shut = () => {
@@ -74,31 +83,35 @@ export default function CaseSheet() {
       if (e.data.sheet === 'home') { const to = e.data.to as string; shut(); setTimeout(() => { const t = document.querySelector(to.replace('/', '')); if (t) (window as W).__lenis?.scrollTo(t as HTMLElement, { offset: -40 }); }, 650); }
     };
     /* the address bar follows the case page when you move to the next one inside the sheet */
-    const onLoad = () => {
+    const onLoad = (fr: HTMLIFrameElement) => {
+      if (st.current.busy) return;
       try {
         if (fr.contentWindow?.location.pathname.startsWith('/work/')) fr.classList.add('in');
         const p = fr.contentWindow?.location.pathname;
         if (st.current.open && p && p.startsWith('/work/') && p !== location.pathname) history.replaceState({ sheet: p }, '', p);
-        const t = fr.contentDocument?.title; if (t && st.current.open) setName(t.split(' | ')[0]);
+        const t = fr.contentDocument?.title; if (t && st.current.open) setName(t.split(' | ')[0]); if (t) fr.title = t;
       } catch { /* not readable */ }
     };
 
+    /* the theme switch lives in the reading bar inside the sheet too: the page underneath follows it */
+    const onTheme = (e: StorageEvent) => { if (e.key === 'theme' && e.newValue) root.setAttribute('data-theme', e.newValue); };
+    addEventListener('storage', onTheme);
     document.addEventListener('click', onClick);
     document.addEventListener('pointerover', onOver, { passive: true });
     document.addEventListener('focusin', onOver);
     addEventListener('popstate', onPop);
     addEventListener('keydown', onKey);
     addEventListener('message', onMsg);
-    fr.addEventListener('load', onLoad);
 
     return () => {
       document.removeEventListener('click', onClick);
       document.removeEventListener('pointerover', onOver);
       document.removeEventListener('focusin', onOver);
+      removeEventListener('storage', onTheme);
       removeEventListener('popstate', onPop);
       removeEventListener('keydown', onKey);
       removeEventListener('message', onMsg);
-      fr.removeEventListener('load', onLoad); r?.free();
+      r?.free(); drop();
     };
   }, []);
 
@@ -113,7 +126,7 @@ export default function CaseSheet() {
             <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5.5 5.5l9 9m0-9l-9 9" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
           </button>
         </div>
-        <iframe ref={frame} title={name || 'Case study'} src="about:blank" />
+        <div className="csh-f" ref={slot} />
       </div>
     </div>
   );
