@@ -43,13 +43,16 @@ export const CHAPTERS: Chapter[] = [
 
 /* Playground: eight small pieces, half pulled out of the products and half made for the fun of it. All of them can
    be played with. The home page ring takes every third one, so if the number changes keep it off multiples of 3. */
-export type Piece = 'dial' | 'weight' | 'ahead' | 'peek' | 'undo' | 'split' | 'pass' | 'sos' | 'brands' | 'lead' | 'lift' | 'paper' | 'cord';
+export type Piece = 'dial' | 'weight' | 'ahead' | 'peek' | 'undo' | 'split' | 'fit' | 'shade' | 'snooze' | 'pass' | 'sos' | 'brands' | 'lead' | 'lift' | 'paper' | 'cord';
 export type Play = { name: string; from: string; piece: Piece };
 
 export const PLAY: Play[] = [
   { name: 'Day dial', from: 'Made for fun', piece: 'dial' },
   { name: 'The weight of money', from: 'Pahad, a money app', piece: 'weight' },
+  { name: 'Always readable', from: 'For any colour', piece: 'shade' },
+  { name: 'Pull for later', from: 'Notifications', piece: 'snooze' },
   { name: 'Drag to next month', from: 'Pahad, a money app', piece: 'ahead' },
+  { name: 'Say it shorter', from: 'Words that fit', piece: 'fit' },
   { name: 'Only you can see', from: 'Pahad, a money app', piece: 'peek' },
   { name: 'Pull it back', from: 'Pahad, a money app', piece: 'undo' },
   { name: 'Fair split', from: 'Pahad, a money app', piece: 'split' },

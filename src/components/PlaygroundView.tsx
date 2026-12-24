@@ -16,7 +16,7 @@ const COLS = [2, 3, 4, 5, 6];
 type Snap = Map<string, { r: DOMRect; html: string }>;
 
 /* a still of the piece at rest; the piece itself wakes up the first time you point at it */
-function Tile({ p, tall }: { p: Play; tall?: boolean }) {
+function Tile({ p, tall, wide }: { p: Play; tall?: boolean; wide?: boolean }) {
   const [warm, setWarm] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -27,7 +27,7 @@ function Tile({ p, tall }: { p: Play; tall?: boolean }) {
     return () => { host.removeEventListener('pointerenter', on); host.removeEventListener('pointerleave', off); };
   }, [p.piece]);
   const { C } = PIECES[p.piece];
-  return <span ref={ref} className="tile"><Still p={p.piece} tall={tall} />{warm && <C />}</span>;
+  return <span ref={ref} className="tile"><Still p={p.piece} tall={tall} wide={wide} />{warm && <C />}</span>;
 }
 
 export default function PlaygroundView() {
@@ -197,8 +197,8 @@ export default function PlaygroundView() {
       {view === 'grid' ? (
         <ul className="pg-wall" style={{ '--cols': cols } as CSSProperties}>
           {PLAY.map((p, i) => (
-            <li key={i} data-k={'g' + i} data-p={String(i)} className={`pg-tile${i === 0 && cols >= 3 ? ' big' : i === 1 && cols >= 3 ? ' tall' : ''}`} data-play-host="">
-              <span className="pg-media"><Tile p={p} tall={i === 1 && cols >= 3} /></span>
+            <li key={i} data-k={'g' + i} data-p={String(i)} className={`pg-tile${i === 0 && cols >= 3 ? ' big' : i === 1 && cols >= 3 ? ' tall' : cols === 4 && p.piece === 'fit' ? ' wide' : ''}`} data-play-host="">
+              <span className="pg-media"><Tile p={p} tall={i === 1 && cols >= 3} wide={cols === 4 && p.piece === 'fit'} /></span>
               <span className="card-pill">{p.name}</span>
               <button type="button" className="pg-open" aria-label={`Open ${p.name}`} onClick={(e) => setOpen({ p, el: e.currentTarget.parentElement!.querySelector<HTMLElement>('.pg-media')! })} />
             </li>

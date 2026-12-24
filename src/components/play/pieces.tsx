@@ -21,6 +21,9 @@ export const PIECES: Record<Piece, Def> = {
   undo: { C: load(() => import('./Undo')), app: true },
   split: { C: load(() => import('./Split')), app: true },
   peek: { C: load(() => import('./Peek')), app: true },
+  fit: { C: load(() => import('./Fit')), act: 'Compare' },
+  shade: { C: load(() => import('./Shade')), act: 'New word' },
+  snooze: { C: load(() => import('./Snooze')), act: 'Bring them back' },
   pass: { C: load(() => import('./Pass')), act: 'Flip' },
   sos: { C: load(() => import('./Sos')) },
   brands: { C: load(() => import('./Brands')), act: 'Next' },
@@ -30,8 +33,8 @@ export const PIECES: Record<Piece, Def> = {
   cord: { C: load(() => import('./Cord')), dark: true },
 };
 
-export function Still({ p, tall }: { p: Piece; tall?: boolean }) {
-  const src = (d = '') => `/media/play/${p}${tall ? '-tall' : ''}${d}.webp`;
+export function Still({ p, tall, wide }: { p: Piece; tall?: boolean; wide?: boolean }) {
+  const src = (d = '') => `/media/play/${p}${tall ? '-tall' : wide ? '-wide' : ''}${d}.webp`;
   return <>
     <img className={`still${PIECES[p].dark ? ' day' : ''}`} src={src()} alt="" loading="lazy" decoding="async" draggable={false} />
     {PIECES[p].dark && <img className="still night" src={src('-dark')} alt="" loading="lazy" decoding="async" draggable={false} />}
