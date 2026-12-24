@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import AboutPhotos from '@/components/AboutPhotos';
 import Signature from '@/components/Signature';
 import SigReveal from '@/components/SigReveal';
-import House from '@/components/House';
 import Footer from '@/components/Footer';
 import Island from '@/components/Island';
 
@@ -21,7 +20,7 @@ function Rows({ rows }: { rows: [string, string][] }) {
 export default function About() {
   return (
     <>
-      <div className="sheet page with-house">
+      <div className="sheet page">
       <header className="logo-row"><a className="logo" href="/" aria-label="Sanyam Sharma, home">Sanyam Sharma</a></header>
       <main id="main" className="about">
         <AboutPhotos />
@@ -37,7 +36,6 @@ export default function About() {
           <Rows rows={EDU} />
           <div className="sig-wrap"><Signature /></div>
         </article>
-        <House />
       </main>
       </div>
       <Footer />

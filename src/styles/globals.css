@@ -308,13 +308,6 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .about-t p{margin-top:16px;color:var(--muted)}
 .about-t p b{font-weight:400;color:var(--fg)}
 .about-t h2.h{margin-top:64px}
-.sheet.with-house{padding-bottom:0}
-.house{margin-top:128px;padding:0 24px;text-align:center}
-.house h2{font:400 24px/32px var(--g);letter-spacing:-.4px}.house h2 span{display:block;animation:pg-fade .5s var(--e-out)}
-.house p{max-width:44ch;margin:8px auto 0;color:var(--muted);text-wrap:balance}
-.house canvas{display:block;width:min(760px,100% + 48px);margin:16px auto 0;height:min(680px,84svh);cursor:grab;touch-action:pan-y;outline:none;opacity:0;transition:opacity .6s var(--e-out);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.house canvas[data-ready]{opacity:1}.house canvas[data-held]{cursor:grabbing}.house canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:24px}
-@media(max-width:700px){.house{margin-top:96px}.house canvas{width:calc(100% + 48px);margin-left:-24px;height:min(500px,72svh)}}
 .rows{list-style:none;margin-top:16px}
 .rows li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted)}
 .rows li span:last-child{color:var(--faint);white-space:nowrap}

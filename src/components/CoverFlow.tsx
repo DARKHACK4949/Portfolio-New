@@ -1,8 +1,8 @@
 'use client';
 /* A cover flow, as David uses on his About and Playground pages: one item faces you, the rest lean
    away in a stack on either side, and the row has no ends. Tap a side item, swipe, drag or use the arrow keys to move.
-   With `every` set it moves on by itself: the bar fills, then the next one turns to face you. It waits while you point at
-   it, hold it, tab into it, scroll away or prefer less motion. */
+   With `every` set it moves on by itself: the bar fills, then the next one turns to face you. Moving
+   it yourself starts the bar again at once. It waits only while you hold it, or when it is off screen. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 type Props<T> = { items: T[]; w: number; h: number; render: (it: T, active: boolean) => ReactNode; label: (it: T) => string; above?: (it: T) => ReactNode; below?: (it: T) => ReactNode; cls?: string; step?: number; first?: number; every?: number };
@@ -21,11 +21,10 @@ export default function CoverFlow<T>({ items, w: W0, h: H0, render, label, above
   const root = useRef<HTMLDivElement>(null), [run, setRun] = useState(false);
   useEffect(() => {
     if (!every || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const el = root.current!, s = { seen: false, over: false, held: false, tab: false }, set = () => setRun(s.seen && !s.over && !s.held && !s.tab && !document.hidden), ac = new AbortController(), o = { signal: ac.signal };
+    const el = root.current!, s = { seen: false, held: false }, set = () => setRun(s.seen && !s.held && !document.hidden), ac = new AbortController(), o = { signal: ac.signal };
     const io = new IntersectionObserver(([e]) => { s.seen = e.isIntersecting; set(); }, { threshold: 0.5 }); io.observe(el);
-    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { s.over = true; set(); } }, o); el.addEventListener('pointerleave', () => { s.over = false; set(); }, o);
     el.addEventListener('pointerdown', () => { s.held = true; set(); }, o); ['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, () => { s.held = false; set(); }, o));
-    el.addEventListener('focusin', (e) => { s.tab = (e.target as HTMLElement).matches(':focus-visible'); set(); }, o); el.addEventListener('focusout', () => { s.tab = false; set(); }, o); document.addEventListener('visibilitychange', set, o);
+    document.addEventListener('visibilitychange', set, o);
     return () => { ac.abort(); io.disconnect(); };
   }, [every]);
   const drag = useRef({ x: 0, on: false, moved: false });
