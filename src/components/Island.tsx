@@ -12,7 +12,7 @@ const HREF: Record<Id, string> = { work: '/#work', playground: '/playground', ab
 const LABEL: Record<Id, string> = { work: 'Work', playground: 'Playground', about: 'About' };
 const IDS: Id[] = ['work', 'playground', 'about'];
 const RESUME = '/media/Sanyam_Sharma_Resume.pdf';
-const TICKS = 40;
+const TICKS = 36; // a tall line at both ends
 
 type IconKey = 'work' | 'playground' | 'about' | 'resume' | 'sun' | 'moon' | 'chev' | 'x';
 /* rounded icons to match the site's curves; the current place gets the filled version */
@@ -40,7 +40,7 @@ export default function Island({ page }: { page: 'home' | Id | 'case' }) {
       raf = 0;
       setMini(scrollY > innerHeight * 0.5);
       const max = document.documentElement.scrollHeight - innerHeight;
-      setRead(max > 0 ? Math.min(1, scrollY / max) : 0);
+      setRead(max > 0 ? (scrollY >= max - 2 ? 1 : scrollY / max) : 0); // zoomed pages stop a fraction short of the end
       /* on the home page Work stays current: the ring there is a preview of the Playground, not the page */
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
@@ -49,6 +49,24 @@ export default function Island({ page }: { page: 'home' | Id | 'case' }) {
     const mo = new MutationObserver(() => setT(currentTheme()));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => { removeEventListener('scroll', on); mo.disconnect(); };
+  }, [page]);
+
+  /* the ruler's lines sit on whole screen pixels whatever the display's scale or zoom, so all of them are the same width */
+  useEffect(() => {
+    if (page !== 'case') return;
+    const snap = () => {
+      const n = box.current; if (!n) return;
+      const d = devicePixelRatio || 1, w = Math.max(1, Math.round(1.25 * d)), step = Math.round(5 * d);
+      n.style.setProperty('--tw', `${w / d}px`);
+      n.style.setProperty('--tg', `${(step - w) / d}px`);
+      n.style.left = '';
+      const rule = n.querySelector<HTMLElement>('.isl-rule i'); if (!rule) return;
+      const x = rule.getBoundingClientRect().left * d, off = Math.round(x) - x;
+      if (Math.abs(off) > 0.01) n.style.left = `calc(50% + ${off / d}px)`;
+    };
+    snap();
+    addEventListener('resize', snap);
+    return () => removeEventListener('resize', snap);
   }, [page]);
 
   useEffect(() => {

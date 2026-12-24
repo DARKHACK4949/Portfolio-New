@@ -179,8 +179,8 @@ html:not(.isl-seen) .isl.pre{translate:-50% 96px;opacity:0;filter:blur(8px);scal
 .isl-tab:nth-child(1){width:var(--tw1)}.isl-tab:nth-child(2){width:var(--tw2)}.isl-tab:nth-child(3){width:var(--tw3)}
 .isl.mini .isl-tab,html:not(.isl-seen) .isl.pre .isl-tab{width:44px}
 .isl-tog,.isl-x{width:44px}
-.isl-rule{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
-.isl-rule i{display:block;width:1.5px;border-radius:1px;background:color-mix(in srgb,var(--if) 25%,transparent);transition:background .18s var(--e-out)}
+.isl-rule{flex:1;display:flex;align-items:center;justify-content:center;gap:var(--tg,4px);padding:0}
+.isl-rule i{display:block;flex:none;width:var(--tw,1px);background:color-mix(in srgb,var(--if) 25%,transparent);transition:background .18s var(--e-out)}
 .isl-rule i.on{background:var(--if)}
 .isl-tab:hover,.isl-tog:hover,.isl-x:hover,.isl-tab.on{color:var(--if)}
 .isl-tab:active,.isl-tog:active,.isl-x:active{scale:.94}
