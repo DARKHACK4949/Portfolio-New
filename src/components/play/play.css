@@ -13,7 +13,9 @@
 /* waking up over its own still */
 .tile .piece{animation:pc-in .24s var(--e-out)}@keyframes pc-in{from{opacity:0}}
 .stage-box:has(.piece:focus-visible){outline:2px solid var(--accent);outline-offset:4px}
-.pg-tile.tall{grid-row:span 2;aspect-ratio:auto}.pg-tile.wide{grid-column:span 2;aspect-ratio:auto}
+.pg-tile.tall{grid-row:span 2;aspect-ratio:auto}
+/* three across, the first two fill their rows alone, so the big one has to give the rows their height */
+.pg-wall[data-cols="3"] .pg-tile.big{aspect-ratio:3/2}.pg-tile.wide{grid-column:span 2;aspect-ratio:auto}
 .pg-wall{grid-auto-flow:dense}
 
 /* ---------- Day dial ---------- */

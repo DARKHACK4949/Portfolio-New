@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CASES, ORDER, type CaseStudy, type Media } from '@/data/cases';
@@ -27,8 +28,9 @@ function Fig({ m, name }: { m: Media; name: string }) {
 }
 
 function Hero({ c }: { c: CaseStudy }) {
-  const src = c.mac || c.cover;
-  return <figure className="hero-m">{src ? <img src={src} alt="" decoding="async" fetchPriority="high" /> : null}</figure>;
+  if (!c.mac) return <figure className="hero-m">{c.cover ? <img src={c.cover} alt="" decoding="async" fetchPriority="high" /> : null}</figure>;
+  /* the devices stand in a lit space in the project's own colour, with room around them */
+  return <figure className="hero-m set" data-duo={c.phone ? '' : undefined} style={{ '--tint': c.tint } as CSSProperties}><img className="mac" src={c.mac} alt="" decoding="async" fetchPriority="high" />{c.phone && <img className="pho" src={c.phone} alt="" decoding="async" />}</figure>;
 }
 
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
