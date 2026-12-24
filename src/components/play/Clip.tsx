@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react';
 import type { Piece } from '@/data/chapters';
 
-export default function Clip({ p, cut = '', on = true }: { p: Piece; cut?: '' | '-tall' | '-wide'; on?: boolean }) {
+export default function Clip({ p, cut = '', on = true }: { p: Piece; cut?: '' | '-tall' | '-wide' | '-m'; on?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null), src = `/media/play/film/${p}${cut}`;
   useEffect(() => {
     const v = ref.current!; if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) { v.pause(); return; }

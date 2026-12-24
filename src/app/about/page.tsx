@@ -5,11 +5,11 @@ import SigReveal from '@/components/SigReveal';
 import Footer from '@/components/Footer';
 import Island from '@/components/Island';
 
-export const metadata: Metadata = { title: 'About — Sanyam Sharma', description: 'Product designer at Psquare. From Himachal, trained as a computer science engineer.' };
+export const metadata: Metadata = { title: 'About | Sanyam Sharma', description: 'Product designer at Psquare. From Himachal, trained as a computer science engineer.' };
 
 const WORK: [string, string][] = [
   ['UX/UI Designer and Design Systems Specialist @ Psquare', 'May 2025 - Present'],
-  ['Freelance Product Designer @ Client work', 'Apr 2023 - Sep 2025'],
+  ['Freelance Product Designer', 'Apr 2023 - Sep 2025'],
 ];
 const EDU: [string, string][] = [['B.E. Computer Science and Engineering @ Chandigarh University', '2021 - 2025']];
 
@@ -25,10 +25,10 @@ export default function About() {
       <main id="main" className="about">
         <AboutPhotos />
         <article className="col about-t">
-          <h1 className="h u-reveal">Hey I&apos;m Sanyam Sharma</h1>
-          <p className="u-reveal">I&apos;m a product designer. I design <b>products, and the design systems under them</b>, and I like to build a rough version before I write a spec. I trained as a <b>computer science engineer</b> before I moved into design.</p>
-          <p className="u-reveal">Where I grew up in <b>Himachal</b>, the old houses go stone, then wood, then stone again, with no mortar, and some have stood through earthquakes for over a hundred years. <b>That&apos;s how I like to design</b>: each layer doing its job, so the whole thing holds.</p>
-          <p className="u-reveal">I&apos;m currently designing products at <b>Psquare</b>: elevator sales and service tools, AI interiors and the systems under them. On the side, I&apos;m building <b>ERA</b>, my own design system.</p>
+          <h1 className="h u-reveal">Hey, I’m Sanyam Sharma</h1>
+          <p className="u-reveal">I’m a product designer. I design <b>products, and the design systems under them</b>, and I like to build a rough version before I write a spec. I trained as a <b>computer science engineer</b> before I moved into design.</p>
+          <p className="u-reveal">Where I grew up in <b>Himachal</b>, the old houses go stone, then wood, then stone again, with no mortar, and some have stood through earthquakes for over a hundred years. <b>That’s how I like to design</b>: each layer doing its job, so the whole thing holds.</p>
+          <p className="u-reveal">I’m currently designing products at <b>Psquare</b>: elevator sales and service tools, AI interiors and the systems under them. On the side, I’m building <b>ERA</b>, my own design system.</p>
           <p className="u-reveal">I like to explore through <b>photography</b>, <b>the hills back home</b> and <b>making small tools</b>.</p>
           <h2 className="h u-reveal">Work</h2>
           <Rows rows={WORK} />

@@ -4,17 +4,18 @@ import { notFound } from 'next/navigation';
 import { CASES, ORDER, type CaseStudy, type Media } from '@/data/cases';
 import Island from '@/components/Island';
 import Footer from '@/components/Footer';
+import { Screen, Trio } from '@/components/Figs';
 import FilmButton from '@/components/FilmButton';
 
 /* Inside the homepage sheet: the sheet supplies the chrome, so the page hands home links and Esc back to it. */
-const IN_SHEET = `{if(self!==top&&/[?&]sheet/.test(location.search)){document.documentElement.classList.add('in-sheet');const say=m=>parent.postMessage(m,location.origin);addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.isl.open'))say({sheet:'close'})});document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;const h=a.getAttribute('href');if(h==='/'||h.startsWith('/#')){e.preventDefault();say(h==='/'||h==='/#top'?{sheet:'close'}:{sheet:'home',to:h})}else if(h.startsWith('/work/')&&!h.includes('?')){e.preventDefault();location.replace(h+'?sheet')}else if(h==='/playground'||h==='/about'){e.preventDefault();top.location.href=h}})}}`;
+const IN_SHEET = `{if(self!==top&&/[?&]sheet/.test(location.search)){document.documentElement.classList.add('in-sheet');const say=m=>parent.postMessage(m,location.origin);addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.isl.open,dialog[open]'))say({sheet:'close'})});document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;const h=a.getAttribute('href');if(h==='/'||h.startsWith('/#')){e.preventDefault();say(h==='/'||h==='/#top'?{sheet:'close'}:{sheet:'home',to:h})}else if(h.startsWith('/work/')&&!h.includes('?')){e.preventDefault();location.replace(h+'?sheet')}else if(h==='/playground'||h==='/about'){e.preventDefault();top.location.href=h}})}}`;
 
 export function generateStaticParams() { return ORDER.map((slug) => ({ slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const c = CASES[slug];
-  return c ? { title: `${c.title || c.n} — Sanyam Sharma`, description: c.one.slice(0, 180) } : {};
+  return c ? { title: `${c.title || c.n} | Sanyam Sharma`, description: c.one.slice(0, 180) } : {};
 }
 
 function Ink({ t }: { t: string }) {
@@ -22,8 +23,8 @@ function Ink({ t }: { t: string }) {
 }
 
 function Fig({ m, name }: { m: Media; name: string }) {
-  if (m.t === 'web') return <figure className="fig"><div className="fig-web"><img src={m.src} alt={m.cap} loading="lazy" decoding="async" /></div><figcaption>{m.cap}</figcaption></figure>;
-  if (m.t === 'phones') return <figure className="fig"><div className="fig-ph">{m.img ? <img src={m.img} alt={m.cap} loading="lazy" decoding="async" /> : (m.src || []).map((s) => <img key={s} src={s} alt="" loading="lazy" />)}</div><figcaption>{m.cap}</figcaption></figure>;
+  if (m.t === 'web') return <figure className="fig"><Screen src={m.src!} cap={m.cap} /><figcaption>{m.cap}</figcaption></figure>;
+  if (m.t === 'phones') return <figure className="fig">{m.img ? <Trio src={m.img} cap={m.cap} /> : <div className="fig-ph">{(m.src || []).map((s) => <img key={s} src={s} alt="" loading="lazy" />)}</div>}<figcaption>{m.cap}</figcaption></figure>;
   return <figure className="fig"><div className="fig-slot">{name}</div><figcaption>{m.cap}</figcaption></figure>;
 }
 

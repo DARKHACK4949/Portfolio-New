@@ -25,7 +25,7 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
       const el = document.querySelector('.home') || document.documentElement;
       const col = parseFloat(getComputedStyle(el).getPropertyValue('--col')) || 680;
       const gut = vw < 700 ? 24 : 40;
-      setM({ vw, left: Math.max(gut, (vw - Math.min(col, vw - gut * 2)) / 2), H: Math.round(Math.min(416, ((vw - 48) * 9) / 16)) });
+      setM({ vw, left: Math.max(gut, (vw - Math.min(col, vw - gut * 2)) / 2), H: Math.round(Math.min(416, (Math.min(col, vw - gut * 2) * 9) / 16)) }); // never wider than the column it sits in
     };
     size();
     addEventListener('resize', size);
@@ -213,6 +213,8 @@ export default function Carousel({ c, label, role }: { c: Chapter; label: string
           })}
         </div>
       </div>
+      {/* on touch the names sit under the picture instead of over it, and follow whichever card is in front */}
+      <p className="cr-cap col" aria-hidden="true"><span key={at}><b>{c.slides[at].name}</b> {c.slides[at].kind}</span></p>
       <div className="cr-bars col" role="tablist" aria-label={`${label} slides`}>
         {c.slides.map((sl, i) => (
           <button key={sl.name} type="button" role="tab" aria-selected={i === at} aria-label={sl.name} className={i === at ? 'on' : ''} onClick={() => go(i)} />

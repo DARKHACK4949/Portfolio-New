@@ -306,3 +306,6 @@ button.sd-chip[data-on=true],span.sd-chip[data-on=true]{background:var(--ink);co
 .pg-open{all:unset;position:absolute;inset:0;z-index:3;cursor:pointer;border-radius:20px}
 .pg-open:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .pg-tile:has(.pg-open:active) .pg-media{transform:scale(.985);transition-duration:.12s}
+
+/* a phone held sideways: the piece takes the height there is, and the words keep a readable width under it */
+@media(max-height:500px) and (min-width:560px){.stage-w{--h:calc(100dvh - 120px);width:min(640px,calc(100vw - 96px))}.stage-box{width:min(100%,calc(var(--h)*1.5));margin:0 auto}.stage-txt{margin-top:24px}}

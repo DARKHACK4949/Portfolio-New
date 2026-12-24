@@ -25,7 +25,14 @@ export default function CaseSheet() {
     /* every project gets a fresh frame. Reusing one frame leaves its old pages in the browser's history, and going
        back would then load a previous project inside the sheet, and its address, while the sheet is closing */
     let fr: HTMLIFrameElement | null = null;
-    const drop = () => { fr?.remove(); fr = null; };
+    let eye: MutationObserver | null = null;
+    const drop = () => { eye?.disconnect(); grip.style.visibility = ''; fr?.remove(); fr = null; };
+    /* a picture or film opened inside the project has its own close button in the same corner, so the sheet's top bar steps aside for it */
+    const watch = (f: HTMLIFrameElement) => {
+      eye?.disconnect(); const doc = f.contentDocument; if (!doc?.body) return;
+      const look = () => { grip.style.visibility = doc.querySelector('dialog[open]') ? 'hidden' : ''; };
+      eye = new MutationObserver(look); eye.observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] }); look();
+    };
     const load = (href: string) => {
       drop(); warm = href;
       const f = document.createElement('iframe'); f.title = 'Case study'; f.src = href + '?sheet';
@@ -86,6 +93,7 @@ export default function CaseSheet() {
     const onLoad = (fr: HTMLIFrameElement) => {
       if (st.current.busy) return;
       try {
+        watch(fr);
         if (fr.contentWindow?.location.pathname.startsWith('/work/')) fr.classList.add('in');
         const p = fr.contentWindow?.location.pathname;
         if (st.current.open && p && p.startsWith('/work/') && p !== location.pathname) history.replaceState({ sheet: p }, '', p);

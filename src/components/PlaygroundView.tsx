@@ -19,8 +19,8 @@ const WIDE = ['fit', 'glass']; // these two stretch when the grid would otherwis
 type Snap = Map<string, { r: DOMRect; html: string }>;
 
 /* the piece being played, on a loop; pointing at it fetches the picture it will open with */
-function Tile({ p, tall, wide, on }: { p: Play; tall?: boolean; wide?: boolean; on: boolean }) {
-  return <span className="tile" onPointerEnter={() => fetchOpen(p.piece)}><Clip p={p.piece} cut={tall ? '-tall' : wide ? '-wide' : ''} on={on} /></span>;
+function Tile({ p, tall, wide, up, on }: { p: Play; tall?: boolean; wide?: boolean; up?: boolean; on: boolean }) {
+  return <span className="tile" onPointerEnter={() => fetchOpen(p.piece)}><Clip p={p.piece} cut={up ? '-m' : tall ? '-tall' : wide ? '-wide' : ''} on={on} /></span>;
 }
 
 export default function PlaygroundView({ start }: { start?: string }) {
@@ -38,7 +38,7 @@ export default function PlaygroundView({ start }: { start?: string }) {
   useEffect(() => {
     still.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try { const v = localStorage.getItem('pg-view'); if (v === 'grid' || v === 'shelf') setView(v); const cs = localStorage.getItem('pg-cols'); if (cs !== null && +cs >= 0 && +cs < 5) setTickL(+cs); if (localStorage.getItem('pg-cols-s') === '1') setTickS(1); } catch { /* storage off */ }
-    const f = () => { const w = document.documentElement.clientWidth; setNarrow(w < 700); setW(Math.round(Math.max(260, Math.min(640, w * (w < 700 ? 0.72 : 0.36))))); };
+    const f = () => { const w = document.documentElement.clientWidth; setNarrow(w < 700); setW(Math.round(w < 700 ? Math.max(220, Math.min(420, w - 72, (innerHeight - 330) / 1.25)) : Math.max(260, Math.min(640, w * (w < 1100 ? 0.46 : 0.36), (innerHeight - 300) * 1.48)))); };
     f(); addEventListener('resize', f); return () => removeEventListener('resize', f);
   }, []);
   const steps = narrow ? COLS_S : COLS, tick = narrow ? tickS : tickL, top = steps.length - 1, cols = steps[tick];
@@ -73,10 +73,14 @@ export default function PlaygroundView({ start }: { start?: string }) {
      fractional position rather than a whole index */
   const posRef = useRef(at);
   const held = useRef(false);
-  const gap = narrow ? 0.66 : 1.06, peek = narrow ? 16 : 40;
+  const gap = narrow ? (W + 16) / W : 1.06, peek = 40;
   const layoutShelf = (pos: number) => {
     root.current?.querySelectorAll<HTMLElement>('.pg-shelf__item').forEach((el, i) => {
       const d = i - pos, a = Math.abs(d), s2 = Math.sign(d), t = Math.min(1, a);
+      if (narrow) { // a phone has no room to turn cards on edge: they stay flat, 16px apart, and the ones beside the front one step back a little
+        el.style.transform = `translate3d(calc(-50% + ${(d * (W + 16) - s2 * W * 0.03 * t).toFixed(1)}px),-50%,0) scale(${(1 - 0.06 * t).toFixed(3)})`;
+        el.style.zIndex = '1'; el.style.opacity = ''; el.classList.toggle('on', a < 0.5); return;
+      }
       const x = s2 * (a <= 1 ? a * W * gap : W * gap + peek * (a - 1));
       el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px),-50%,${(-120 * t).toFixed(1)}px) rotateY(${(-s2 * 76 * t).toFixed(2)}deg)`;
       el.style.zIndex = String(Math.round(1000 - a * 10));
@@ -108,6 +112,15 @@ export default function PlaygroundView({ start }: { start?: string }) {
     }
     /* grid <-> shelf: every visible piece starts where it was and moves into its new place on the spring,
        22ms apart (capped at 176ms). Into the shelf the real cards turn as they travel, so nothing swaps mid-flight. */
+    if (narrow) { // on a phone they arrive one by one, the front one first, instead of all flying across a small screen at once
+      let k = 0;
+      els.map((el) => ({ el, r: el.getBoundingClientRect(), i: +el.dataset.p! })).filter(({ r }) => r.right > 0 && r.left < innerWidth && r.top < vh && r.bottom > 0)
+        .sort((a, b) => (view === 'shelf' ? Math.abs(a.i - at) - Math.abs(b.i - at) || b.i - a.i : a.i - b.i)).forEach(({ el }) => {
+          const to = view === 'shelf' ? el.style.transform : 'none', from = view === 'shelf' ? to.replace('-50%,0)', 'calc(-50% + 40px),0)') : 'translateY(40px)';
+          el.animate([{ transform: from, opacity: 0 }, { transform: to, opacity: 1 }], { duration: 620, easing: EASE_OUT, delay: 60 + k++ * 110, fill: 'backwards' });
+        });
+      return;
+    }
     const inView = (r: DOMRect) => r.bottom > 0 && r.top < vh && r.width > 1;
     let n = 0;
     const seen = new Set<string>();
@@ -170,7 +183,7 @@ export default function PlaygroundView({ start }: { start?: string }) {
     w.acc += d;
     if (Math.abs(w.acc) > 30) { w.done = true; move(Math.sign(w.acc)); }
   };
-  const H = Math.round(W / 1.48);
+  const H = Math.round(narrow ? W * 1.25 : W / 1.48);
   return (
     <div className="pgv" ref={root} data-view={view}>
       <div className="pgv-bar">
@@ -249,11 +262,12 @@ export default function PlaygroundView({ start }: { start?: string }) {
                       aria-label={p.name} aria-current={i === at ? 'true' : undefined} tabIndex={-1}
                       data-play-host=""
                       onClick={(e) => { if (drag.current.moved) return; if (i === at) show(p, e.currentTarget); else go(i); }}>
-                <Tile p={p} on={!open && i === at} />
+                <Tile p={p} up={narrow} on={!open && i === at} />
               </button>
             ))}
           </div>
           <p className="pg-shelf__kind pg-in" data-dir={dir} key={'k' + at}>{PLAY[at].from}</p>
+          <p className="pg-dots" aria-hidden="true">{PLAY.map((p, i) => <i key={p.piece} data-on={i === at || undefined} />)}</p>
         </div>
       )}
       {open && <Stage key={open.p.piece} p={open.p} from={open.el} bye={bye} onAsk={ask} onClose={() => { setOpen(null); setBye(false); document.title = 'Playground | Sanyam Sharma'; }} />}
