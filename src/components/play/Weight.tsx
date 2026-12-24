@@ -44,7 +44,7 @@ export default function Weight({ live = false, say }: PieceProps) {
 
   const step = useCallback((t: number) => {
     const s = m.current, c = now.current, L = span(), dt = Math.min(0.032, Math.max(0.001, (t - s.t) / 1000)), was = s.x; s.t = t; s.raf = 0; if (c.paid) return;
-    const slow = 0.012 + 3 * c.w ** 3.2; // seconds the slider lags behind the hand
+    const slow = 0.012 + 1.35 * c.w ** 2.4; // seconds the slider lags behind the hand
     if (s.key) s.finger = s.x + 130 * c.u;
     if (s.held || s.key) { const d = s.finger - s.x; s.x += d > 0 ? Math.min(d, ((d + 44 * c.u) / slow) * dt) : d * Math.min(1, dt / (0.02 + slow * 0.2)); s.v += ((s.x - was) / dt - s.v) * 0.4; }
     else if (s.fly) s.x += s.v * dt;
@@ -63,7 +63,7 @@ export default function Weight({ live = false, say }: PieceProps) {
     const s = m.current, c = now.current; if (!s.held && !s.key) return; s.held = s.key = false;
     /* a light amount keeps the speed you gave it; a heavy one has none to keep */
     if (s.v > 0 && s.x + s.v * 0.32 * (1 - c.w) ** 1.6 >= span() * 0.86) { s.fly = true; s.v = Math.max(s.v, 1000 * c.u); }
-    else { s.v = Math.min(0, s.v); if (s.x > span() * 0.15) { s.slip = true; say?.(c.w > 0.6 ? 'It slipped back. Pull and keep hold' : 'Slipped back. Nothing was paid'); } }
+    else { s.v = Math.min(0, s.v); if (s.x > span() * 0.15) { s.slip = true; say?.(c.w > 0.6 ? 'It slipped back. Pull a little longer' : 'Slipped back. Nothing was paid'); } }
     run();
   }, [run, say]);
   const down = (e: React.PointerEvent) => { const c = now.current, s = m.current; if (!live || c.paid || c.short || !c.n || e.button) return; e.currentTarget.setPointerCapture(e.pointerId); s.fly = false; s.held = true; s.v = 0; s.grab = e.clientX - s.x; s.finger = s.x; run(); };
@@ -82,7 +82,7 @@ export default function Weight({ live = false, say }: PieceProps) {
   };
   const acts = useRef({ key, again }); acts.current = { key, again };
 
-  useEffect(() => { m.current.slip = false; say?.(paid ? `${inr(n)} paid` : short ? 'That is more than you have' : !n ? 'Type an amount' : w < 0.3 ? 'Light. Flick it across' : w < 0.75 ? 'This one has some weight. Pull it across' : 'Heavy. Pull, and keep pulling'); }, [paid, n, w, short, say]);
+  useEffect(() => { m.current.slip = false; say?.(paid ? `${inr(n)} paid` : short ? 'That is more than you have' : !n ? 'Type an amount' : w < 0.3 ? 'Light. Flick it across' : w < 0.75 ? 'This one has some weight. Pull it across' : 'Heavy. Give it a proper pull'); }, [paid, n, w, short, say]);
   useEffect(() => { draw(); }, [u, kw, draw]);
   useEffect(() => {
     const s = m.current;
