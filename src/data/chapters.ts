@@ -1,5 +1,5 @@
 /* The work on the homepage, grouped the way it happened: one chapter per place.
-   Each slide uses its project's own card tint. Screens are placeholders until the real crops are ready. */
+   Each slide uses its project's own card tint. Every card plays its own short film. */
 
 export type Shape = 'web' | 'phone' | 'duo' | 'system';
 
@@ -25,8 +25,8 @@ export const CHAPTERS: Chapter[] = [
       { slug: 'sline-sales', name: 'Sline Sales', kind: 'Case study', t: 'sales', shape: 'web', film: 'sales' },
       { slug: 'sline-services', name: 'Sline Services', kind: 'Case study', t: 'services', shape: 'web', film: 'services' },
       { slug: 'arcgrow', name: 'ArcGrow', kind: 'Case study', t: 'arcgrow', shape: 'web', film: 'arcgrow' },
-      { slug: 'psquare-web', name: 'Psquare website', kind: 'Case study', t: 'psqweb', shape: 'web', tone: 'dark' },
-      { slug: 'slinetech', name: 'Sline Tech', kind: 'Case study', t: 'slinetech', shape: 'web', tone: 'dark' },
+      { slug: 'psquare-web', name: 'Psquare website', kind: 'Case study', t: 'psqweb', shape: 'web', film: 'psqweb' },
+      { slug: 'slinetech', name: 'Sline Tech', kind: 'Case study', t: 'slinetech', shape: 'web', film: 'slinetech' },
     ],
   },
   {

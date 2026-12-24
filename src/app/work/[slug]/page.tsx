@@ -46,7 +46,10 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           <h1 className="h">{c.title || c.n}</h1>
           <p className="case-by">{c.tag || `Case study · ${c.k}`}</p>
           <Hero c={c} />
-          {c.film && <FilmButton src={c.film} />}
+          {(c.film || c.link) && <div className="hero-acts">
+            {c.film && <FilmButton src={c.film} />}
+            {c.link && <a className="film-btn" href={c.link[0]} target="_blank" rel="noopener">{c.link[1]}<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M6 14l8-8M7.5 6H14v6.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></a>}
+          </div>}
           <dl className="facts">
             {c.facts.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}
           </dl>
