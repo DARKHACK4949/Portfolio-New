@@ -1,9 +1,9 @@
 'use client';
-/* Case studies open as a sheet over the homepage. The card you tapped grows into the sheet,
-   the homepage sinks back behind it, and closing returns you to exactly where you were.
+/* Case studies open as a sheet over the homepage. It rises from below, the homepage sinks back behind it,
+   and closing returns you to exactly where you were.
    The case page itself stays a real page: the sheet shows it, and the address bar follows. */
 import { useEffect, useRef, useState } from 'react';
-import { motion } from '@/lib/motion';
+import { rise, type Rise } from '@/lib/rise';
 import type Lenis from 'lenis';
 
 type W = Window & { __lenis?: Lenis };
@@ -18,18 +18,8 @@ export default function CaseSheet() {
   const st = useRef({ open: false, pushed: false, card: null as HTMLElement | null, busy: false });
 
   useEffect(() => {
-    const { gsap } = motion();
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const el = sheet.current!, fr = frame.current!, sc = scrim.current!, root = document.documentElement;
-    const page = document.getElementById('top');
-
-    const top = () => (innerWidth < 700 ? 10 : 20);
-    /* the card's rectangle, expressed as an inset of the sheet's box */
-    const insetOf = (r: DOMRect) => {
-      const T = top(), H = innerHeight - T + 48;
-      return `inset(${(r.top - T).toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(T + H - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round 28px)`;
-    };
-    const FULL = 'inset(0px 0px 0px 0px round 28px)';
+    const el = sheet.current!, fr = frame.current!, sc = scrim.current!, root = document.documentElement, grip = el.querySelector<HTMLElement>('.csh-top')!;
+    let r: Rise | null = null;
 
     /* warm the page up on hover so it is usually ready by the time you click */
     let warm = '';
@@ -46,60 +36,25 @@ export default function CaseSheet() {
       root.classList.add('sheet-open');
       box.current!.hidden = false;
 
-      /* a copy of the card rides on top and fades as the sheet takes its place */
-      const r = a.getBoundingClientRect();
-      const ghost = a.cloneNode(true) as HTMLElement;
-      ghost.removeAttribute('href'); ghost.setAttribute('aria-hidden', 'true');
-      Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', transform: 'none', opacity: '1', zIndex: '92', pointerEvents: 'none' });
-      ghost.className += ' sh-ghost';
-      document.body.appendChild(ghost);
-      a.style.visibility = 'hidden';
-
-      const T = top();
-      const tl = gsap.timeline({ onComplete: () => { ghost.remove(); closeBtn.current?.focus({ preventScroll: true }); } });
-      if (reduce) {
-        tl.fromTo(el, { opacity: 0, clipPath: FULL, y: 0 }, { opacity: 1, duration: 0.25, ease: 'none' }).to(ghost, { opacity: 0, duration: 0.2 }, 0).fromTo(sc, { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0);
-        return;
-      }
-      tl.fromTo(el, { clipPath: insetOf(r), y: 0, opacity: 1 }, { clipPath: FULL, duration: 0.75, ease: 'expo.out' }, 0)
-        .to(ghost, { top: T, left: 0, width: innerWidth, height: innerHeight - T + 48, borderRadius: 28, duration: 0.75, ease: 'expo.out' }, 0)
-        .to(ghost, { opacity: 0, duration: 0.32, ease: 'power1.out' }, 0.12)
-        .fromTo(sc, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, 0)
-        .fromTo(page, { scale: 1 }, { scale: 0.955, transformOrigin: `50% ${scrollY + innerHeight / 2}px`, duration: 0.75, ease: 'expo.out' }, 0);
+      r = rise({ sheet: el, scrim: sc, grip, page: document.querySelector<HTMLElement>('.home > .sheet'), ask: shut, onOpen: () => closeBtn.current?.focus({ preventScroll: true }), onShut: finish });
+      r.open();
     };
 
     const finish = () => {
       const s = st.current;
       box.current!.hidden = true;
       root.classList.remove('sheet-open');
-      gsap.set(page, { clearProps: 'transform,scale,transformOrigin' });
-      gsap.set(el, { clearProps: 'all' });
-      if (s.card) { s.card.style.visibility = ''; s.card.focus({ preventScroll: true }); }
+      r?.free(); r = null; fr.classList.remove('in');
+      s.card?.focus({ preventScroll: true });
       (window as W).__lenis?.start();
       s.open = false; s.busy = false; s.card = null;
       fr.src = 'about:blank'; warm = '';
     };
 
-    /* closing from the button or Esc folds the sheet back into its card; a drag throws it down */
-    const shut = (how: 'card' | 'down', v = 0) => {
-      const s = st.current;
-      if (!s.open || s.busy) return;
-      s.busy = true;
+    const shut = () => {
+      const s = st.current; if (!s.open || s.busy) return; s.busy = true;
       if (s.pushed) { s.pushed = false; history.back(); }
-      const tl = gsap.timeline({ onComplete: finish });
-      tl.to(sc, { opacity: 0, duration: 0.45, ease: 'power2.out' }, 0).to(page, { scale: 1, duration: 0.6, ease: 'expo.out' }, 0);
-      if (reduce) { tl.to(el, { opacity: 0, duration: 0.2, ease: 'none' }, 0); return; }
-      const card = s.card;
-      if (how === 'card' && card && card.getBoundingClientRect().bottom > 0 && card.getBoundingClientRect().top < innerHeight) {
-        card.style.visibility = '';
-        gsap.set(card, { opacity: 0 });
-        tl.to(el, { clipPath: insetOf(card.getBoundingClientRect()), duration: 0.6, ease: 'expo.inOut' }, 0)
-          .to(card, { opacity: 1, duration: 0.25, ease: 'none', clearProps: 'opacity' }, 0.42)
-          .to(el, { opacity: 0, duration: 0.18, ease: 'none' }, 0.48);
-      } else {
-        const d = innerHeight - (gsap.getProperty(el, 'y') as number);
-        tl.to(el, { y: innerHeight, duration: Math.max(0.28, Math.min(0.55, d / Math.max(1.2, v) / 1000)), ease: 'power2.out' }, 0);
-      }
+      r?.shut();
     };
 
     /* homepage: slides that point at a case study open the sheet instead of leaving the page */
@@ -111,17 +66,18 @@ export default function CaseSheet() {
       open(a);
     };
     const onOver = (e: Event) => { const a = pick(e); if (a) prefetch(a.getAttribute('href')!); };
-    const onPop = () => { if (st.current.open && !st.current.busy) { st.current.pushed = false; shut('card'); } };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && st.current.open) shut('card'); };
+    const onPop = () => { if (st.current.open && !st.current.busy) { st.current.pushed = false; shut(); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && st.current.open) shut(); };
     /* messages from the case page inside the sheet */
     const onMsg = (e: MessageEvent) => {
       if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
-      if (e.data.sheet === 'close') shut('card');
-      if (e.data.sheet === 'home') { const to = e.data.to as string; shut('card'); setTimeout(() => { const t = document.querySelector(to.replace('/', '')); if (t) (window as W).__lenis?.scrollTo(t as HTMLElement, { offset: -40 }); }, 650); }
+      if (e.data.sheet === 'close') shut();
+      if (e.data.sheet === 'home') { const to = e.data.to as string; shut(); setTimeout(() => { const t = document.querySelector(to.replace('/', '')); if (t) (window as W).__lenis?.scrollTo(t as HTMLElement, { offset: -40 }); }, 650); }
     };
     /* the address bar follows the case page when you move to the next one inside the sheet */
     const onLoad = () => {
       try {
+        if (fr.contentWindow?.location.pathname.startsWith('/work/')) fr.classList.add('in');
         const p = fr.contentWindow?.location.pathname;
         if (st.current.open && p && p.startsWith('/work/') && p !== location.pathname) history.replaceState({ sheet: p }, '', p);
         const t = fr.contentDocument?.title; if (t && st.current.open) setName(t.split(' | ')[0]);
@@ -136,37 +92,6 @@ export default function CaseSheet() {
     addEventListener('message', onMsg);
     fr.addEventListener('load', onLoad);
 
-    /* drag the top of the sheet down to dismiss it; a quick flick is enough */
-    const grip = el.querySelector<HTMLElement>('.csh-top')!;
-    let y0 = 0, t0 = 0, dy = 0, hist: [number, number][] = [], drag = false;
-    const down = (e: PointerEvent) => {
-      if ((e.target as Element).closest('button') || !st.current.open || st.current.busy) return;
-      drag = true; y0 = e.clientY; t0 = performance.now(); dy = 0; hist = [[t0, 0]];
-      grip.setPointerCapture(e.pointerId); el.classList.add('dragging');
-    };
-    const move = (e: PointerEvent) => {
-      if (!drag) return;
-      const raw = e.clientY - y0;
-      /* past the top it resists instead of stopping dead */
-      dy = raw >= 0 ? raw : -(Math.abs(raw) * 60) / (60 + Math.abs(raw));
-      const now = performance.now(); hist.push([now, dy]); if (hist.length > 6) hist.shift();
-      gsap.set(el, { y: dy });
-      gsap.set(sc, { opacity: 1 - Math.max(0, dy) / innerHeight });
-      gsap.set(page, { scale: 0.955 + Math.min(1, Math.max(0, dy) / innerHeight) * 0.045 });
-    };
-    const up = () => {
-      if (!drag) return;
-      drag = false; el.classList.remove('dragging');
-      const [ta, ya] = hist[0], [tb, yb] = hist[hist.length - 1];
-      const v = (yb - ya) / Math.max(1, tb - ta); // px per ms
-      if (dy > innerHeight * 0.22 || v > 0.5) shut('down', v);
-      else gsap.to(el, { y: 0, duration: 0.5, ease: 'expo.out' }), gsap.to(sc, { opacity: 1, duration: 0.4 }), gsap.to(page, { scale: 0.955, duration: 0.5, ease: 'expo.out' });
-    };
-    grip.addEventListener('pointerdown', down);
-    grip.addEventListener('pointermove', move);
-    grip.addEventListener('pointerup', up);
-    grip.addEventListener('pointercancel', up);
-
     return () => {
       document.removeEventListener('click', onClick);
       document.removeEventListener('pointerover', onOver);
@@ -174,7 +99,7 @@ export default function CaseSheet() {
       removeEventListener('popstate', onPop);
       removeEventListener('keydown', onKey);
       removeEventListener('message', onMsg);
-      fr.removeEventListener('load', onLoad);
+      fr.removeEventListener('load', onLoad); r?.free();
     };
   }, []);
 

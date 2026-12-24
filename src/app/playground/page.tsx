@@ -1,19 +1,6 @@
 import type { Metadata } from 'next';
-import PlaygroundView from '@/components/PlaygroundView';
-import Footer from '@/components/Footer';
-import Island from '@/components/Island';
+import PlaygroundPage from '@/components/PlaygroundPage';
 
-export const metadata: Metadata = { title: 'Playground | Sanyam Sharma', description: 'Small interactions from the products Sanyam designs and from this site.' };
+export const metadata: Metadata = { title: 'Playground | Sanyam Sharma', description: 'Small ideas you can play with, each answering one everyday problem.' };
 
-export default function Playground() {
-  return (
-    <div className="wide">
-      <div className="sheet page">
-      <header className="logo-row"><a className="logo" href="/" aria-label="Sanyam Sharma, home">Sanyam Sharma</a></header>
-      <main id="main"><h1 className="sr">Playground</h1><PlaygroundView /></main>
-      </div>
-      <Footer />
-      <Island page="playground" />
-    </div>
-  );
-}
+export default function Playground() { return <PlaygroundPage />; }

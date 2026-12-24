@@ -5,11 +5,12 @@
    flat or open. Let go and it carries the throw, then settles back into turning right. */
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { PLAY } from '@/data/chapters';
+import { slugOf } from '@/data/notes';
 import { Still } from '@/components/play/pieces';
 import '@/components/play/play.css';
 
 const N = 16;
-const TILES = Array.from({ length: N }, (_, i) => PLAY[(i * 3) % PLAY.length]);
+const TILES = Array.from({ length: N }, (_, i) => PLAY[(i * 5) % PLAY.length]);
 const DRIFT = 0.16; // rad/s when nobody touches it
 
 export default function PlayRing() {
@@ -121,7 +122,7 @@ export default function PlayRing() {
       <div className="pr-pin">
         <div className="pr-stage" ref={stage}>
           {TILES.map((p, i) => (
-            <a key={i} href="/playground" className={`pr-t `} tabIndex={-1} aria-hidden="true"
+            <a key={i} href={`/playground/${slugOf(p)}`} className={`pr-t `} tabIndex={-1} aria-hidden="true"
                draggable={false} style={{ '--ar': 3 / 2 } as CSSProperties}>
               <Still p={p.piece} />
             </a>

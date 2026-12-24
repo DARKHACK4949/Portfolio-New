@@ -216,17 +216,17 @@ html:not(.isl-seen) .isl.pre{translate:-50% 96px;opacity:0;filter:blur(8px);scal
 
 /* ---------- case study sheet over the homepage ---------- */
 .csh{position:fixed;inset:0;z-index:90}.csh[hidden]{display:none}
-.csh-scrim{position:absolute;inset:0;background:rgba(0,0,0,.32)}
-.csh-sheet{position:absolute;left:0;right:0;top:24px;height:calc(100% - 24px + 48px);background:var(--bg);border-radius:32px 32px 0 0;overflow:hidden;box-shadow:0 -24px 64px -24px rgba(0,0,0,.4);will-change:clip-path,transform}
+.csh-scrim{position:absolute;inset:0;background:rgba(0,0,0,.36);opacity:0}:root[data-theme=dark] .csh-scrim{background:rgba(0,0,0,.62)}
+.csh-sheet{position:absolute;left:24px;right:24px;top:24px;height:calc(100% - 24px + 48px);background:var(--bg);border-radius:32px 32px 0 0;overflow:hidden;box-shadow:0 -16px 64px -24px rgba(0,0,0,.36);will-change:transform;transform:translate3d(0,100vh,0)}@media(max-width:700px){.csh-sheet{left:0;right:0;top:12px;border-radius:24px 24px 0 0;height:calc(100% - 12px + 48px)}}
 .csh-top{position:absolute;inset:0 0 auto;height:40px;z-index:2;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(var(--bg) 40%,transparent)}
 .csh-sheet.dragging .csh-top{cursor:grabbing}
 .csh-grab{width:40px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--fg) 18%,transparent);transition:width .32s var(--e-out),background .18s var(--e-out)}
 .csh-top:hover .csh-grab{width:52px;background:color-mix(in srgb,var(--fg) 30%,transparent)}
 .csh-x{all:unset;cursor:pointer;position:absolute;right:24px;top:8px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--chip)}
-.csh iframe{display:block;width:100%;height:calc(100% - 48px);border:0;background:var(--bg)}
+.csh iframe{opacity:0;transition:opacity .3s var(--e-out);display:block;width:100%;height:calc(100% - 48px);border:0;background:var(--bg)}
+.csh iframe.in{opacity:1}
 .sheet-open{overflow:hidden}
 .sheet-open .isl,.sheet-open .isl-fade{opacity:0;pointer-events:none}
-.sh-ghost{border-radius:16px;overflow:hidden}
 
 /* ---------- cover flow (About photos, Playground shelf) ---------- */
 .cf{position:relative;outline:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
@@ -275,6 +275,8 @@ html:not(.isl-seen) .isl.pre{translate:-50% 96px;opacity:0;filter:blur(8px);scal
 .pg-media{position:absolute;inset:0;display:block;border-radius:20px;overflow:hidden;isolation:isolate;background:var(--asset);transition:transform .32s var(--e-out)}
 .card-pill{position:absolute;left:16px;bottom:16px;z-index:2;display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.34);color:#fff;font:500 13px/1 var(--f);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transform:translateY(6px) scale(.96);transform-origin:0 100%;transition:opacity .18s var(--e-out),transform .32s var(--e-out);pointer-events:none}
 @media (hover:hover) and (pointer:fine){.pg-tile:hover .pg-media{transform:scale(1.01)}.pg-tile:hover .card-pill{opacity:1;transform:none}}
+.pg-size[data-s]{width:88px}
+@media(max-width:700px){.pg-wall[data-cols="1"]{gap:16px}.pg-wall[data-cols="2"] .card-pill{display:none}}
 @media(max-width:700px){.pg-wall{padding:0 16px;gap:8px}.pg-media{border-radius:14px}.card-pill{opacity:1;transform:none;left:8px;bottom:8px;height:24px;padding:0 8px;font-size:12px}}
 /* shelf */
 .pg-shelf{position:relative;padding-top:24px;user-select:none;-webkit-user-select:none;touch-action:pan-y;text-align:center}

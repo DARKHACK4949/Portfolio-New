@@ -41,9 +41,9 @@ export const CHAPTERS: Chapter[] = [
   },
 ];
 
-/* Playground: eight small pieces, half pulled out of the products and half made for the fun of it. All of them can
-   be played with. The home page ring takes every third one, so if the number changes keep it off multiples of 3. */
-export type Piece = 'dial' | 'weight' | 'ahead' | 'peek' | 'undo' | 'split' | 'fit' | 'shade' | 'snooze' | 'looks' | 'closer' | 'pass' | 'sos' | 'brands' | 'lead' | 'lift' | 'paper' | 'cord';
+/* Playground: twelve small ideas, each one answering a single everyday problem. All of them can be played with.
+   The home page ring steps through them five at a time, so if the number changes keep it off multiples of 5. */
+export type Piece = 'dial' | 'weight' | 'ahead' | 'peek' | 'undo' | 'split' | 'fit' | 'shade' | 'snooze' | 'looks' | 'closer' | 'glass' | 'pass' | 'sos' | 'brands' | 'lead' | 'lift' | 'paper' | 'cord';
 export type Play = { name: string; from: string; piece: Piece };
 
 export const PLAY: Play[] = [
@@ -57,5 +57,6 @@ export const PLAY: Play[] = [
   { name: 'Pull it back', from: 'Pahad, a money app', piece: 'undo' },
   { name: 'Fair split', from: 'Pahad, a money app', piece: 'split' },
   { name: 'Six looks, one card', from: 'ERA', piece: 'looks' },
+  { name: 'Just enough frost', from: 'Liquid glass', piece: 'glass' },
   { name: 'Look closer', from: 'A calendar', piece: 'closer' },
 ];

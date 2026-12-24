@@ -7,12 +7,14 @@
    SWITCH between the two, each piece flies from its old spot to its new one on the spring, 22ms apart. */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PLAY, type Play } from '@/data/chapters';
-import { PIECES, Still } from './play/pieces';
+import { PIECES, Still, warmUp } from './play/pieces';
 import './play/play.css';
 import Stage from './play/Stage';
+import { bySlug, slugOf } from '@/data/notes';
 import { SPRING, SPRING_MS, EASE_OUT } from '@/lib/spring';
 
-const COLS = [2, 3, 4, 5, 6];
+const COLS = [2, 3, 4, 5, 6], COLS_S = [1, 2]; // a phone has room for one or two
+const WIDE = ['fit', 'glass']; // these two stretch when the grid would otherwise end with a gap
 type Snap = Map<string, { r: DOMRect; html: string }>;
 
 /* a still of the piece at rest; the piece itself wakes up the first time you point at it */
@@ -30,24 +32,33 @@ function Tile({ p, tall, wide }: { p: Play; tall?: boolean; wide?: boolean }) {
   return <span ref={ref} className="tile"><Still p={p.piece} tall={tall} wide={wide} />{warm && <C />}</span>;
 }
 
-export default function PlaygroundView() {
+export default function PlaygroundView({ start }: { start?: string }) {
   const [view, setView] = useState<'grid' | 'shelf'>('grid');
-  const [tick, setTick] = useState(2);
+  const [tickL, setTickL] = useState(2), [tickS, setTickS] = useState(0);
   const [at, setAt] = useState(Math.floor(PLAY.length / 2));
   const [narrow, setNarrow] = useState(false);
   const [W, setW] = useState(560);
-  const [open, setOpen] = useState<{ p: Play; el: HTMLElement } | null>(null); // the tile a piece was opened from
+  const [open, setOpen] = useState<{ p: Play; el: HTMLElement | null } | null>(null), [bye, setBye] = useState(false); // the tile a piece was opened from; bye: its sheet is on the way down
+  const pushed = useRef(false), openRef = useRef(false); openRef.current = !!open;
   const root = useRef<HTMLDivElement>(null);
   const snap = useRef<{ kind: 'flip' | 'morph'; m: Snap } | null>(null);
   const still = useRef(false);
 
   useEffect(() => {
     still.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    try { const v = localStorage.getItem('pg-view'); if (v === 'grid' || v === 'shelf') setView(v); const cs = localStorage.getItem('pg-cols'); if (cs !== null && +cs >= 0 && +cs < 5) setTick(+cs); } catch { /* storage off */ }
+    try { const v = localStorage.getItem('pg-view'); if (v === 'grid' || v === 'shelf') setView(v); const cs = localStorage.getItem('pg-cols'); if (cs !== null && +cs >= 0 && +cs < 5) setTickL(+cs); if (localStorage.getItem('pg-cols-s') === '1') setTickS(1); } catch { /* storage off */ }
     const f = () => { const w = document.documentElement.clientWidth; setNarrow(w < 700); setW(Math.round(Math.max(260, Math.min(640, w * (w < 700 ? 0.72 : 0.36))))); };
     f(); addEventListener('resize', f); return () => removeEventListener('resize', f);
   }, []);
-  const cols = narrow ? Math.min(COLS[tick], 2) : COLS[tick];
+  const steps = narrow ? COLS_S : COLS, tick = narrow ? tickS : tickL, top = steps.length - 1, cols = steps[tick];
+
+  /* each piece has its own address: opening one goes there, Back or closing comes home again */
+  const show = (p: Play, el: HTMLElement | null) => { if (openRef.current) return; setBye(false); setOpen({ p, el }); history.pushState({ play: 1 }, '', `/playground/${slugOf(p)}`); pushed.current = true; document.title = `${p.name} | Sanyam Sharma`; };
+  const ask = () => { if (pushed.current) { pushed.current = false; history.back(); } else history.replaceState(null, '', '/playground'); setBye(true); };
+  useEffect(() => {
+    const p = start && bySlug(start); if (p) { setAt(PLAY.indexOf(p)); setOpen({ p, el: null }); }
+    const pop = () => { const q = bySlug(location.pathname.split('/')[2] ?? ''); if (openRef.current) { pushed.current = false; setBye(true); } else if (q) { pushed.current = true; setBye(false); setOpen({ p: q, el: null }); } }; warmUp(PLAY.length); addEventListener('popstate', pop); return () => removeEventListener('popstate', pop);
+  }, [start]);
 
   /* remember where every piece is right now, so the next layout can start from here */
   const capture = (kind: 'flip' | 'morph') => {
@@ -59,8 +70,8 @@ export default function PlaygroundView() {
     snap.current = { kind, m };
   };
   const setCols = (i: number) => {
-    const n = Math.max(0, Math.min(4, i)); if (n === tick) return;
-    capture('flip'); setTick(n); try { localStorage.setItem('pg-cols', String(n)); } catch { /* storage off */ }
+    const n = Math.max(0, Math.min(top, i)); if (n === tick) return;
+    capture('flip'); (narrow ? setTickS : setTickL)(n); try { localStorage.setItem(narrow ? 'pg-cols-s' : 'pg-cols', String(n)); } catch { /* storage off */ }
   };
   const pick = (v: 'grid' | 'shelf') => {
     if (v === view) return;
@@ -180,27 +191,27 @@ export default function PlaygroundView() {
             <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><g fill="currentColor"><rect x="7" y="3" width="6" height="14" rx="1.5" /><rect x="2" y="5" width="3" height="10" rx="1" /><rect x="15" y="5" width="3" height="10" rx="1" /></g></svg>Shelf</button>
         </div>
         <div className="pg-size" role="slider" tabIndex={view === 'grid' ? 0 : -1} aria-label="Tiles per row" aria-hidden={view !== 'grid'}
-             aria-valuemin={2} aria-valuemax={6} aria-valuenow={COLS[tick]} style={{ '--v': tick / 4 } as CSSProperties}
+             aria-valuemin={steps[0]} aria-valuemax={steps[top]} aria-valuenow={cols} data-s={narrow || undefined} style={{ '--v': tick / top } as CSSProperties}
              onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setCols(tick + 1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setCols(tick - 1); } }}
              onPointerDown={(e) => {
                const el = e.currentTarget, r = el.getBoundingClientRect();
-               const at = (x: number) => setCols(Math.round(((x - r.left - 16) / (r.width - 32)) * 4));
+               const at = (x: number) => setCols(Math.round(((x - r.left - 16) / (r.width - 32)) * top));
                el.setPointerCapture(e.pointerId); at(e.clientX);
                const mv = (ev: PointerEvent) => at(ev.clientX);
                const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); };
                el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
              }}>
-          <span className="pg-size__track" aria-hidden="true">{COLS.map((c, i) => <i key={c} data-on={i <= tick} />)}<b /></span>
+          <span className="pg-size__track" aria-hidden="true">{steps.map((c, i) => <i key={c} data-on={i <= tick} />)}<b /></span>
         </div>
       </div>
 
       {view === 'grid' ? (
-        <ul className="pg-wall" style={{ '--cols': cols } as CSSProperties}>
+        <ul className="pg-wall" data-cols={cols} style={{ '--cols': cols } as CSSProperties}>
           {PLAY.map((p, i) => (
-            <li key={i} data-k={'g' + i} data-p={String(i)} className={`pg-tile${i === 0 && cols >= 3 ? ' big' : i === 1 && cols >= 3 ? ' tall' : cols === 4 && p.piece === 'fit' ? ' wide' : ''}`} data-play-host="">
-              <span className="pg-media"><Tile p={p} tall={i === 1 && cols >= 3} wide={cols === 4 && p.piece === 'fit'} /></span>
+            <li key={i} data-k={'g' + i} data-p={String(i)} className={`pg-tile${i === 0 && cols >= 3 ? ' big' : i === 1 && cols >= 3 ? ' tall' : (cols === 3 || cols === 6) && WIDE.includes(p.piece) ? ' wide' : ''}`} data-play-host="">
+              <span className="pg-media"><Tile p={p} tall={i === 1 && cols >= 3} wide={(cols === 3 || cols === 6) && WIDE.includes(p.piece)} /></span>
               <span className="card-pill">{p.name}</span>
-              <button type="button" className="pg-open" aria-label={`Open ${p.name}`} onClick={(e) => setOpen({ p, el: e.currentTarget.parentElement!.querySelector<HTMLElement>('.pg-media')! })} />
+              <button type="button" className="pg-open" aria-label={`Open ${p.name}`} onClick={(e) => show(p, e.currentTarget.parentElement!.querySelector<HTMLElement>('.pg-media')!)} />
             </li>
           ))}
         </ul>
@@ -246,7 +257,7 @@ export default function PlaygroundView() {
                       style={{ width: W, height: H }}
                       aria-label={p.name} aria-current={i === at ? 'true' : undefined} tabIndex={-1}
                       data-play-host=""
-                      onClick={(e) => { if (drag.current.moved) return; if (i === at) setOpen({ p, el: e.currentTarget }); else go(i); }}>
+                      onClick={(e) => { if (drag.current.moved) return; if (i === at) show(p, e.currentTarget); else go(i); }}>
                 <Tile p={p} />
               </button>
             ))}
@@ -254,7 +265,7 @@ export default function PlaygroundView() {
           <p className="pg-shelf__kind pg-in" data-dir={dir} key={'k' + at}>{PLAY[at].from}</p>
         </div>
       )}
-      {open && <Stage p={open.p} from={open.el} onClose={() => setOpen(null)} />}
+      {open && <Stage key={open.p.piece} p={open.p} from={open.el} bye={bye} onAsk={ask} onClose={() => { setOpen(null); setBye(false); document.title = 'Playground | Sanyam Sharma'; }} />}
     </div>
   );
 }

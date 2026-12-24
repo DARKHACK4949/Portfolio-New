@@ -12,7 +12,10 @@ export type PieceProps = {
   from?: HTMLElement | null;                    // the tile it was opened from
 };
 type Def = { C: ComponentType<PieceProps>; act?: string; dark?: boolean; app?: boolean }; // app: a screen of Pahad, on a phone
-const load = (f: () => Promise<{ default: ComponentType<PieceProps> }>) => dynamic(f, { ssr: false });
+const all: (() => Promise<unknown>)[] = [];
+const load = (f: () => Promise<{ default: ComponentType<PieceProps> }>) => { all.push(f); return dynamic(f, { ssr: false }); };
+/* once the page is quiet, fetch the ones on show so they open without a gap */
+export const warmUp = (n: number) => { const go = () => all.slice(0, n).reduce<Promise<unknown>>((a, f) => a.then(f).catch(() => {}), Promise.resolve()); if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2000); };
 
 export const PIECES: Record<Piece, Def> = {
   dial: { C: load(() => import('./Dial')), act: 'Now' },
@@ -26,6 +29,7 @@ export const PIECES: Record<Piece, Def> = {
   snooze: { C: load(() => import('./Snooze')), act: 'Bring them back' },
   looks: { C: load(() => import('./Looks')), act: 'Next' },
   closer: { C: load(() => import('./Closer')) },
+  glass: { C: load(() => import('./Glass')), act: 'Keep it clear' },
   pass: { C: load(() => import('./Pass')), act: 'Flip' },
   sos: { C: load(() => import('./Sos')) },
   brands: { C: load(() => import('./Brands')), act: 'Next' },
