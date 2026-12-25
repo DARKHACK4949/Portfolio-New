@@ -7,7 +7,7 @@ import PlayRing from '@/components/PlayRing';
 import Footer from '@/components/Footer';
 import Island from '@/components/Island';
 import Hero from '@/components/Hero';
-import Mark from '@/components/Mark';
+import { MarkLive, MarkPick } from '@/components/Mark';
 import Intro from '@/components/Intro';
 
 export const metadata: Metadata = { title: 'Opening (preview) | Sanyam Sharma', robots: { index: false, follow: false } };
@@ -18,7 +18,8 @@ export default function IntroPreview() {
       <script dangerouslySetInnerHTML={{ __html: INTRO_ALWAYS }} />
       <Intro />
       <div className="sheet">
-        <header className="logo-row"><a className="logo logo-m" href="/intro-preview" aria-label="Sanyam Sharma, home"><Mark /></a></header>
+        <header className="logo-row"><a className="logo logo-m" href="/intro-preview" aria-label="Sanyam Sharma, home"><MarkLive /></a></header>
+        <MarkPick />
         <main id="main">
           <Hero />
           <section className="work" id="work" aria-labelledby="work-h">

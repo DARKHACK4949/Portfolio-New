@@ -26,6 +26,26 @@ export function strand(r: ReturnType<typeof run>, [a, b]: P, w: (u: number) => n
   const s = r.filter((p) => p.u <= to); if (s.length < 2) return [];
   return [...s.map((p) => [p.x + p.nx * w(p.u) * a, p.y + p.ny * w(p.u) * a] as P), ...s.reverse().map((p) => [p.x + p.nx * w(p.u) * b, p.y + p.ny * w(p.u) * b] as P)];
 }
-const R = run(S), OUT = STRANDS.map((k) => strand(R, k, WIDTH)), all = OUT.flat(), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
-export const BOX = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
-export const PATH = OUT.map((o) => 'M' + o.map((p) => p.map((v) => v.toFixed(2)).join(' ')).join('L') + 'Z').join('');
+/* ---- the options being compared ---- */
+type U = (u: number) => number;
+export type Letter = { kind: 'letter'; pts: P[]; strands: P[]; w: U };
+export type Disc = { kind: 'disc'; pts: P[]; w: U; lines: number };
+export type Spec = (Letter | Disc) & { name: string };
+/* the river running through a circle: it enters over the ridge and leaves at your feet */
+const G: P[] = [[70, -7], [51, 7], [40.5, 20], [45, 34], [57, 45.5], [67, 57], [65, 71], [51, 83], [36, 94], [26, 113]];
+const C: P[] = [[74, 18], [60, 8], [44, 9], [33, 21], [37, 35], [51, 45], [66, 56], [69, 72], [57, 88], [28, 82]];
+export const MARKS: Spec[] = [
+  { name: 'River', kind: 'disc', pts: G, w: (u) => 3 + 19 * u ** 1.2, lines: 0 },
+  { name: 'River in layers', kind: 'disc', pts: G, w: (u) => 4 + 19 * u ** 1.2, lines: 9 },
+  { name: 'Three streams', kind: 'letter', pts: S, strands: STRANDS, w: WIDTH },
+  { name: 'Contours', kind: 'letter', pts: C, strands: [[-.5, -.235], [-.1325, .1325], [.235, .5]], w: () => 20 },
+  { name: 'One stroke', kind: 'letter', pts: S, strands: [[-.5, .5]], w: (u) => 3.6 + 17 * u ** 1.3 },
+];
+const str = (o: P[]) => 'M' + o.map((p) => p.map((v) => v.toFixed(2)).join(' ')).join('L') + 'Z';
+export const slices = (n: number) => { const h = 100 / (n - .4); return Array.from({ length: n }, (_, i) => [i * h, h * .6] as P); };
+export const boxOf = (m: Spec) => {
+  if (m.kind === 'disc') return { x: 0, y: 0, w: 100, h: 100 };
+  const all = m.strands.flatMap((k) => strand(run(m.pts), k, m.w)), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+};
+export const pathsOf = (m: Spec) => (m.kind === 'disc' ? [str(strand(run(m.pts), [-.5, .5], m.w))] : m.strands.map((k) => str(strand(run(m.pts), k, m.w))));
