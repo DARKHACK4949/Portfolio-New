@@ -117,7 +117,9 @@ export default function Hero() {
     addEventListener('scroll', scroll, { passive: true });
     addEventListener('resize', resize);
     const start = () => { if (!alive) return; build(); t0 = performance.now(); scroll(); kick(); hero.classList.add('ready'); const w = window as Window & { __siteReady?: boolean }; w.__siteReady = true; dispatchEvent(new Event('site:ready')); };
-    (document.fonts ? document.fonts.load('400 100px "Faculty Glyphic"').then(() => document.fonts.ready) : Promise.resolve()).then(start, start);
+    /* the opening plays first, when there is one */
+    const go = () => { if (root.classList.contains('intro-on')) addEventListener('intro:done', start, { once: true }); else start(); };
+    (document.fonts ? document.fonts.load('400 100px "Faculty Glyphic"').then(() => document.fonts.ready) : Promise.resolve()).then(go, go);
 
     return () => {
       alive = false; cancelAnimationFrame(raf); mo.disconnect();
