@@ -52,13 +52,13 @@ button{font:inherit;color:inherit}
 
 /* ---------- sheet and logo ---------- */
 .sheet{overflow-x:clip;position:relative;z-index:2;background:var(--bg);border-radius:0 0 40px 40px;padding-bottom:128px;box-shadow:0 1px 0 var(--line),0 24px 48px -32px var(--shade)}
-.logo-row{display:flex;justify-content:center;padding:24px 0 0}
-.logo{position:relative;font:400 18px/28px var(--g);letter-spacing:-.25px;text-decoration:none;color:var(--fg)}
+.logo-row{position:relative;z-index:1;pointer-events:none;display:flex;justify-content:center;padding:24px 0 0}
+.logo{pointer-events:auto;position:relative;font:400 18px/28px var(--g);letter-spacing:-.25px;text-decoration:none;color:var(--fg)}
 
 /* ---------- intro ---------- */
 .intro{padding-top:96px}
 /* hero: the old site's "Built in layers", one full screen under the logo */
-.hero{position:relative;height:calc(100svh - 52px);min-height:560px;overflow:hidden;cursor:default}
+.hero{position:relative;margin-top:-52px;height:100svh;min-height:612px;overflow:hidden;cursor:default}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the caption sits on the page's column, clear of the floating nav */
 .logo::after{content:"";position:absolute;inset:-10px -12px}
@@ -71,8 +71,8 @@ button{font:inherit;color:inherit}
 @media(max-width:700px){.hero-cap{flex-direction:column;align-items:flex-start;gap:16px}.hero-cap p.r{text-align:left}}
 @media(prefers-reduced-motion:reduce){.hero-cap{opacity:1;transition:none}}
 /* the smallest phones, and any phone held sideways: the word, the caption and the nav each keep their own space */
-@media(max-width:360px) and (max-height:640px){.hero{min-height:480px}.hero-cap{bottom:92px}.hero-cap p.r{display:none}}
-@media(max-height:500px) and (min-width:560px){.hero{min-height:300px}.hero-cap{bottom:72px}.hero-cap p.r{display:none}}
+@media(max-width:360px) and (max-height:640px){.hero{min-height:532px}.hero-cap{bottom:92px}.hero-cap p.r{display:none}}
+@media(max-height:500px) and (min-width:560px){.hero{min-height:352px}.hero-cap{bottom:72px}.hero-cap p.r{display:none}}
 @media(max-height:500px){.isl{bottom:calc(8px + env(safe-area-inset-bottom))}.isl-fade{height:64px}}
 .intro-t{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .intro-d{margin-top:8px;font:400 24px/36px var(--f);letter-spacing:-.4px;color:var(--muted)}
@@ -427,9 +427,5 @@ nav.isl{view-transition-name:nav-island}
 ::view-transition-new(nav-island){animation:none;mix-blend-mode:normal}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
-/* ---------- the opening, and the mark ---------- */
-.logo-m{line-height:0}.logo-m svg{display:block;height:36px;width:auto}
-.opn{display:none}
-.intro-on .opn{display:block;position:fixed;inset:0;z-index:999;background:var(--bg)}.intro-lift .opn{background:none}.intro-lift .logo-m{visibility:hidden}
+/* ---------- the opening ---------- */
 .intro-on,.intro-on body{overflow:hidden}
-.opn canvas{display:block;width:100%;height:100%}

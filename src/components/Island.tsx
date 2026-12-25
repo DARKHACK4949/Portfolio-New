@@ -82,7 +82,7 @@ export default function Island({ page }: { page: 'home' | Id | 'case' }) {
     };
     const w = window as Window & { __siteReady?: boolean };
     if (page !== 'home' || w.__siteReady) go(); else addEventListener('site:ready', go, { once: true });
-    timers.push(setTimeout(() => { if (!w.__siteReady) setEnter('done'); }, 4000)); // never leave the nav hidden
+    timers.push(setTimeout(() => { if (!w.__siteReady) setEnter('done'); }, document.documentElement.classList.contains('intro-on') ? 9000 : 4000)); // never leave the nav hidden
     return () => { timers.forEach(clearTimeout); removeEventListener('site:ready', go); };
   }, [page]);
 
