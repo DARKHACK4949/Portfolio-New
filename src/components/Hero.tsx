@@ -170,7 +170,7 @@ export default function Hero({ hello }: { hello?: boolean }) {
       };
       prev = t1; id = requestAnimationFrame(step);
     }
-    const go = () => { if (!alive) return; if (hello && root.classList.contains('intro-on')) greet(); else start(); };
+    const go = () => { if (!alive) return; if (!root.classList.contains('intro-on')) start(); else if (hello) greet(); else addEventListener('intro:done', () => { if (alive) start(true); }, { once: true }); };
     (document.fonts ? document.fonts.load('400 100px "Faculty Glyphic"').then(() => document.fonts.ready) : Promise.resolve()).then(go, go);
 
     return () => {
