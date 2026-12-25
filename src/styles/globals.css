@@ -330,7 +330,7 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .u-sig .ink{fill:currentColor}
 .u-sig mask path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
 .js .u-sig mask path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
-.js .u-sig.in mask path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset var(--d) cubic-bezier(.4,.1,.6,.9) var(--w),opacity s linear var(--w)}
+.js .u-sig.in mask path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset var(--d) cubic-bezier(.4,.1,.6,.9) var(--w),opacity 0s linear var(--w)}
 
 /* ---------- case study ---------- */
 .case-wrap{background:var(--ground);min-height:100vh;padding-top:24px}
