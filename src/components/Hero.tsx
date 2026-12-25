@@ -11,7 +11,7 @@ export default function Hero() {
     const cv = ref.current!, cx = cv.getContext('2d')!, hero = cv.parentElement!, root = document.documentElement;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    let settle = 0, W = 0, H = 0, dpr = 1, pitch = 7, t0 = 0, raf = 0, nowT = 0, alive = true;
+    let mid = false, settle = 0, W = 0, H = 0, dpr = 1, pitch = 7, t0 = 0, raf = 0, nowT = 0, alive = true;
     let rows: { y: number; segs: [number, number][] }[] = [];
     const ptr = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4, amp: 0, tamp: 0 };
     const rip: { x: number; y: number; t: number }[] = [];
@@ -67,7 +67,7 @@ export default function Hero() {
       cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); cx.lineWidth = 1;
       let building = false;
       for (let i = 0; i < n; i++) {
-        const r = rows[i], delay = (n - 1 - i) * (1100 / n), a = Math.min(1, Math.max(0, (el - delay) / 420));
+        const r = rows[i], delay = mid ? (Math.abs(r.y - H * 0.47) / (H * 0.53)) * 1000 : (n - 1 - i) * (1100 / n), a = Math.min(1, Math.max(0, (el - delay) / 420));
         if (a < 1) building = true;
         if (a <= 0) continue;
         /* scrolling away pulls the lines apart into courses of five and lifts them off */
@@ -118,7 +118,7 @@ export default function Hero() {
     addEventListener('resize', resize);
     const start = () => { if (!alive) return; build(); t0 = performance.now(); scroll(); kick(); hero.classList.add('ready'); const w = window as Window & { __siteReady?: boolean }; w.__siteReady = true; dispatchEvent(new Event('site:ready')); };
     /* the opening plays first, when there is one */
-    const go = () => { if (root.classList.contains('intro-on')) addEventListener('intro:done', start, { once: true }); else start(); };
+    const go = () => { if (root.classList.contains('intro-on')) addEventListener('intro:done', () => { mid = true; start(); }, { once: true }); else start(); };
     (document.fonts ? document.fonts.load('400 100px "Faculty Glyphic"').then(() => document.fonts.ready) : Promise.resolve()).then(go, go);
 
     return () => {

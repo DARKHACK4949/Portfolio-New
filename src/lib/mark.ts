@@ -1,17 +1,10 @@
-/* Sanyam's mark: an S standing on its layers. The opening builds the same S out of many thin ones, so both are drawn from here.
-   Points are in units where the S is about 90 wide, centred on 0,0. */
-export type P = [number, number];
-const GAP = 33, R = GAP / 2, TOP = -GAP, L = -14, RT = 14, A = -34, B = 34, W = 20, N = 22;
-const mid: P[] = [[B, TOP], [L, TOP]];
-for (let i = 1; i < N; i++) { const a = -Math.PI / 2 - (Math.PI * i) / N; mid.push([L + R * Math.cos(a), TOP + R + R * Math.sin(a)]); }
-mid.push([L, 0], [RT, 0]);
-for (let i = 1; i < N; i++) { const a = -Math.PI / 2 + (Math.PI * i) / N; mid.push([RT + R * Math.cos(a), R + R * Math.sin(a)]); }
-mid.push([RT, GAP], [A, GAP]);
-const side = (s: number) => mid.map((p, i) => { const a = mid[Math.max(0, i - 1)], b = mid[Math.min(mid.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - ((b[1] - a[1]) / l) * s, p[1] + ((b[0] - a[0]) / l) * s] as P; });
-export const FACE: P[] = [...side(W / 2), ...side(-W / 2).reverse()];
-/* how the finished mark is seen: the tilt, the turn, and how far apart its layers sit */
-export const TILT = 47 * Math.PI / 180, TURN = -27 * Math.PI / 180, STEP = 9.5, UNDER = 3, SEAM = 3.4;
-export const place = (tilt: number, turn: number, y = 0): P[] => { const c = Math.cos(turn), s = Math.sin(turn), k = Math.cos(tilt); return FACE.map(([x, v]) => [x * c - v * s, (x * s + v * c) * k + y]); };
-const all = [...place(TILT, TURN), ...place(TILT, TURN, UNDER * STEP)], xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
-export const BOX = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
-export const LAYERS = Array.from({ length: UNDER + 1 }, (_, i) => 'M' + place(TILT, TURN, i * STEP).map((p) => p.map((v) => v.toFixed(2)).join(' ')).join('L') + 'Z'); // top first
+/* Sanyam's mark: the S of the site's own typeface, cut by one line. Above it the letter is solid, the surface; below it the
+   letter is drawn in the hero's lines, what is underneath. Font units, y up, 1000 to the em. */
+export const GLYPH = 'M524 696 469 588H466Q459 616 438.5 644.0Q418 672 384.5 690.5Q351 709 302 709Q239 709 198.5 677.0Q158 645 158 592Q158 551 185.0 524.5Q212 498 255.0 477.5Q298 457 346 434Q397 410 443.0 378.5Q489 347 518.0 303.5Q547 260 547 199Q547 136 516.5 88.0Q486 40 429.5 13.0Q373 -14 294 -14Q232 -14 186.0 0.0Q140 14 108.5 33.5Q77 53 59.0 71.0Q41 89 35 97L102 206H105Q118 173 142.5 141.0Q167 109 204.5 87.5Q242 66 294 66Q359 66 400.5 103.5Q442 141 442 199Q442 258 402.0 293.5Q362 329 304 357Q262 378 218.5 398.5Q175 419 138.0 445.5Q101 472 78.0 508.0Q55 544 54 595Q53 651 84.0 694.5Q115 738 172.0 763.5Q229 789 304 789Q361 789 401.5 776.5Q442 764 468.0 746.5Q494 729 507.5 714.5Q521 700 524 696Z';
+export const MID = 387.5, BOLD = 40; // where the line cuts, and the weight added so the mark holds at small sizes
+export const CUT = { gap: 56, pitch: 107, thick: .6 }; // the finished mark
+export const NAME = { gap: 30, pitch: 50, thick: .46 }; // the same cut across the whole name, finer
+export const SPECK = 250; // the second strip starts here, so the tip of the lower stroke does not leave a stray dot
+export const BOX = { x: 14, y: -36, w: 554, h: 846 };
+/* the strips of letter that are kept: one tall one above the line, then thinner and thinner company below. [top, height], y up */
+export const strips = (c: typeof CUT, to = -260) => { const o: [number, number][] = []; for (let y = MID - c.gap / 2; y > to; y -= c.pitch) o.push([y, c.pitch * c.thick]); return o; };
