@@ -46,9 +46,12 @@ export default function Hero({ hello }: { hello?: boolean }) {
       }
       return out;
     }
+    /* on screens that are not exactly 1x or 2x, a line can fall between two pixels and look paler than the next one. Every line is
+       given a whole number of pixels and set on them, so they all weigh the same */
+    const thick = (w: number) => Math.max(1, Math.round(w * dpr)) / dpr, snap = (y: number, w: number) => (Math.round((y + 0.5) * dpr - (w * dpr) / 2) + (w * dpr) / 2) / dpr;
     function build() {
       dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight;
-      cv.width = W * dpr; cv.height = H * dpr;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       pitch = W < 700 ? 5 : W < 1100 ? 6 : 7;
       two = W < 760; const lines = two ? ['Built in', 'layers'] : ['Built in layers'], h = H - TOP;
       cx.font = font(100); const w = Math.max(...lines.map((l) => cx.measureText(l).width));
@@ -76,17 +79,17 @@ export default function Hero({ hello }: { hello?: boolean }) {
     function render(now: number) {
       nowT = now;
       const el = reduce ? 1e9 : now - t0, n = rows.length, dark = root.dataset.theme === 'dark', ink = dark ? '#E8EAEC' : '#15181B', faint = dark ? 'rgba(232,234,236,.07)' : 'rgba(21,24,27,.075)'; // the old site's exact colours
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); cx.lineWidth = 1;
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); const thin = thick(1), bold = thick(pitch > 6 ? 1.6 : 1.3); cx.lineWidth = thin;
       let building = false;
       for (let i = 0; i < n; i++) {
         const r = rows[i], delay = (n - 1 - i) * (1100 / n), a = Math.min(1, Math.max(0, (el - delay) / 420));
         if (a < 1) building = true;
         if (a <= 0) continue;
         /* scrolling away pulls the lines apart into courses of five and lifts them off */
-        const bc = (Math.floor(i / 5) * 5 + 2.5) * pitch, yy = r.y + (bc - mid) * settle * 0.9 - settle * H * 0.08 + 0.5;
+        const bc = (Math.floor(i / 5) * 5 + 2.5) * pitch, yy = r.y + (bc - mid) * settle * 0.9 - settle * H * 0.08, y1 = settle > 0 ? yy + 0.5 : snap(yy, thin), y2 = settle > 0 ? yy + 0.5 : snap(yy, bold);
         cx.globalAlpha = a * Math.max(0, 1 - settle * 1.4);
-        cx.strokeStyle = faint; cx.beginPath(); path(0, W, yy); cx.stroke();
-        if (r.segs.length) { cx.strokeStyle = ink; cx.lineWidth = pitch > 6 ? 1.6 : 1.3; cx.beginPath(); r.segs.forEach((s) => path(s[0], s[1], yy)); cx.stroke(); cx.lineWidth = 1; }
+        cx.strokeStyle = faint; cx.beginPath(); path(0, W, y1); cx.stroke();
+        if (r.segs.length) { cx.strokeStyle = ink; cx.lineWidth = bold; cx.beginPath(); r.segs.forEach((s) => path(s[0], s[1], y2)); cx.stroke(); cx.lineWidth = thin; }
       }
       cx.globalAlpha = 1;
       return building;
@@ -151,14 +154,14 @@ export default function Hero({ hello }: { hello?: boolean }) {
         const t = real - wait, dark = root.dataset.theme === 'dark', ink = dark ? '#E8EAEC' : '#15181B', faint = dark ? 'rgba(232,234,236,.07)' : 'rgba(21,24,27,.075)';
         cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
         const open = io(cl((t - turn - 150) / TURN)); // the hero's own lines come out from the middle
-        if (open > 0) { cx.lineWidth = 1; cx.strokeStyle = faint; for (const r of rows) { const a = cl((open * 1.35 * H * 0.55 - Math.abs(r.y - mid)) / 90); if (a <= 0) continue; cx.globalAlpha = a; cx.beginPath(); cx.moveTo(0, r.y + 0.5); cx.lineTo(W, r.y + 0.5); cx.stroke(); } }
-        cx.strokeStyle = ink; cx.lineWidth = pitch > 6 ? 1.6 : 1.3; cx.globalAlpha = 1;
+        if (open > 0) { const w = thick(1); cx.lineWidth = w; cx.strokeStyle = faint; for (const r of rows) { const a = cl((open * 1.35 * H * 0.55 - Math.abs(r.y - mid)) / 90); if (a <= 0) continue; cx.globalAlpha = a; cx.beginPath(); cx.moveTo(0, snap(r.y, w)); cx.lineTo(W, snap(r.y, w)); cx.stroke(); } }
+        const bold = thick(pitch > 6 ? 1.6 : 1.3); cx.strokeStyle = ink; cx.lineWidth = bold; cx.globalAlpha = 1;
         let k = go.findIndex((g, i) => t < g + (i === go.length - 1 ? TURN + 250 : MOVE + REST)); if (k < 0) k = go.length - 1;
         const P = flow[k], n = P.length, len = k === go.length - 1 ? TURN : MOVE;
         P.forEach((p, i) => {
           const u = io(cl((t - go[k] - (i / n) * len * 0.28) / (len * 0.72))); // the rows leave one after the other, from the top
           const a = k === 0 ? out(cl((t - ((n - 1 - i) / n) * 260) / 360)) : 1; if (a <= 0) return; // the first word builds from the bottom, as the hero does
-          const y = p.ya + (p.yb - p.ya) * u + 0.5; cx.globalAlpha = Math.min(1, a * 1.4); cx.beginPath();
+          const y = snap(p.ya + (p.yb - p.ya) * u, bold); cx.globalAlpha = Math.min(1, a * 1.4); cx.beginPath();
           p.a.forEach((s, j) => { const e = p.b[j], x0 = s[0] + (e[0] - s[0]) * u, x1 = s[1] + (e[1] - s[1]) * u, c = (x0 + x1) / 2; if (x1 - x0 < 0.4) return; cx.moveTo(c + (x0 - c) * a, y); cx.lineTo(c + (x1 - c) * a, y); });
           cx.stroke();
         });

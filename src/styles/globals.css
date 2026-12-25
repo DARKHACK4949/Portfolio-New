@@ -428,4 +428,4 @@ nav.isl{view-transition-name:nav-island}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* ---------- the opening ---------- */
-.intro-on,.intro-on body{overflow:hidden}
+.intro-on .isl,.intro-on .isl-fade{opacity:0!important;pointer-events:none}
