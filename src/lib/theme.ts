@@ -77,8 +77,10 @@ export function setTheme(t: 'light' | 'dark', at?: { x: number; y: number }) {
   const ms = 1100, lead = 64;
   const c = document.createElement('canvas');
   const dpr = Math.min(2, devicePixelRatio || 1);
-  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
-  Object.assign(c.style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh', zIndex: '2147483000', pointerEvents: 'none', viewTransitionName: 'theme-px' });
+  /* sized in pixels, not vh: on a phone 100vh is taller than the visible page, which stretched the pixels */
+  const vw = innerWidth, vh = innerHeight;
+  c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr);
+  Object.assign(c.style, { position: 'fixed', inset: '0', width: `${vw}px`, height: `${vh}px`, zIndex: '2147483000', pointerEvents: 'none', viewTransitionName: 'theme-px' });
   let bg = t === 'dark' ? '#0A0A0A' : '#FFFFFF';
   document.documentElement.classList.add('theme-fx');
   const vt = d.startViewTransition(() => {
@@ -88,8 +90,15 @@ export function setTheme(t: 'light' | 'dark', at?: { x: number; y: number }) {
   });
   vt.ready.then(() => {
     /* the solid circle runs on the exact same curve as the pixels, just behind them */
+    /* On a phone the transition's own box starts behind the address bar, while the canvas starts below it.
+       The browser places the canvas inside that box, so its position is the exact gap; the circle is moved by it. */
+    let ox = 0, oy = 0;
+    try {
+      const m = new DOMMatrixReadOnly(getComputedStyle(document.documentElement, '::view-transition-group(theme-px)').transform);
+      ox = m.m41 || 0; oy = m.m42 || 0;
+    } catch { /* no transform to read: the two boxes match */ }
     const N = 40, frames: Keyframe[] = [];
-    for (let i = 0; i <= N; i++) frames.push({ clipPath: `circle(${Math.max(0, ease(i / N) * (R + lead) - 0).toFixed(1)}px at ${x}px ${y}px)` });
+    for (let i = 0; i <= N; i++) frames.push({ clipPath: `circle(${Math.max(0, ease(i / N) * (R + lead) - 0).toFixed(1)}px at ${x + ox}px ${y + oy}px)` });
     const clip = document.documentElement.animate(frames, { duration: ms, easing: 'linear', fill: 'forwards', pseudoElement: '::view-transition-new(root)' });
     clip.pause(); clip.currentTime = 0;
     ring(x, y, R, ms, t === 'dark', c, bg, clip);
