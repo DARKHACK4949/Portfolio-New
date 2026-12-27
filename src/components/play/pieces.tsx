@@ -31,13 +31,6 @@ export const PIECES: Record<Piece, Def> = {
   looks: { C: load(() => import('./Looks')), act: 'Next' },
   closer: { C: load(() => import('./Closer')) },
   glass: { C: load(() => import('./Glass')), act: 'Keep it clear' },
-  pass: { C: load(() => import('./Pass')), act: 'Flip' },
-  sos: { C: load(() => import('./Sos')) },
-  brands: { C: load(() => import('./Brands')), act: 'Next' },
-  lead: { C: load(() => import('./Lead')) },
-  lift: { C: load(() => import('./LiftPad')) },
-  paper: { C: load(() => import('./Paper')), act: 'New note' },
-  cord: { C: load(() => import('./Cord')), dark: true },
 };
 
 export function Still({ p, tall, wide, now, wait }: { p: Piece; tall?: boolean; wide?: boolean; now?: boolean; wait?: boolean }) {

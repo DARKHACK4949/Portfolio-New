@@ -43,7 +43,7 @@ export const CHAPTERS: Chapter[] = [
 
 /* Playground: twelve small ideas, each one answering a single everyday problem. All of them can be played with.
    The home page ring steps through them five at a time, so if the number changes keep it off multiples of 5. */
-export type Piece = 'dial' | 'weight' | 'ahead' | 'peek' | 'undo' | 'split' | 'fit' | 'shade' | 'snooze' | 'looks' | 'closer' | 'glass' | 'pass' | 'sos' | 'brands' | 'lead' | 'lift' | 'paper' | 'cord';
+export type Piece = 'dial' | 'weight' | 'ahead' | 'peek' | 'undo' | 'split' | 'fit' | 'shade' | 'snooze' | 'looks' | 'closer' | 'glass';
 export type Play = { name: string; from: string; piece: Piece };
 
 export const PLAY: Play[] = [
