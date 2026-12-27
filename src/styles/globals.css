@@ -396,6 +396,16 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .pr-t{-webkit-user-drag:none;user-select:none}
 .pr-pin{padding-bottom:96px;box-sizing:border-box}.pr-go{margin-top:48px;z-index:1100;flex:none}
 @media(max-width:700px){.pr-w a{font-size:calc(var(--wf,1) * 40px)}}
+/* phones: the drum. The word stands above it, the name of the piece at the front under it */
+.pr-cap{display:none}
+@media (max-width:699px) and (min-height:480px) and (orientation:portrait){
+  .pr-pin{height:100svh}
+  .pr-stage{margin-top:108px;height:var(--sh,440px)}
+  .pr-w{inset:auto 0 calc(100% + 20px);display:block;text-align:center}.pr-w a{display:inline-block;font-size:44px;line-height:56px;padding:0}
+  .pr-t,.pr-t.in{transition:none;border-radius:18px}.pr-t.in{opacity:var(--o,1)}
+  .pr-cap{display:flex;justify-content:center;gap:8px;margin-top:20px;font:400 16px/24px var(--f);letter-spacing:-.2px;color:var(--muted)}.pr-cap b{font-weight:400;color:var(--fg)}
+  .pr-go{margin-top:20px}
+}
 
 /* phones: the big gaps step down one notch */
 @media(max-width:700px){
