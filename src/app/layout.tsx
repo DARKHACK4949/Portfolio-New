@@ -11,8 +11,9 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
-/* the saved theme, or the system one, before anything paints */
-const THEME = `try{if(sessionStorage.getItem('isl-in')==='1'&&(performance.getEntriesByType('navigation')[0]||{}).type!=='reload')document.documentElement.classList.add('isl-seen')}catch(x){}addEventListener('pagereveal',function(e){try{if(e.viewTransition&&window.navigation&&navigation.activation&&navigation.activation.navigationType==='traverse')e.viewTransition.types.add('back')}catch(x){}});{let s=null;try{s=localStorage.getItem('theme')}catch(e){}document.documentElement.setAttribute('data-theme',s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}`;
+/* the saved theme, or the system one, before anything paints. A project opened over the page takes the page's theme: inside a frame the
+   browser reports the frame's own colour scheme instead of the system's */
+const THEME = `try{if(sessionStorage.getItem('isl-in')==='1'&&(performance.getEntriesByType('navigation')[0]||{}).type!=='reload')document.documentElement.classList.add('isl-seen')}catch(x){}addEventListener('pagereveal',function(e){try{if(e.viewTransition&&window.navigation&&navigation.activation&&navigation.activation.navigationType==='traverse')e.viewTransition.types.add('back')}catch(x){}});{let s=null;try{if(self!==top){s=parent.document.documentElement.getAttribute('data-theme');addEventListener('storage',function(e){if(e.key==='theme'&&e.newValue)document.documentElement.setAttribute('data-theme',e.newValue)})}}catch(e){}try{s=s||localStorage.getItem('theme')}catch(e){}document.documentElement.setAttribute('data-theme',s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
