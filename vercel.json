@@ -27,5 +27,27 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/project/massaed",
+      "destination": "/work/sline-services",
+      "permanent": true
+    },
+    {
+      "source": "/project/arcgrow",
+      "destination": "/work/arcgrow",
+      "permanent": true
+    },
+    {
+      "source": "/project/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/work/tathasthu",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }
