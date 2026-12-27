@@ -5,10 +5,14 @@ import CaseSheet from '@/components/CaseSheet';
 import Footer from '@/components/Footer';
 import Island from '@/components/Island';
 import Hero from '@/components/Hero';
+import Opening from '@/components/Opening';
+import { INTRO } from '@/lib/intro';
 
 export default function Home() {
   return (
     <div className="home">
+      <script dangerouslySetInnerHTML={{ __html: INTRO }} />
+      <Opening />
       <div className="sheet">
         <header className="logo-row"><a className="logo" href="/" aria-label="Sanyam Sharma, home">Sanyam Sharma</a></header>
         <main id="main">

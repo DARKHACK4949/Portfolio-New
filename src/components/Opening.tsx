@@ -1,8 +1,9 @@
 'use client';
-/* An opening to compare. Sanyam's two names stand in the middle; a window opens between them and pushes them apart, and changes shape
+/* The opening of the home page (see lib/intro for when it plays). Sanyam's two names stand in the middle; a window opens between them and pushes them apart, and changes shape
    with every photo from home. It closes, the names meet, and together they glide up to be the title at the top of the page while the
    hero draws itself below. Any click, key or scroll skips it. */
 import { useEffect, useRef } from 'react';
+import { SHOOT } from '@/lib/intro';
 
 const SHOTS: [string, number, string][] = [['orchard', 4 / 3, '50% 60%'], ['flags', 3 / 4, '40% 50%'], ['village', 4 / 5, '50% 90%'], ['me', 4 / 5, '50% 25%'], ['clouds', 3 / 2, '50% 90%'], ['valley', 2 / 3, '50% 60%'], ['ridge', 4 / 3, '50% 75%']];
 const FIRST = 620, EACH = 230, CLOSE = FIRST + EACH * SHOTS.length + 150, MEET = CLOSE + 520, FLY = MEET + 90, END = FLY + 780;
@@ -19,7 +20,7 @@ export default function Opening() {
     let raf = 0, t0 = 0, prev = 0, over = false, live = true, told = false, W = 0, H = 0, F = 0, a = 0, b = 0, sp = 0, unit = 0;
     let head = { x1: 0, x2: 0, y: 0, k: 1 }; const s = { w: 0, h: 0, vw: 0, vh: 0 };
     const tell = () => { if (!told) { told = true; dispatchEvent(new Event('intro:done')); } }; // the hero draws itself under the photo
-    const done = () => { if (over) return; over = true; cancelAnimationFrame(raf); ac.abort(); tell(); el.style.display = 'none'; try { sessionStorage.setItem('intro', '1'); } catch { /* storage off */ } root.classList.remove('intro-on'); };
+    const done = () => { if (over) return; over = true; cancelAnimationFrame(raf); ac.abort(); tell(); el.style.display = 'none'; root.classList.remove('intro-on'); };
     ['pointerdown', 'keydown', 'wheel', 'touchmove', 'resize'].forEach((e) => addEventListener(e, done, o));
     const measure = () => {
       W = root.clientWidth; H = innerHeight; F = Math.min(48, W * .07); el.style.setProperty('--f', `${F}px`); unit = Math.min(188, W * .29, H * .3);
@@ -40,8 +41,8 @@ export default function Opening() {
         el2.style.transform = `translate(${x}px,${y}px) translateY(-50%) scale(${k})`; el2.style.opacity = String(e); el2.style.filter = e < 1 ? `blur(${(1 - e) * 10}px)` : ''; });
       if (t >= END) done(); else raf = requestAnimationFrame(frame);
     };
-    const load = pics.map((p) => (p as HTMLImageElement).decode().catch(() => {}));
-    Promise.race([Promise.all([...load, document.fonts.load('400 40px "Faculty Glyphic"')]), new Promise((r) => setTimeout(r, 3500))]).then(() => {
+    const load = (pics as HTMLImageElement[]).map((p) => { if (!p.src) p.src = p.dataset.src!; return p; }).map((p) => p.decode().catch(() => {}));
+    Promise.race([Promise.all([...load, document.fonts.load('400 40px "Faculty Glyphic"')]), new Promise((r) => setTimeout(r, 2200))]).then(() => {
       if (over || !live) return; if ((pics as HTMLImageElement[]).some((p) => !p.naturalWidth)) return done(); // a photo is missing: no opening is better than a broken one
       measure(); t0 = prev = performance.now(); raf = requestAnimationFrame(frame);
     });
@@ -50,8 +51,9 @@ export default function Opening() {
   return (
     <div className="op" ref={box} aria-hidden="true">
       <div className="op-bg" />
-      <div className="op-win">{SHOTS.map(([n, , pos]) => <img key={n} src={`/media/open/${n}.webp`} alt="" style={{ objectPosition: pos }} />)}</div>
+      <div className="op-win">{SHOTS.map(([n, , pos]) => <img key={n} data-src={`/media/open/${n}.webp`} alt="" suppressHydrationWarning style={{ objectPosition: pos }} />)}</div>
       <span className="op-w">Sanyam</span><span className="op-w">Sharma</span>
+      <script dangerouslySetInnerHTML={{ __html: SHOOT }} />
     </div>
   );
 }
