@@ -8,6 +8,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { PLAY } from '@/data/chapters';
 import { slugOf } from '@/data/notes';
+import { useLater } from '@/lib/later';
 import { Still } from '@/components/play/pieces';
 import '@/components/play/play.css';
 
@@ -77,7 +78,7 @@ function wheel(el: HTMLDivElement, root: HTMLDivElement) {
     if (Math.round(o)) { e.preventDefault(); e.stopPropagation(); user(); rest(); go(Math.round(o)); }
   };
   const rs = () => { size(); paint(); };
-  size(); paint(); tiles.forEach((t) => { const im = [...t.querySelectorAll('img')]; Promise.all(im.map((x) => x.decode().catch(() => {}))).then(() => t.classList.add('in')); });
+  size(); paint();
   look(); addEventListener('scroll', scroll, { passive: true }); addEventListener('resize', rs);
   pin.addEventListener('pointerdown', down); pin.addEventListener('pointermove', move); pin.addEventListener('pointerup', up); pin.addEventListener('pointercancel', up); pin.addEventListener('click', click, true);
   return () => {
@@ -112,8 +113,6 @@ function ring(el: HTMLDivElement, root: HTMLDivElement) {
       const z = String(Math.round((c + 1) * 400)); if (tile.style.zIndex !== z) tile.style.zIndex = z;
     });
     size(); paint();
-    /* a tile shows itself once its picture is ready to draw, so none of them pop in half way round */
-    tiles.forEach((tile, i) => { const im = [...tile.querySelectorAll('img')]; Promise.all(im.map((x) => x.decode().catch(() => {}))).then(() => setTimeout(() => tile.classList.add('in'), i * 40)); });
     const rs = () => { size(); paint(); };
     addEventListener('resize', rs);
     if (still) return () => removeEventListener('resize', rs);
@@ -184,6 +183,13 @@ export default function PlayRing() {
     set(); m.addEventListener('change', set);
     return () => { m.removeEventListener('change', set); off(); };
   }, []);
+  /* a tile shows itself once its picture is ready to draw, so none of them pop in half way round */
+  const later = useLater();
+  useEffect(() => {
+    if (!later) return; let live = true;
+    stage.current!.querySelectorAll<HTMLElement>('.pr-t').forEach((t, i) => { Promise.all([...t.querySelectorAll('img')].map((x) => x.decode().catch(() => {}))).then(() => setTimeout(() => { if (live) t.classList.add('in'); }, i * 40)); });
+    return () => { live = false; };
+  }, [later]);
 
   return (
     <div className="pr" ref={sec}>
@@ -192,7 +198,7 @@ export default function PlayRing() {
           {TILES.map((p, i) => (
             <a key={i} href={`/playground/${slugOf(p)}`} className={`pr-t `} tabIndex={-1} aria-hidden="true"
                draggable={false} style={{ '--ar': 3 / 2 } as CSSProperties}>
-              <Still p={p.piece} now />
+              <Still p={p.piece} now wait={!later} />
             </a>
           ))}
           <h2 className="pr-w" id="play-h"><a href="/playground">Playground</a></h2>

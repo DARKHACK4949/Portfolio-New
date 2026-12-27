@@ -51,7 +51,7 @@ export default function Opening() {
   return (
     <div className="op" ref={box} aria-hidden="true">
       <div className="op-bg" />
-      <div className="op-win">{SHOTS.map(([n, , pos]) => <img key={n} data-src={`/media/open/${n}.webp`} alt="" suppressHydrationWarning style={{ objectPosition: pos }} />)}</div>
+      <div className="op-win">{SHOTS.map(([n, , pos]) => <img key={n} data-src={`/media/open/${n}.webp`} alt="" fetchPriority="high" suppressHydrationWarning style={{ objectPosition: pos }} />)}</div>
       <span className="op-w">Sanyam</span><span className="op-w">Sharma</span>
       <script dangerouslySetInnerHTML={{ __html: SHOOT }} />
     </div>

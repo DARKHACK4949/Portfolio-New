@@ -396,6 +396,8 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .pr-t{-webkit-user-drag:none;user-select:none}
 .pr-pin{padding-bottom:96px;box-sizing:border-box}.pr-go{margin-top:48px;z-index:1100;flex:none}
 @media(max-width:700px){.pr-w a{font-size:calc(var(--wf,1) * 40px)}}
+/* the page arrives laid out for a laptop; on a phone the grid is one or two across from the very first paint */
+@media(max-width:699px){.pg-wall:not([data-cols="1"]):not([data-cols="2"]){grid-template-columns:minmax(0,1fr)}.pg-wall:not([data-cols="1"]):not([data-cols="2"]) .pg-tile{grid-area:auto!important;aspect-ratio:3/2!important}}
 /* phones: the drum. The word stands above it, the name of the piece at the front under it */
 .pr-cap{display:none}
 @media (max-width:699px) and (min-height:480px) and (orientation:portrait){

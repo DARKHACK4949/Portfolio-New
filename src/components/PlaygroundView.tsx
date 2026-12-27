@@ -35,7 +35,7 @@ export default function PlaygroundView({ start }: { start?: string }) {
   const snap = useRef<{ kind: 'flip' | 'morph'; m: Snap } | null>(null);
   const still = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => { // before the first paint, so the films asked for are the ones this screen shows
     still.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
     try { const v = localStorage.getItem('pg-view'); if (v === 'grid' || v === 'shelf') setView(v); const cs = localStorage.getItem('pg-cols'); if (cs !== null && +cs >= 0 && +cs < 5) setTickL(+cs); if (localStorage.getItem('pg-cols-s') === '1') setTickS(1); } catch { /* storage off */ }
     const f = () => { const w = document.documentElement.clientWidth; setNarrow(w < 700); setW(Math.round(w < 700 ? Math.max(220, Math.min(420, w - 72, (innerHeight - 330) / 1.25)) : Math.max(260, Math.min(640, w * (w < 1100 ? 0.46 : 0.36), (innerHeight - 300) * 1.48)))); };

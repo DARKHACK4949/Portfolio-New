@@ -16,7 +16,7 @@ const all: (() => Promise<unknown>)[] = [];
 const load = (f: () => Promise<{ default: ComponentType<PieceProps> }>) => { all.push(f); return dynamic(f, { ssr: false }); };
 /* once the page is quiet, fetch the ones on show so they open without a gap */
 export const fetchOpen = (k: Piece) => { new Image().src = `/media/play/open/${k}${innerWidth <= 700 ? '-m' : ''}.webp`; };
-export const warmUp = (names: Piece[]) => { const n = names.length, go = () => { names.forEach(fetchOpen); return all.slice(0, n).reduce<Promise<unknown>>((a, f) => a.then(f).catch(() => {}), Promise.resolve()); }; if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2000); };
+export const warmUp = (names: Piece[]) => { const n = names.length, go = () => { if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return; names.forEach(fetchOpen); return all.slice(0, n).reduce<Promise<unknown>>((a, f) => a.then(f).catch(() => {}), Promise.resolve()); }; const idle = () => { if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500); }; if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); };
 
 export const PIECES: Record<Piece, Def> = {
   dial: { C: load(() => import('./Dial')), act: 'Now' },
@@ -40,8 +40,9 @@ export const PIECES: Record<Piece, Def> = {
   cord: { C: load(() => import('./Cord')), dark: true },
 };
 
-export function Still({ p, tall, wide, now }: { p: Piece; tall?: boolean; wide?: boolean; now?: boolean }) {
+export function Still({ p, tall, wide, now, wait }: { p: Piece; tall?: boolean; wide?: boolean; now?: boolean; wait?: boolean }) {
   const src = (d = '') => `/media/play/${p}${tall ? '-tall' : wide ? '-wide' : ''}${d}.webp`;
+  if (wait) return null;
   return <>
     <img className={`still${PIECES[p].dark ? ' day' : ''}`} src={src()} alt="" loading={now ? 'eager' : 'lazy'} decoding="async" draggable={false} />
     {PIECES[p].dark && <img className="still night" src={src('-dark')} alt="" loading={now ? 'eager' : 'lazy'} decoding="async" draggable={false} />}

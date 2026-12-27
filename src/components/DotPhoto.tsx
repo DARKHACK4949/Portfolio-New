@@ -49,5 +49,5 @@ export default function DotPhoto({ src, pos, on }: { src: string; pos: string; o
   }, [src, pos]);
   const was = useRef(on);
   useEffect(() => { if (was.current === on) return; was.current = on; api.current?.(on); }, [on]);
-  return <><img ref={im} src={src} alt="" style={{ objectPosition: pos }} draggable={false} decoding="async" /><canvas ref={cv} className="px" aria-hidden="true" /></>;
+  return <><img ref={im} fetchPriority={on ? "high" : undefined} src={src} alt="" style={{ objectPosition: pos }} draggable={false} decoding="async" /><canvas ref={cv} className="px" aria-hidden="true" /></>;
 }
