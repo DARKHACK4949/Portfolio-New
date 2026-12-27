@@ -12,6 +12,10 @@ import FilmButton from '@/components/FilmButton';
 /* Inside the homepage sheet: the sheet supplies the chrome, so the page hands home links and Esc back to it. */
 const IN_SHEET = `{if(self!==top&&/[?&]sheet/.test(location.search)){document.documentElement.classList.add('in-sheet');const say=m=>parent.postMessage(m,location.origin);addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.isl.open,dialog[open]'))say({sheet:'close'})});document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank')return;const h=a.getAttribute('href');if(h==='/'||h.startsWith('/#')){e.preventDefault();say(h==='/'||h==='/#top'?{sheet:'close'}:{sheet:'home',to:h})}else if(h.startsWith('/work/')&&!h.includes('?')){e.preventDefault();location.replace(h+'?sheet')}else if(h==='/playground'||h==='/about'){e.preventDefault();top.location.href=h}})}}`;
 
+/* Opened straight from a link, or refreshed: go to the home page and let the project rise over it, with its grabber and its cross.
+   Search engines, and anyone without scripts, get this page as it is. ?full keeps it as a plain page. */
+const TO_SHEET = `if(self===top&&!/[?&](sheet|full)/.test(location.search)&&!/bot|crawl|spider|preview|lighthouse/i.test(navigator.userAgent)){var m=location.pathname.match(/^\\/work\\/([a-z0-9-]+)/);if(m){document.documentElement.style.visibility='hidden';location.replace('/?project='+m[1])}}`;
+
 export function generateStaticParams() { return ORDER.map((slug) => ({ slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -45,6 +49,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const i = ORDER.indexOf(slug), nextSlug = ORDER[(i + 1) % ORDER.length], next = CASES[nextSlug];
   return (
     <div className="case-wrap">
+      <script dangerouslySetInnerHTML={{ __html: TO_SHEET }} />
       <script dangerouslySetInnerHTML={{ __html: IN_SHEET }} />
       <div className="sheet case-sheet">
         <main id="main" className="case col">

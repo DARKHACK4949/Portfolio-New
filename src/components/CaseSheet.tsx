@@ -41,11 +41,11 @@ export default function CaseSheet() {
     };
     const prefetch = (href: string) => { if (warm === href || st.current.open) return; load(href); };
 
-    const open = (a: HTMLAnchorElement) => {
+    const open = (a: HTMLAnchorElement) => openAt(a.getAttribute('href')!, a.getAttribute('aria-label')?.split(',')[0] || 'Case study', a);
+    const openAt = (href: string, label: string, card: HTMLElement | null) => {
       const s = st.current;
       if (s.open || s.busy) return;
-      const href = a.getAttribute('href')!;
-      s.open = true; s.card = a; setName(a.getAttribute('aria-label')?.split(',')[0] || 'Case study');
+      s.open = true; s.card = card; setName(label);
       if (warm !== href) load(href);
       history.pushState({ sheet: href }, '', href); s.pushed = true;
       (window as W).__lenis?.stop();
@@ -111,7 +111,12 @@ export default function CaseSheet() {
     addEventListener('keydown', onKey);
     addEventListener('message', onMsg);
 
+    /* someone followed a link to a project: the home page is under it, and the project rises over it like any other time */
+    const to = new URLSearchParams(location.search).get('project'); let late = 0;
+    if (to && /^[a-z0-9-]+$/.test(to)) { history.replaceState(null, '', '/'); load(`/work/${to}`); late = window.setTimeout(() => openAt(`/work/${to}`, 'Case study', null), 320); }
+
     return () => {
+      clearTimeout(late);
       document.removeEventListener('click', onClick);
       document.removeEventListener('pointerover', onOver);
       document.removeEventListener('focusin', onOver);
