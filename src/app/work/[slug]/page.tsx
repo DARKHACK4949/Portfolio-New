@@ -2,9 +2,11 @@ import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CASES, ORDER, type CaseStudy, type Media } from '@/data/cases';
+import { CHAPTERS } from '@/data/chapters';
 import Island from '@/components/Island';
 import Footer from '@/components/Footer';
 import { Screen, Trio } from '@/components/Figs';
+import HeroFilm from '@/components/HeroFilm';
 import FilmButton from '@/components/FilmButton';
 
 /* Inside the homepage sheet: the sheet supplies the chrome, so the page hands home links and Esc back to it. */
@@ -28,7 +30,9 @@ function Fig({ m, name }: { m: Media; name: string }) {
   return <figure className="fig"><div className="fig-slot">{name}</div><figcaption>{m.cap}</figcaption></figure>;
 }
 
-function Hero({ c }: { c: CaseStudy }) {
+function Hero({ c, slug }: { c: CaseStudy; slug: string }) {
+  const film = CHAPTERS.flatMap((x) => x.slides).find((x) => x.slug === slug)?.film; // the same film its card plays on the home page
+  if (film) return <HeroFilm src={`/media/films/${film}`} name={c.title || c.n} />;
   if (!c.mac) return <figure className="hero-m">{c.cover ? <img src={c.cover} alt="" decoding="async" fetchPriority="high" /> : null}</figure>;
   /* the devices stand in a lit space in the project's own colour, with room around them */
   return <figure className="hero-m set" data-duo={c.phone ? '' : undefined} style={{ '--tint': c.tint } as CSSProperties}><img className="mac" src={c.mac} alt="" decoding="async" fetchPriority="high" />{c.phone && <img className="pho" src={c.phone} alt="" decoding="async" />}</figure>;
@@ -46,7 +50,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         <main id="main" className="case col">
           <h1 className="h">{c.title || c.n}</h1>
           <p className="case-by">{c.tag || `Case study · ${c.k}`}</p>
-          <Hero c={c} />
+          <Hero c={c} slug={slug} />
           {(c.film || c.link) && <div className="hero-acts">
             {c.film && <FilmButton src={c.film} />}
             {c.link && <a className="film-btn" href={c.link[0]} target="_blank" rel="noopener">{c.link[1]}<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M6 14l8-8M7.5 6H14v6.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg></a>}

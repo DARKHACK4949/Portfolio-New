@@ -339,6 +339,10 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .case-by{margin-top:8px;color:var(--muted)}
 .hero-m{margin-top:32px;border-radius:16px;overflow:hidden;background:var(--asset)}
 .hero-m img{width:100%;height:auto}
+.hero-m.mov{position:relative;aspect-ratio:16/9;border-radius:24px}.hero-m.mov img,.hero-m.mov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mov-b{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:12px;bottom:12px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(20,20,24,.56);color:#fff;opacity:0;transition:opacity .2s var(--e-out)}.mov-b::after{content:"";position:absolute;inset:-6px}
+.mov-b:focus-visible{outline:2px solid #fff;outline-offset:2px}.hero-m.mov:hover .mov-b,.mov-b:focus-visible,.mov-b[data-off]{opacity:1}@media(hover:none){.mov-b{opacity:.8}}
+@media(max-width:700px){.hero-m.mov{border-radius:20px}}
 .hero-m.set{--a:var(--tint);--b:color-mix(in oklab,var(--tint) 84%,#4b4f63);position:relative;aspect-ratio:3/2;border-radius:24px;background:radial-gradient(90% 80% at 30% 12%,color-mix(in oklab,var(--a) 40%,#fff),transparent 70%),linear-gradient(168deg,var(--a) 30%,var(--b))}
 :root[data-theme=dark] .hero-m.set{--a:color-mix(in oklab,var(--tint) 26%,#14151a);--b:color-mix(in oklab,var(--tint) 9%,#0c0d10);background:radial-gradient(90% 80% at 30% 12%,color-mix(in oklab,var(--tint) 40%,#16171c),transparent 70%),linear-gradient(168deg,var(--a) 30%,var(--b))}
 .hero-m .mac{position:absolute;left:50%;top:50%;width:82%;translate:-50% -50%;filter:drop-shadow(0 18px 22px rgba(18,20,34,.26))}.hero-m[data-duo] .mac{left:46%;top:47%;width:80%}
@@ -432,4 +436,4 @@ nav.isl{view-transition-name:nav-island}
 .op{display:none}.intro-on .op{display:block;position:fixed;inset:0;z-index:90;overflow:hidden}.intro-on .op~.sheet .logo{visibility:hidden}
 .op-bg{position:absolute;inset:0;background:var(--bg)}
 .op-win{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;will-change:transform,width,height}.op-win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
-.op-w{position:absolute;left:0;top:0;opacity:0;font:400 var(--f,48px)/1.2 var(--g);letter-spacing:-.014em;white-space:nowrap;transform-origin:0 50%;will-change:transform}
+.op-w{color:var(--fg);position:absolute;left:0;top:0;opacity:0;font:400 var(--f,48px)/1.2 var(--g);letter-spacing:-.014em;white-space:nowrap;transform-origin:0 50%;will-change:transform}
