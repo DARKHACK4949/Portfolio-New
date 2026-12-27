@@ -64,8 +64,8 @@ export const CASES: Record<string, CaseStudy> = {
   {label:'Underneath',h:'One design system under almost every screen',b:'I built the system alongside the product. **Almost every screen is made from it**, so a change to one token carries through everywhere it\'s used.',demo:'layers',cap:'Pull the layers apart, then switch the theme and watch one token change the button'},
   {label:'On mobile',h:'The field side, sized for a phone',b:'Sales, team view, shipments, payments and the elevator catalogue. **The same product, for people who aren\'t at a desk.**',
    media:[{t:'phones',img:'/media/case/trio-1.webp',src:['/media/case/sline_sales_mobile_01.webp','/media/case/sline_sales_mobile_05.webp','/media/case/sline_sales_mobile_04.webp'],cap:'Sales home, shipment tracking and payment milestones'}]},
-  {label:'Where it stands',h:'In use at Sline Elevator',b:'Internal tools are still real products. Here\'s where this one is today.',
-   done:[['In use','inside Sline Elevator, and working well'],['Shown','at industry exhibitions and summits, including Chicago and China'],['Launch film','made by me, for its launch']]}
+  {label:'Where it stands',h:'In use at Sline Elevator',b:'Sline Sales was built for one company, around how it sells. Its team uses it in their own work. I don\'t have usage numbers, so there are none here.',
+   done:[['In use','inside Sline Elevator, by its own team'],['Shown','at industry exhibitions and summits, including Chicago and China'],['Launch film','made by me, for its launch']]}
  ],
  mac:'/media/dev/sline-sales-mac.webp',phone:'/media/dev/sline-sales-iphone.webp',n:'Sline Sales',k:'Elevator sales and delivery',y:'2026',tint:'#DFE5EE',cover:'/media/cover-sales.webp',
  one:'An elevator business runs from a first phone call to a lift running in someone\'s building, months later. Sline Sales holds that whole stretch in one place: leads, quotes, payment milestones, shipments from factory to site and the team doing the work.',
