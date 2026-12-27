@@ -321,6 +321,7 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .about-t p{margin-top:16px;color:var(--muted)}
 .about-t p b{font-weight:400;color:var(--fg)}
 .about-t h2.h{margin-top:64px}
+.h-row{display:flex;justify-content:space-between;align-items:baseline}.cv{position:relative;font:400 16px/28px var(--f);letter-spacing:-.2px;text-decoration:none;color:var(--muted);transition:color .2s}.cv::after{content:"";position:absolute;inset:-10px -12px}.cv:active{color:var(--fg)}@media(hover:hover){.cv:hover{color:var(--fg)}}
 .rows{list-style:none;margin-top:16px}
 .rows li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted)}
 .rows li span:last-child{color:var(--faint);white-space:nowrap}
