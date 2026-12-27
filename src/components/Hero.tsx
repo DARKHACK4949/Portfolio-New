@@ -56,9 +56,9 @@ export default function Hero({ hello }: { hello?: boolean }) {
       two = W < 760; const lines = two ? ['Built in', 'layers'] : ['Built in layers'], h = H - TOP;
       cx.font = font(100); const w = Math.max(...lines.map((l) => cx.measureText(l).width));
       const col = hero.querySelector<HTMLElement>('.hero-cap')!.getBoundingClientRect().width; // the caption's column, so the words and the caption share both edges
-      fs = Math.min((100 * col) / w, h * (two ? 0.26 : 0.34)); mid = TOP + h * 0.47;
+      fs = Math.min((100 * col) / w, h * (two ? 0.26 : 0.34)); mid = TOP + h * (two ? 0.4 : 0.47);
       const lh = fs * 0.92, base = mid - (lh * lines.length) / 2 + fs * 0.74;
-      rows = read((g) => { g.font = font(fs); lines.forEach((l, i) => g.fillText(l, W / 2, base + i * lh)); });
+      rows = read((g) => { g.font = font(fs); if (two) g.textAlign = 'left'; const x0 = (W - col) / 2; lines.forEach((l, i) => g.fillText(l, two ? x0 + g.measureText(l).actualBoundingBoxLeft : W / 2, base + i * lh)); }); // phones: both lines start on the caption's left edge
     }
     function disp(x: number, y: number) {
       let o = 0;
