@@ -377,9 +377,9 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .lost{padding-top:96px}.lost p{margin-top:16px;color:var(--muted);max-width:44ch}.lost .hero-acts{margin-top:24px}
 .fig-slot{aspect-ratio:16/9;display:grid;place-items:center;color:var(--faint)}
 /* Blast Radius: the three things to try */
-.film-btn.main{background:var(--ib);color:var(--if)}.film-btn.main:hover{background:color-mix(in srgb,var(--ib) 86%,var(--bg))}
 .done{margin-top:24px;border-top:1px solid var(--line)}.done div{display:grid;grid-template-columns:152px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}.done dd{color:var(--muted)}
 .beat p+p{margin-top:16px}
+.beat .more{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:24px}.more a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:4px;transition:text-decoration-color .18s var(--e-out)}.more a:hover{text-decoration-color:currentColor}
 .beat .small{margin-top:24px;font-size:15px;line-height:20px}
 .br-box{background:var(--asset);border-radius:16px;padding:32px}
 .br-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:416px;margin-inline:auto;padding:4px;border-radius:999px;background:var(--ib);color:var(--if)}
@@ -398,7 +398,7 @@ h1.h{font:400 24px/32px var(--g);letter-spacing:-.4px}
 .br-sw{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}.br-sw button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .br-sw button::before{content:"";width:32px;height:32px;border-radius:50%;background:var(--c);transition:scale .2s var(--e-out)}.br-sw button[aria-pressed=true]::before{scale:.84;box-shadow:0 0 0 3px var(--asset),0 0 0 5px var(--fg)}
 .br-sw label{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:8px;padding:0 12px 0 16px;border-radius:999px;background:var(--chip);font:500 15px/20px var(--f);letter-spacing:-.15px;cursor:pointer}.br-sw label:focus-within{outline:2px solid var(--accent);outline-offset:3px}.br-sw input{width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer}
-@media(max-width:700px){.br-box{padding:24px 16px}.hero-acts.trio-a .film-btn{padding:0 12px}.hero-acts.trio-a svg{display:none}.beat .br-names{gap:0 12px;font-size:14px;line-height:26px}.done div{grid-template-columns:1fr;gap:0}}
+@media(max-width:700px){.br-box{padding:24px 16px}.beat .br-names{gap:0 12px;font-size:14px;line-height:26px}.done div{grid-template-columns:1fr;gap:0}}
 @media(prefers-reduced-motion:reduce){.br-seg i,.br-names span,.br-btn,.br-sw button::before{transition:none}}
 .fig figcaption{text-wrap:pretty;margin-top:16px;font:400 15px/20px var(--f);color:var(--muted)}
 .next{display:block;margin-top:128px;padding-top:24px;border-top:1px solid var(--line);text-decoration:none}

@@ -60,7 +60,6 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           <h1 className="h">{c.title || c.n}</h1>
           <p className="case-by">{c.tag || `Case study · ${c.k}`}</p>
           <Hero c={c} slug={slug} />
-          {c.links && <div className="hero-acts trio-a">{c.links.map(([u, t], i) => <a key={u} className={i ? 'film-btn' : 'film-btn main'} href={u} target="_blank" rel="noopener">{t}<Out /></a>)}</div>}
           {(c.film || c.link) && <div className="hero-acts">
             {c.film && <FilmButton src={c.film} />}
             {c.link && <a className="film-btn" href={c.link[0]} target="_blank" rel="noopener">{c.link[1]}<Out /></a>}
@@ -79,6 +78,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
               {b.rows && <dl className="done">{b.rows.map(([k, d]) => <div key={k}><dt>{k}</dt><dd>{d}</dd></div>)}</dl>}
               {b.foot && <p className="small">{b.foot}</p>}
               {b.media?.map((m) => <Fig key={m.cap} m={m} name={c.n} />)}
+              {b.links && <p className="more">{b.links.map(([u, t]) => <a key={u} href={u} target="_blank" rel="noopener">{t}</a>)}</p>}
             </section>
           )) : (
             <>

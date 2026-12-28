@@ -25,6 +25,7 @@ export type Beat = {
   done?: [string, string][];
   rows?: [string, string][]; // the same, set as a small table
   foot?: string;             // a quiet closing line
+  links?: [string, string][]; // text links that close the section, address then label
 };
 
 export type CaseStudy = {
@@ -37,7 +38,6 @@ export type CaseStudy = {
   tint: string;         // panel tint behind screenshots
   one: string;          // the opening paragraph
   open?: boolean;       // story layout: show that paragraph under the facts
-  links?: [string, string][]; // buttons under the film, address then label
   demo?: string;        // the page's own film, when it is not the one its card plays (mp4 + webp still)
   facts: [string, string][];
   s: Section[];
@@ -218,7 +218,7 @@ export const CASES: Record<string, CaseStudy> = {
  ]},
 'blast-radius':{n:'Blast Radius',k:'Design system tool',tag:"Case study · Blast Radius, a personal project on Razorpay's Blade",title:'See what will happen before you change it',y:'2026',tint:'#F3E4D8',demo:'/media/case/blast-radius-demo',open:true,
  one:'A small change in a design system can move things nobody meant to touch. Blast Radius shows you which ones, what will look wrong and what to do instead, before you change anything.',
- links:[['https://darkhack4949.github.io/blast-radius/','Try the tool'],['https://github.com/DARKHACK4949/blade/pull/1','See the real change'],['https://github.com/DARKHACK4949/blast-radius','Code']],
+ link:['https://darkhack4949.github.io/blast-radius/','Try the tool'],
  facts:[['Role','Idea, design and direction'],['Built with','Claude, which wrote the code'],['Year','2026'],['Status','Live, first version']],
  s:[],
  story:[
@@ -235,7 +235,8 @@ So I cut it to one message, one problem you can see, and one safer option. The r
   {label:'Something it caught',h:'An orange brand would be hard to read',b:"Blade has a built-in way to change the brand colour. Pick orange, and it puts white text on the button at a contrast of 2.8 to 1. **Normal text needs 4.5 to 1.** The tool shows that next to today's blue and suggests a darker orange that passes.",
    demo:'contrast',cap:'White text on any colour, checked against WCAG AA'},
   {label:'How it works',h:'It only analyses, it never changes the code',b:`It scanned Blade's React code once and saved what uses what. You type "make buttons rounder", and it looks up the answer. **The preview is Blade's real components with a different setting.** To show the full loop, I had one change made for real, as a pull request on my own copy: three words of code, with the impact written next to them.`,
-   media:[{t:'web',src:'/media/case/blast-orange.webp',cap:'An orange brand, checked before anyone ships it'}]},
+   media:[{t:'web',src:'/media/case/blast-orange.webp',cap:'An orange brand, checked before anyone ships it'}],
+   links:[['https://github.com/DARKHACK4949/blade/pull/1','See the change on GitHub'],['https://github.com/DARKHACK4949/blast-radius','See the code']]},
   {label:'Does it make sense to someone else?',h:'One designer, no explanation',b:"I showed it to a designer without explaining it. He said it shows what will happen if we change something. **That's the whole idea, so his words became the line at the top.** One person isn't proof. Next I want to watch designers do a real task with it."},
   {label:'Where it stands',h:'A first version, with clear limits',b:'I directed it and Claude wrote the code. I decided what a designer sees first, what to remove and when it was still confusing.',
    rows:[['It covers','Corners on buttons, inputs and chips, and the brand colour'],['It counts','Direct uses in the React code, not components further down the chain'],['Not AI yet','It matches what you type with simple rules'],['Next','Real AI for vaguer asks, like "make the form feel friendlier", with the scan still giving the facts']],
