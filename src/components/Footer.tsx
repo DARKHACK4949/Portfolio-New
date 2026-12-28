@@ -23,7 +23,7 @@ export default function Footer() {
           <ul>
             <li><a href="https://www.linkedin.com/in/sanyamsharma98/" target="_blank" rel="noopener">LinkedIn</a></li>
             <li className="copy"><a href={`mailto:${EMAIL}`} onClick={copy} aria-label={`Copy email address ${EMAIL}`}>Email</a><span className={copied ? 'on' : ''} role="status">{copied ? 'Copied!' : ''}</span></li>
-            <li><a href="/media/Sanyam_Sharma_Resume.pdf?v=2" target="_blank" rel="noopener">Resume</a></li>
+            <li><a href="/media/Sanyam_Sharma_Resume.pdf?v=3" target="_blank" rel="noopener">Resume</a></li>
           </ul>
           <ul>
             <li><a href="/#work">Work</a></li>
