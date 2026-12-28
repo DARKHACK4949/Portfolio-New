@@ -34,6 +34,7 @@ export const CHAPTERS: Chapter[] = [
     who: 'Design systems',
     role: 'At Psquare, and my own',
     slides: [
+      { slug: 'blast-radius', name: 'Blast Radius', kind: 'Case study', t: 'blast', shape: 'web', film: 'blast' },
       { slug: 'psquare-ds', name: 'Three products, three systems', kind: 'Case study', t: 'psds', shape: 'web', film: 'systems' },
       { slug: 'era', name: 'ERA', kind: 'Case study', t: 'era', shape: 'web', film: 'era' },
       { href: 'https://darkhack4949.github.io/Era-Design-Foundation-Story-book/', name: 'ERA Storybook', kind: 'Storybook', t: 'era', shape: 'web', film: 'storybook' },

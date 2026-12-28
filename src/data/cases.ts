@@ -19,10 +19,12 @@ export type Beat = {
   label?: string;
   h: string;
   b: string;
-  demo?: 'stretch' | 'pipeline' | 'scroll' | 'ship' | 'tree' | 'layers';
+  demo?: 'names' | 'compare' | 'contrast' | 'stretch' | 'pipeline' | 'scroll' | 'ship' | 'tree' | 'layers';
   cap?: string;
   media?: Media[];
   done?: [string, string][];
+  rows?: [string, string][]; // the same, set as a small table
+  foot?: string;             // a quiet closing line
 };
 
 export type CaseStudy = {
@@ -34,6 +36,9 @@ export type CaseStudy = {
   y: string;            // year
   tint: string;         // panel tint behind screenshots
   one: string;          // the opening paragraph
+  open?: boolean;       // story layout: show that paragraph under the facts
+  links?: [string, string][]; // buttons under the film, address then label
+  demo?: string;        // the page's own film, when it is not the one its card plays (mp4 + webp still)
   facts: [string, string][];
   s: Section[];
   cover?: string;
@@ -210,6 +215,31 @@ export const CASES: Record<string, CaseStudy> = {
   {h:'The audit',lead:'A live audit checks the computed colour of every text and background pair, per brand and mode. The first run failed 10 of 23 pairs, and both causes were in the tokens, not the components. Now all 138 pass AA.',
    note:'verify what the browser draws, not the configuration'},
   {h:'What I would change',items:[['Audit contrast earlier','It was the most valuable work and I built it last.'],['Decide the token set deliberately','About 40 brand role tokens are unused, and unused tokens teach people that tokens are optional.']]}
+ ]},
+'blast-radius':{n:'Blast Radius',k:'Design system tool',tag:"Case study · Blast Radius, a personal project on Razorpay's Blade",title:'See what will happen before you change it',y:'2026',tint:'#F3E4D8',demo:'/media/case/blast-radius-demo',open:true,
+ one:'A small change in a design system can move things nobody meant to touch. Blast Radius shows you which ones, what will look wrong and what to do instead, before you change anything.',
+ links:[['https://darkhack4949.github.io/blast-radius/','Try the tool'],['https://github.com/DARKHACK4949/blade/pull/1','See the real change'],['https://github.com/DARKHACK4949/blast-radius','Code']],
+ facts:[['Role','Idea, design and direction'],['Built with','Claude, which wrote the code'],['Year','2026'],['Status','Live, first version']],
+ s:[],
+ story:[
+  {h:'The question I ask every time',b:`I look after the design systems at Psquare. Before I change anything, I ask: **will this change something else too, and will that break a product we've already designed?**
+
+Once or twice, it did. One change broke the whole design and I had to go back to an older version. So now I work out what could break, find two or three ways to do it, and pick the safest one that's practical. **But all of that happens in my head.** I wanted to see it.`},
+  {label:'The problem',h:'Same button, very different damage',b:'Say you want rounder buttons in Blade, 12px instead of 8px. You can change the shared 8px value, or only the button. **Both give you the same button. Only one of them quietly changes your tables.**',
+   demo:'names',cap:'All 94 components in Blade. Switch between the two and watch what moves'},
+  {label:'What I got wrong first',h:'It showed everything it knew',b:`An early version had a big number, a chart made of lines, 24 names and three warnings, all at once. When I opened it, it was too much to read. **I wanted it direct, with no extras.**
+
+So I cut it to one message, one problem you can see, and one safer option. The rest is still there, closed until you need it.`,
+   demo:'compare',cap:'Drag to compare. Both are real versions'},
+  {label:'Key decision',h:'Impact first, preview second',b:"The first idea was to put the preview at the top. I moved the impact above it. **A preview shows you what you asked for. The impact shows you what you didn't.**"},
+  {label:'Something it caught',h:'An orange brand would be hard to read',b:"Blade has a built-in way to change the brand colour. Pick orange, and it puts white text on the button at a contrast of 2.8 to 1. **Normal text needs 4.5 to 1.** The tool shows that next to today's blue and suggests a darker orange that passes.",
+   demo:'contrast',cap:'White text on any colour, checked against WCAG AA'},
+  {label:'How it works',h:'It only analyses, it never changes the code',b:`It scanned Blade's React code once and saved what uses what. You type "make buttons rounder", and it looks up the answer. **The preview is Blade's real components with a different setting.** To show the full loop, I had one change made for real, as a pull request on my own copy: three words of code, with the impact written next to them.`,
+   media:[{t:'web',src:'/media/case/blast-orange.webp',cap:'An orange brand, checked before anyone ships it'}]},
+  {label:'Does it make sense to someone else?',h:'One designer, no explanation',b:"I showed it to a designer without explaining it. He said it shows what will happen if we change something. **That's the whole idea, so his words became the line at the top.** One person isn't proof. Next I want to watch designers do a real task with it."},
+  {label:'Where it stands',h:'A first version, with clear limits',b:'I directed it and Claude wrote the code. I decided what a designer sees first, what to remove and when it was still confusing.',
+   rows:[['It covers','Corners on buttons, inputs and chips, and the brand colour'],['It counts','Direct uses in the React code, not components further down the chain'],['Not AI yet','It matches what you type with simple rules'],['Next','Real AI for vaguer asks, like "make the form feel friendlier", with the scan still giving the facts']],
+   foot:"Blade is Razorpay's open source design system. Razorpay didn't make or review this project."}
  ]}
 };
-export const ORDER = ['sline-sales','sline-services','arcgrow','slinetech','psquare-web','psquare-ds','era'];
+export const ORDER = ['sline-sales','sline-services','arcgrow','slinetech','psquare-web','blast-radius','psquare-ds','era'];
