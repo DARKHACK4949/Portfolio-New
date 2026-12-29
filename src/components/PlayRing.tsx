@@ -14,9 +14,35 @@ import '@/components/play/play.css';
 
 const N = PLAY.length; // stepping by five keeps neighbours different
 const TILES = Array.from({ length: N }, (_, i) => PLAY[(i * 5) % PLAY.length]);
+const KERN = [0, 0, 0, -0.0403, -0.03, 0, -0.0401]; // the letters of Playground are apart so they can come in one by one; this puts the font's own kerning back
 const DRIFT = 0.16; // rad/s when nobody touches it
 
 const PHONE = '(max-width: 699px) and (min-height: 480px) and (orientation: portrait)'; // the same query as in globals.css
+
+/* The opening (html.ring-on, see lib/intro). k goes from 0, everything in one flat strip, to 1, open, and it is geared to how far
+   the work sheet has lifted: stop scrolling half way and it waits half way. Once fully open it stays open. The word comes in
+   letter by letter when there is room for it, and leaves again when the sheet covers it. */
+type Open = { k: number; done: boolean; off: () => void };
+function opening(root: HTMLDivElement, stage: HTMLDivElement, rise: number, paint?: () => void): Open {
+  const html = document.documentElement, o: Open = { k: 1, done: true, off: () => {} };
+  if (!html.classList.contains('ring-on')) return o;
+  o.done = root.classList.contains('opened'); o.k = o.done ? 1 : 0;
+  let raf = 0, prev = 0;
+  const step = (now: number) => {
+    const dt = Math.min(0.05, prev ? (now - prev) / 1000 : 0.016), h = innerHeight, lift = -root.getBoundingClientRect().top / h; prev = now;
+    const p = Math.max(0, Math.min(1, (lift - 0.46) / 0.42)), to = o.done ? 1 : p * p * (3 - 2 * p);
+    o.k += (to - o.k) * (1 - Math.exp(-dt * 11)); const at = Math.abs(to - o.k) < 0.0006; if (at) o.k = to;
+    if (lift > 0.24) root.classList.add('lit');
+    if (lift > 0.42 && o.k > 0.6) root.classList.add('said'); else if (lift < 0.3 || o.k < 0.4) root.classList.remove('said');
+    if (!o.done && o.k > 0.985) { o.done = true; root.classList.add('opened'); }
+    stage.style.translate = o.k < 1 ? `0 ${((1 - o.k) * rise * h).toFixed(2)}px` : ''; paint?.();
+    if (at && (o.done || p === 0 || p === 1 || to === o.k)) { raf = 0; prev = 0; } else raf = requestAnimationFrame(step);
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
+  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake); wake();
+  o.off = () => { cancelAnimationFrame(raf); removeEventListener('scroll', wake); removeEventListener('resize', wake); stage.style.translate = ''; };
+  return o;
+}
 
 /* Phones: the pieces sit around a drum. It turns one piece at a time and rests, so each one gets its moment at the front.
    Scrolling the page is geared to it: every 130px brings the next one round, and scrolling back turns it back. A sideways
@@ -39,13 +65,15 @@ function wheel(el: HTMLDivElement, root: HTMLDivElement) {
     el.style.setProperty('--th', th + 'px'); el.style.setProperty('--sh', Math.round(sh) + 'px'); el.style.setProperty('--wf', '1');
   };
   const name = () => { const i = mod(Math.round(at)); if (i === shown) return; shown = i; const [a, b] = cap.children; a.textContent = TILES[i].name; b.textContent = TILES[i].from; if (!still) cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); };
+  let op: Open = { k: 1, done: true, off: () => {} };
   const paint = () => {
+    if (!op.done) last = performance.now(); // the first piece gets its full rest after the opening
     tiles.forEach((t, i) => {
       let o = mod(i - at); if (o > N / 2) o -= N;
-      const a = o * STEP + Math.max(-1, Math.min(1, o)) * AIR, d = Math.abs(o), on = d < 2.4, lift = 44 * Math.max(0, 1 - d) ** 1.5; // the front one comes a little closer
+      const a = (o * STEP + Math.max(-1, Math.min(1, o)) * AIR) * op.k, d = Math.abs(o), on = d < 2.4, lift = 44 * Math.max(0, 1 - d) ** 1.5; // the front one comes a little closer
       t.style.visibility = on ? '' : 'hidden'; if (!on) return;
       t.style.transform = `translate(-50%,-50%) perspective(${P}px) translateZ(${-R}px) rotateX(${(-a).toFixed(4)}rad) translateZ(${(R + lift).toFixed(2)}px)`;
-      t.style.zIndex = String(100 - Math.round(d * 10)); t.style.setProperty('--o', Math.max(0, 1 - d * 0.3).toFixed(3));
+      t.style.zIndex = String(100 - Math.round(d * 10)); t.style.setProperty('--o', Math.max(0, 1 - d * 0.3 * op.k ** 6).toFixed(3));
     });
     name();
   };
@@ -58,12 +86,12 @@ function wheel(el: HTMLDivElement, root: HTMLDivElement) {
   };
   const go = (n: number) => { to += n; if (still) { at = to = mod(to); paint(); return; } if (!raf) { prev = 0; raf = requestAnimationFrame(loop); } };
   const user = () => { last = performance.now(); };
-  const rest = () => { clearTimeout(timer); if (still || !seen) return; timer = setTimeout(() => { if (performance.now() - last > REST - 100 && !document.hidden) go(1); rest(); }, REST); };
+  const rest = () => { clearTimeout(timer); if (still || !seen) return; timer = setTimeout(() => { if (op.done && performance.now() - last > REST - 100 && !document.hidden) go(1); rest(); }, REST); };
 
   /* the work sheet lies over the drum and lifts off it, so it only counts as seen once most of it is uncovered */
   const look = () => { const b = root.getBoundingClientRect(), h = innerHeight, was = seen; seen = b.top < -h * 0.35 && b.bottom > h * 0.4; if (seen !== was) { bank = 0; rest(); } };
   const scroll = () => {
-    const d = scrollY - sy; sy = scrollY; look(); if (!seen) return;
+    const d = scrollY - sy; sy = scrollY; look(); if (!seen || !op.done) return;
     user(); rest(); if (d * bank < 0) bank = 0; bank += d; const n = Math.trunc(bank / GEAR); if (!n) return;
     bank -= n * GEAR; const ahead = to - at; if (Math.abs(ahead + n) < 2.5) go(Math.sign(n) * Math.min(2, Math.abs(n))); // a hard flick does not wind it up
   };
@@ -78,11 +106,11 @@ function wheel(el: HTMLDivElement, root: HTMLDivElement) {
     if (Math.round(o)) { e.preventDefault(); e.stopPropagation(); user(); rest(); go(Math.round(o)); }
   };
   const rs = () => { size(); paint(); };
-  size(); paint();
+  size(); let wait = true; op = opening(root, el, 0.12, () => { paint(); if (wait && op.done) { wait = false; rest(); } }); paint(); // its rests are counted from when it is open
   look(); addEventListener('scroll', scroll, { passive: true }); addEventListener('resize', rs);
   pin.addEventListener('pointerdown', down); pin.addEventListener('pointermove', move); pin.addEventListener('pointerup', up); pin.addEventListener('pointercancel', up); pin.addEventListener('click', click, true);
   return () => {
-    clearTimeout(timer); cancelAnimationFrame(raf); removeEventListener('scroll', scroll); removeEventListener('resize', rs);
+    op.off(); clearTimeout(timer); cancelAnimationFrame(raf); removeEventListener('scroll', scroll); removeEventListener('resize', rs);
     pin.removeEventListener('pointerdown', down); pin.removeEventListener('pointermove', move); pin.removeEventListener('pointerup', up); pin.removeEventListener('pointercancel', up); pin.removeEventListener('click', click, true);
     tiles.forEach((t) => { t.style.visibility = ''; t.style.removeProperty('--o'); });
   };
@@ -93,6 +121,8 @@ function ring(el: HTMLDivElement, root: HTMLDivElement) {
     const tiles = [...el.querySelectorAll<HTMLElement>('.pr-t')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const s = { turn: 0, vel: DRIFT, tilt: 1, tiltTo: 1, drag: false, lastX: 0, lastT: 0, y0: 0, t0: 1, dragV: 0, moved: 0 }; // rad/s, positive = the front moves right
+    const op = opening(root, el, 0.22);
+    if (!op.done) s.vel = 0; // it only starts to turn once it is open
     const STEP = 2 * Math.sin(Math.PI / N); // how far apart the two front pieces are, as a share of the radius
     let Rx = 560, Ry = 150;
     const near = (c: number) => 0.9 + 0.1 * c; // 1 at the front, 0.8 at the back; the ring narrows with it, so the back is as full as the front
@@ -109,7 +139,7 @@ function ring(el: HTMLDivElement, root: HTMLDivElement) {
     };
     const paint = () => tiles.forEach((tile, i) => {
       const a = (i / N) * Math.PI * 2 + s.turn, c = Math.cos(a), k = near(c);
-      tile.style.transform = `translate(-50%,-50%) translate3d(${(Math.sin(a) * Rx * k).toFixed(2)}px,${(c * Ry * s.tilt).toFixed(2)}px,0) scale(${k.toFixed(4)})`;
+      tile.style.transform = `translate(-50%,-50%) translate3d(${(Math.sin(a) * Rx * k).toFixed(2)}px,${(c * Ry * s.tilt * op.k).toFixed(2)}px,0) scale(${k.toFixed(4)})`;
       const z = String(Math.round((c + 1) * 400)); if (tile.style.zIndex !== z) tile.style.zIndex = z;
     });
     size(); paint();
@@ -122,7 +152,7 @@ function ring(el: HTMLDivElement, root: HTMLDivElement) {
     const loop = (now: number) => {
       const dt = Math.min(0.05, prev ? (now - prev) / 1000 : 0.016); prev = now;
       if (!s.drag) {
-        s.vel += (DRIFT - s.vel) * (1 - Math.exp(-dt * 1.1)); // a throw slows down and hands back to the drift
+        s.vel += ((op.done ? DRIFT : 0) - s.vel) * (1 - Math.exp(-dt * 1.1)); // a throw slows down and hands back to the drift
         s.turn += s.vel * dt;
         s.tilt += (s.tiltTo - s.tilt) * (1 - Math.exp(-dt * 5)); // tilt eases back to rest
       }
@@ -166,7 +196,7 @@ function ring(el: HTMLDivElement, root: HTMLDivElement) {
     pin.addEventListener('pointercancel', up);
     pin.addEventListener('click', click, true);
     return () => {
-      io.disconnect(); cancelAnimationFrame(raf); raf = 0; seen = false;
+      op.off(); io.disconnect(); cancelAnimationFrame(raf); raf = 0; seen = false;
       removeEventListener('resize', rs);
       pin.removeEventListener('pointerdown', down); pin.removeEventListener('pointermove', move);
       pin.removeEventListener('pointerup', up); pin.removeEventListener('pointercancel', up);
@@ -201,7 +231,7 @@ export default function PlayRing() {
               <Still p={p.piece} now wait={!later} />
             </a>
           ))}
-          <h2 className="pr-w" id="play-h"><a href="/playground">Playground</a></h2>
+          <h2 className="pr-w" id="play-h"><a href="/playground" aria-label="Playground">{[...'Playground'].map((c, i) => <i key={i} aria-hidden="true" style={{ '--i': i, marginLeft: KERN[i] && `${KERN[i]}em` } as CSSProperties}>{c}</i>)}</a></h2>
         </div>
         <p className="pr-cap" aria-hidden="true"><b>{TILES[0].name}</b><span>{TILES[0].from}</span></p>
         <a className="pr-go" href="/playground">Explore the Playground
