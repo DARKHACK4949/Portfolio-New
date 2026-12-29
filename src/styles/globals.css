@@ -139,7 +139,8 @@ button{font:inherit;color:inherit}
 
 /* ---------- Playground ring, on the ground ---------- */
 .play{position:relative;z-index:1;margin-top:-100vh;padding:0 0 128px}
-.pr{position:relative;height:200vh}
+/* 100vh for the work sheet to lift off it, 60vh where it holds the screen on its own, 100vh of itself; then the footer */
+.pr{position:relative;height:260vh}
 .pr-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .pr-stage{position:relative;width:100%;height:var(--sh,560px);flex:none}
 .pr-t{position:absolute;left:50%;top:50%;height:var(--th,224px);aspect-ratio:var(--ar);border-radius:14px;overflow:hidden;isolation:isolate;background:var(--asset);box-shadow:0 0 0 .5px var(--line),0 10px 30px -14px rgba(0,0,0,.28);will-change:transform;backface-visibility:hidden}
