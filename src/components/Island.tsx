@@ -11,7 +11,7 @@ type Id = 'work' | 'playground' | 'about';
 const HREF: Record<Id, string> = { work: '/#work', playground: '/playground', about: '/about' };
 const LABEL: Record<Id, string> = { work: 'Work', playground: 'Playground', about: 'About' };
 const IDS: Id[] = ['work', 'playground', 'about'];
-const RESUME = '/media/Sanyam_Sharma_Resume.pdf?v=7';
+const RESUME = '/media/Sanyam_Sharma_Resume.pdf?v=8';
 const TICKS = 36; // a tall line at both ends
 
 type IconKey = 'work' | 'playground' | 'about' | 'resume' | 'sun' | 'moon' | 'chev' | 'x';
